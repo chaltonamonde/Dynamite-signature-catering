@@ -1,0 +1,215 @@
+@import "tailwindcss";
+
+@theme {
+  --color-obsidian: #0A0A0A;
+  --color-obsidian-soft: #12100E;
+  --color-obsidian-card: #161412;
+  --color-obsidian-elevated: #1E1B18;
+  --color-gold: #D4AF37;
+  --color-gold-light: #F3DA82;
+  --color-gold-deep: #9E771A;
+  --color-ember: #C8102E;
+  --color-ember-glow: #E62444;
+  --color-ivory: #FAF7F2;
+
+  --font-display: "Playfair Display", Georgia, serif;
+  --font-crest: "Cinzel", Georgia, serif;
+  --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+@layer base {
+  html {
+    background-color: #0A0A0A;
+    color: #FFFFFF;
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    overflow-x: hidden;
+    background-color: #0A0A0A;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+  }
+}
+
+/* ==========================================================================
+   LUXURY GOLD GRADIENTS, SHIMMER & FLAME DETAILS
+   ========================================================================== */
+
+.text-gold-gradient {
+  background: linear-gradient(120deg, #F8E6A0 0%, #D4AF37 45%, #B88A1E 75%, #F3DA82 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.bg-gold-gradient {
+  background: linear-gradient(135deg, #E8C766 0%, #D4AF37 45%, #B0831A 100%);
+}
+
+.btn-gold {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #ECCF72 0%, #D4AF37 50%, #A97D19 100%);
+  color: #0A0A0A;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  transition: transform 0.25s ease, box-shadow 0.3s ease, filter 0.3s ease;
+  box-shadow: 0 8px 28px -6px rgba(212, 175, 55, 0.45);
+}
+
+.btn-gold::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 75%;
+  height: 100%;
+  background: linear-gradient(
+    105deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.42) 50%,
+    transparent 100%
+  );
+  transform: skewX(-20deg);
+  transition: left 0.7s ease;
+}
+
+.btn-gold:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 36px -6px rgba(212, 175, 55, 0.62);
+  filter: brightness(1.04);
+}
+
+.btn-gold:hover::before {
+  left: 145%;
+}
+
+.btn-gold:active {
+  transform: translateY(0);
+}
+
+.btn-outline-gold {
+  border: 1px solid rgba(212, 175, 55, 0.55);
+  color: #F3DA82;
+  background: rgba(10, 10, 10, 0.55);
+  backdrop-filter: blur(8px);
+  transition: all 0.28s ease;
+}
+
+.btn-outline-gold:hover {
+  border-color: #D4AF37;
+  background: rgba(212, 175, 55, 0.12);
+  color: #FFFFFF;
+  box-shadow: 0 0 24px rgba(212, 175, 55, 0.2);
+}
+
+.gold-hairline {
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, rgba(212, 175, 55, 0.65) 50%, transparent 100%);
+}
+
+.ember-glow {
+  box-shadow: 0 0 36px -8px rgba(200, 16, 46, 0.42);
+}
+
+/* Subtle luxury hero Ken Burns slow zoom */
+@keyframes heroSlowZoom {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.09) translate3d(-0.6%, -0.6%, 0);
+  }
+  100% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+}
+
+.animate-hero-zoom {
+  animation: heroSlowZoom 28s ease-in-out infinite;
+}
+
+/* Subtle floating ember particle pulse */
+@keyframes emberFloat {
+  0%, 100% {
+    opacity: 0.35;
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    opacity: 0.85;
+    transform: translateY(-10px) scale(1.12);
+  }
+}
+
+.animate-ember {
+  animation: emberFloat 5.5s ease-in-out infinite;
+}
+
+/* Scroll reveal transition */
+.reveal-hidden {
+  opacity: 0;
+  transform: translateY(26px);
+  transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1), transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Custom subtle dark scrollbar */
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0A0A0A;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #2C251C;
+  border-radius: 999px;
+  border: 2px solid #0A0A0A;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #D4AF37;
+}
+
+/* ==========================================================================
+   PRINT / PDF RECEIPT STYLESHEET
+   Ensures "Download / Print PDF Receipt" outputs a clean luxury document
+   ========================================================================== */
+@media print {
+  body {
+    background: #FFFFFF !important;
+    color: #111111 !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .printable-receipt {
+    display: block !important;
+    background: #FFFFFF !important;
+    color: #111111 !important;
+    box-shadow: none !important;
+    border: 1px solid #D4AF37 !important;
+    margin: 0 !important;
+    padding: 24px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  .printable-receipt * {
+    color-adjust: exact !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+}

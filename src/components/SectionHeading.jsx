@@ -1,0 +1,47 @@
+export default function SectionHeading({
+  eyebrow,
+  title,
+  highlight,
+  subtitle,
+  align = 'center',
+  light = false,
+}) {
+  const isCentered = align === 'center';
+
+  return (
+    <div className={`${isCentered ? 'mx-auto text-center max-w-3xl' : 'text-left max-w-2xl'}`}>
+      {eyebrow && (
+        <div
+          className={`inline-flex items-center gap-3 text-xs font-semibold tracking-[0.28em] uppercase ${
+            light ? 'text-[#9E771A]' : 'text-[#D4AF37]'
+          } ${isCentered ? 'justify-center' : ''}`}
+        >
+          <span className="h-px w-8 bg-gradient-to-r from-transparent to-[#D4AF37]" />
+          <span>{eyebrow}</span>
+          <span className="h-1.5 w-1.5 rotate-45 bg-[#C8102E]" />
+          <span className="h-px w-8 bg-gradient-to-l from-transparent to-[#D4AF37]" />
+        </div>
+      )}
+
+      <h2
+        className={`mt-4 text-3xl sm:text-4xl lg:text-5xl font-semibold leading-[1.14] tracking-tight ${
+          light ? 'text-[#0A0A0A]' : 'text-white'
+        }`}
+      >
+        {title}{' '}
+        {highlight && <span className="text-gold-gradient italic">{highlight}</span>}
+      </h2>
+
+      {subtitle && (
+        <p
+          className={`mt-4 text-base sm:text-lg leading-relaxed ${
+            light ? 'text-neutral-600' : 'text-white/70'
+          }`}
+        >
+          {subtitle}
+        </p>
+      )}
+    </div>
+  );
+}
+
