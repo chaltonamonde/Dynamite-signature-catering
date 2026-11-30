@@ -1,9 +1,13 @@
-export default function BrandLogo({ compact = false, className = '' }) {
+export default function BrandLogo({
+  compact = false,
+  showSubtitleOnMobile = false,
+  className = '',
+}) {
   return (
-    <div className={`inline-flex items-center gap-3 select-none ${className}`}>
+    <div className={`inline-flex items-center gap-2.5 sm:gap-3 select-none min-w-0 ${className}`}>
       {/* Custom Gold & Fiery Ember Culinary Flame Crest */}
-      <div className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#D4AF37]/45 bg-[#12100E] shadow-[0_0_24px_rgba(212,175,55,0.18)]">
-        <svg viewBox="0 0 48 48" className="h-7 w-7" fill="none" aria-hidden="true">
+      <div className="relative flex h-9 w-9 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl border border-[#D4AF37]/45 bg-[#12100E] shadow-[0_0_20px_rgba(212,175,55,0.18)]">
+        <svg viewBox="0 0 48 48" className="h-5 w-5 sm:h-7 sm:w-7" fill="none" aria-hidden="true">
           <defs>
             <linearGradient id="dscGold" x1="8" y1="6" x2="40" y2="42" gradientUnits="userSpaceOnUse">
               <stop offset="0%" stopColor="#F8E6A0" />
@@ -29,15 +33,19 @@ export default function BrandLogo({ compact = false, className = '' }) {
         </svg>
       </div>
 
-      <div className="flex flex-col leading-none">
+      <div className="flex flex-col leading-none min-w-0">
         <span
-          className="text-sm sm:text-base font-semibold tracking-[0.22em] text-gold-gradient"
+          className="text-[11px] sm:text-base font-semibold tracking-[0.14em] sm:tracking-[0.22em] text-gold-gradient whitespace-nowrap"
           style={{ fontFamily: 'var(--font-crest)' }}
         >
           DYNAMITE SIGNATURE
         </span>
         {!compact && (
-          <span className="mt-1 text-[10px] tracking-[0.24em] text-white/65 uppercase">
+          <span
+            className={`mt-1 text-[9px] sm:text-[10px] tracking-[0.18em] sm:tracking-[0.24em] text-white/65 uppercase whitespace-nowrap ${
+              showSubtitleOnMobile ? 'block' : 'hidden sm:block'
+            }`}
+          >
             Catering &amp; Culinary Experiences
           </span>
         )}
@@ -45,4 +53,3 @@ export default function BrandLogo({ compact = false, className = '' }) {
     </div>
   );
 }
-

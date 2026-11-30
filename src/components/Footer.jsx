@@ -1,49 +1,79 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Flame, Mail, MapPin, Phone, Shield } from 'lucide-react';
+import { ChevronDown, Flame, Mail, MapPin, Phone, Shield } from 'lucide-react';
 import BrandLogo from './BrandLogo';
 import { SITE_CONFIG, getWhatsAppUrl } from '../config/config';
 
 const CURRENT_YEAR = new Date().getFullYear();
 
+const FOOTER_NAV = [
+  { to: '/', label: 'Home' },
+  { to: '/about', label: 'About Chef Daniel Evans' },
+  { to: '/services', label: 'Culinary Services' },
+  { to: '/gallery', label: 'Signature Gallery' },
+  { to: '/booking', label: 'Book an Event' },
+  { to: '/checkout', label: 'Payment & Checkout' },
+  { to: '/contact', label: 'Contact & Inquiries' },
+];
+
 export default function Footer() {
   const { brand, services } = SITE_CONFIG;
+  const [openSection, setOpenSection] = useState('');
+
+  const toggleSection = (key) => {
+    setOpenSection((prev) => (prev === key ? '' : key));
+  };
 
   return (
     <footer className="no-print relative border-t border-[#D4AF37]/20 bg-[#070707] text-white">
       <div className="gold-hairline" />
 
-      <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-12 md:grid-cols-2 lg:grid-cols-4">
+      {/* Extra bottom padding on phones (pb-24) keeps footer cleanly clear of FloatingWhatsApp */}
+      <div className="mx-auto max-w-7xl px-4 pt-10 pb-24 sm:px-6 sm:py-16 lg:px-8">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-10 lg:grid-cols-4 lg:gap-12">
           {/* Brand Column */}
-          <div className="space-y-5">
-            <BrandLogo />
-            <p className="text-sm leading-relaxed text-white/65">
-              {brand.tagline} Crafted in Nairobi under the leadership of{' '}
-              <span className="text-white/90">{brand.founderName}</span>, delivering bespoke
-              weddings, executive corporate catering, live flame BBQ, and hospitality consultancy
-              across East Africa.
+          <div className="space-y-4 sm:space-y-5">
+            <BrandLogo showSubtitleOnMobile />
+            <p className="text-xs sm:text-sm leading-relaxed text-white/65">
+              {brand.tagline} Crafted in Nairobi under{' '}
+              <span className="text-white/90">{brand.founderName}</span> — bespoke weddings,
+              corporate dining, live flame BBQ &amp; hospitality consultancy across East Africa.
             </p>
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#D4AF37]/30 bg-[#141210] px-4 py-2 text-xs tracking-[0.2em] text-[#F3DA82] uppercase">
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#D4AF37]/30 bg-[#141210] px-3.5 py-1.5 sm:px-4 sm:py-2 text-[11px] sm:text-xs tracking-[0.2em] text-[#F3DA82] uppercase">
               <Flame className="h-3.5 w-3.5 text-[#C8102E]" />
               <span>{brand.footerSignOff}</span>
             </div>
           </div>
 
-          {/* Explore Links */}
-          <div>
-            <h3 className="text-sm font-semibold tracking-[0.2em] text-[#D4AF37] uppercase" style={{ fontFamily: 'var(--font-sans)' }}>
+          {/* Explore Links — Collapsible Accordion on Mobile, Always Open md+ */}
+          <div className="border-t border-white/10 pt-4 md:border-t-0 md:pt-0">
+            <button
+              type="button"
+              onClick={() => toggleSection('nav')}
+              aria-expanded={openSection === 'nav'}
+              className="flex md:hidden w-full items-center justify-between text-left"
+            >
+              <span className="text-xs font-semibold tracking-[0.2em] text-[#D4AF37] uppercase">
+                Navigation ({FOOTER_NAV.length})
+              </span>
+              <ChevronDown
+                className={`h-4 w-4 text-[#D4AF37] transition-transform ${
+                  openSection === 'nav' ? 'rotate-180' : ''
+                }`}
+              />
+            </button>
+            <h3
+              className="hidden md:block text-sm font-semibold tracking-[0.2em] text-[#D4AF37] uppercase"
+              style={{ fontFamily: 'var(--font-sans)' }}
+            >
               Navigation
             </h3>
-            <ul className="mt-5 space-y-3 text-sm text-white/70">
-              {[
-                { to: '/', label: 'Home' },
-                { to: '/about', label: 'About Chef Daniel Evans' },
-                { to: '/services', label: 'Culinary Services' },
-                { to: '/gallery', label: 'Signature Gallery' },
-                { to: '/booking', label: 'Book an Event' },
-                { to: '/checkout', label: 'Payment & Checkout' },
-                { to: '/contact', label: 'Contact & Inquiries' },
-              ].map((link) => (
+            <ul
+              className={`mt-3 md:mt-5 space-y-2.5 text-xs sm:text-sm text-white/70 ${
+                openSection === 'nav' ? 'block' : 'hidden md:block'
+              }`}
+            >
+              {FOOTER_NAV.map((link) => (
                 <li key={link.to}>
                   <Link
                     to={link.to}
@@ -56,18 +86,37 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* Services Quick Links */}
-          <div>
-            <h3 className="text-sm font-semibold tracking-[0.2em] text-[#D4AF37] uppercase" style={{ fontFamily: 'var(--font-sans)' }}>
+          {/* Services Quick Links — Collapsible Accordion on Mobile, Always Open md+ */}
+          <div className="border-t border-white/10 pt-4 md:border-t-0 md:pt-0">
+            <button
+              type="button"
+              onClick={() => toggleSection('services')}
+              aria-expanded={openSection === 'services'}
+              className="flex md:hidden w-full items-center justify-between text-left"
+            >
+              <span className="text-xs font-semibold tracking-[0.2em] text-[#D4AF37] uppercase">
+                Our 8 Services
+              </span>
+              <ChevronDown
+                className={`h-4 w-4 text-[#D4AF37] transition-transform ${
+                  openSection === 'services' ? 'rotate-180' : ''
+                }`}
+              />
+            </button>
+            <h3
+              className="hidden md:block text-sm font-semibold tracking-[0.2em] text-[#D4AF37] uppercase"
+              style={{ fontFamily: 'var(--font-sans)' }}
+            >
               Our 8 Services
             </h3>
-            <ul className="mt-5 space-y-2.5 text-sm text-white/70">
+            <ul
+              className={`mt-3 md:mt-5 space-y-2 text-xs sm:text-sm text-white/70 ${
+                openSection === 'services' ? 'block' : 'hidden md:block'
+              }`}
+            >
               {services.map((service) => (
                 <li key={service.id}>
-                  <Link
-                    to="/services"
-                    className="transition hover:text-[#F3DA82]"
-                  >
+                  <Link to="/services" className="transition hover:text-[#F3DA82]">
                     {service.name}
                   </Link>
                 </li>
@@ -76,18 +125,24 @@ export default function Footer() {
           </div>
 
           {/* Contact Column */}
-          <div>
-            <h3 className="text-sm font-semibold tracking-[0.2em] text-[#D4AF37] uppercase" style={{ fontFamily: 'var(--font-sans)' }}>
+          <div className="border-t border-white/10 pt-4 md:border-t-0 md:pt-0">
+            <h3
+              className="text-xs sm:text-sm font-semibold tracking-[0.2em] text-[#D4AF37] uppercase"
+              style={{ fontFamily: 'var(--font-sans)' }}
+            >
               Concierge Desk
             </h3>
-            <ul className="mt-5 space-y-4 text-sm text-white/75">
+            <ul className="mt-3.5 sm:mt-5 space-y-3 sm:space-y-4 text-xs sm:text-sm text-white/75">
               <li className="flex items-start gap-3">
                 <Phone className="mt-0.5 h-4 w-4 shrink-0 text-[#D4AF37]" />
                 <div>
-                  <a href={`tel:${brand.phoneDisplay.replace(/\s+/g, '')}`} className="hover:text-[#F3DA82]">
+                  <a
+                    href={`tel:${brand.phoneDisplay.replace(/\s+/g, '')}`}
+                    className="hover:text-[#F3DA82]"
+                  >
                     {brand.phoneDisplay}
                   </a>
-                  <p className="text-xs text-white/45">Direct Calls &amp; WhatsApp</p>
+                  <p className="text-[11px] text-white/45">Direct Calls &amp; WhatsApp</p>
                 </div>
               </li>
               <li className="flex items-start gap-3">
@@ -102,7 +157,7 @@ export default function Footer() {
               </li>
             </ul>
 
-            <div className="mt-6 flex flex-wrap gap-3">
+            <div className="mt-5 flex flex-wrap gap-2.5">
               <a
                 href={getWhatsAppUrl()}
                 target="_blank"
@@ -123,14 +178,19 @@ export default function Footer() {
         </div>
 
         {/* Bottom Sign-off */}
-        <div className="mt-14 border-t border-white/10 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/50">
+        <div className="mt-8 sm:mt-14 border-t border-white/10 pt-6 sm:pt-8 flex flex-col sm:flex-row items-center justify-between gap-2.5 sm:gap-4 text-center sm:text-left text-[11px] sm:text-xs text-white/50">
           <p>
-            &copy; {CURRENT_YEAR} {brand.fullName}. All rights reserved.
+            &copy; {CURRENT_YEAR} {brand.shortName}. All rights reserved.
           </p>
-          <p className="text-sm font-medium italic text-[#F3DA82]" style={{ fontFamily: 'var(--font-display)' }}>
+          <p
+            className="text-sm font-medium italic text-[#F3DA82]"
+            style={{ fontFamily: 'var(--font-display)' }}
+          >
             &ldquo;{brand.footerSignOff}&rdquo;
           </p>
-          <p>Led by {brand.founderName} &bull; {brand.location}</p>
+          <p>
+            Led by {brand.founderName} &bull; {brand.location}
+          </p>
         </div>
       </div>
     </footer>

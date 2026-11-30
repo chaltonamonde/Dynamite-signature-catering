@@ -57,49 +57,48 @@ export default function ReceiptView({ booking, onStartNew }) {
   };
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6 sm:space-y-8">
       {/* Confirmation Hero Banner (Hidden on print) */}
-      <div className="no-print rounded-3xl border border-[#D4AF37]/45 bg-gradient-to-br from-[#1B1712] via-[#12100E] to-[#1A0D10] p-6 sm:p-8 shadow-2xl">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div className="no-print rounded-2xl sm:rounded-3xl border border-[#D4AF37]/45 bg-gradient-to-br from-[#1B1712] via-[#12100E] to-[#1A0D10] p-5 sm:p-8 shadow-2xl">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-5">
           <div>
-            <div className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.22em] text-[#D4AF37] uppercase">
-              <Sparkles className="h-4 w-4 text-[#C8102E]" />
+            <div className="inline-flex items-center gap-2 text-[11px] sm:text-xs font-semibold tracking-[0.2em] text-[#D4AF37] uppercase">
+              <Sparkles className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-[#C8102E]" />
               <span>
                 {booking.status === 'Quote Requested'
-                  ? 'Custom Quote Request Received'
+                  ? 'Quote Request Received'
                   : 'Booking & Payment Recorded'}
               </span>
             </div>
-            <h2 className="mt-2 text-2xl sm:text-3xl font-semibold text-white">
-              Reference:{' '}
+            <h2 className="mt-1.5 sm:mt-2 text-xl sm:text-3xl font-semibold text-white">
+              Ref:{' '}
               <span className="text-gold-gradient font-mono tracking-wider">{booking.ref}</span>
             </h2>
-            <p className="mt-2 text-sm text-white/70 max-w-xl">
-              Thank you, <span className="text-white font-medium">{booking.clientName}</span>. Your
-              reservation with {SITE_CONFIG.brand.shortName} is logged in our system. Save or print
-              your PDF receipt below and send your confirmation straight to Chef Daniel’s WhatsApp
+            <p className="mt-1.5 text-xs sm:text-sm text-white/70 max-w-xl leading-relaxed">
+              Thank you, <span className="text-white font-medium">{booking.clientName}</span>. Print
+              or save your PDF receipt below and send your confirmation to Chef Daniel’s WhatsApp
               concierge.
             </p>
           </div>
 
           <div className="flex flex-col items-start md:items-end gap-3 shrink-0">
             <StatusBadge status={booking.status} />
-            <div className="flex flex-wrap gap-2.5">
+            <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 w-full sm:w-auto">
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="btn-gold inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs sm:text-sm"
+                className="btn-gold inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-2.5 sm:px-5 text-xs sm:text-sm"
               >
-                <Printer className="h-4 w-4" />
-                <span>Print / Save PDF Receipt</span>
+                <Printer className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
+                <span>Print PDF</span>
               </button>
               <button
                 type="button"
                 onClick={handleDownloadTxt}
-                className="btn-outline-gold inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-xs sm:text-sm"
+                className="btn-outline-gold inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-2.5 text-xs sm:text-sm"
               >
-                <Download className="h-4 w-4" />
-                <span>Download Copy</span>
+                <Download className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
+                <span>Download</span>
               </button>
             </div>
           </div>
@@ -107,51 +106,54 @@ export default function ReceiptView({ booking, onStartNew }) {
       </div>
 
       {/* Printable High-Contrast Luxury Receipt Document */}
-      <div className="printable-receipt rounded-3xl border border-[#D4AF37]/50 bg-[#FAF7F2] text-[#111111] p-6 sm:p-10 shadow-[0_24px_70px_rgba(0,0,0,0.55)]">
+      <div className="printable-receipt rounded-2xl sm:rounded-3xl border border-[#D4AF37]/50 bg-[#FAF7F2] text-[#111111] p-4 sm:p-10 shadow-[0_24px_70px_rgba(0,0,0,0.55)]">
         {/* Receipt Header */}
-        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-6 border-b-2 border-[#D4AF37]/50 pb-6">
+        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 sm:gap-6 border-b-2 border-[#D4AF37]/50 pb-5 sm:pb-6">
           <div>
             <p
-              className="text-xs font-bold tracking-[0.26em] text-[#9E771A] uppercase"
+              className="text-[11px] sm:text-xs font-bold tracking-[0.22em] text-[#9E771A] uppercase"
               style={{ fontFamily: 'var(--font-crest)' }}
             >
               {SITE_CONFIG.brand.name}
             </p>
-            <h3 className="mt-1 text-2xl sm:text-3xl font-bold text-[#0A0A0A]">
+            <h3 className="mt-1 text-xl sm:text-3xl font-bold text-[#0A0A0A]">
               Official Booking Receipt
             </h3>
-            <p className="mt-1 text-xs text-neutral-600">
-              {SITE_CONFIG.brand.fullName} &bull; {SITE_CONFIG.brand.location}
-            </p>
-            <p className="text-xs text-neutral-600">
+            <p className="mt-1 text-[11px] sm:text-xs text-neutral-600">
               {SITE_CONFIG.brand.phoneDisplay} &bull; {SITE_CONFIG.brand.email}
             </p>
           </div>
 
-          <div className="sm:text-right space-y-1.5">
-            <p className="text-xs uppercase tracking-widest text-neutral-500">Booking Ref</p>
-            <p className="text-xl font-bold font-mono text-[#0A0A0A]">{booking.ref}</p>
-            <p className="text-xs text-neutral-600">Issued: {issuedDate}</p>
-            <div className="pt-1">
-              <span className="inline-block rounded-full border border-[#D4AF37] bg-[#0A0A0A] px-3 py-1 text-xs font-semibold text-[#F3DA82] print:bg-neutral-100 print:text-black">
-                Status: {booking.status}
-              </span>
+          <div className="flex sm:flex-col items-center sm:items-end justify-between gap-2 sm:text-right border-t border-neutral-200 pt-3 sm:border-t-0 sm:pt-0">
+            <div>
+              <p className="text-[10px] sm:text-xs uppercase tracking-widest text-neutral-500">
+                Booking Ref
+              </p>
+              <p className="text-base sm:text-xl font-bold font-mono text-[#0A0A0A]">
+                {booking.ref}
+              </p>
+              <p className="text-[11px] text-neutral-600">Issued: {issuedDate}</p>
             </div>
+            <span className="inline-block rounded-full border border-[#D4AF37] bg-[#0A0A0A] px-3 py-1 text-[11px] sm:text-xs font-semibold text-[#F3DA82] print:bg-neutral-100 print:text-black">
+              {booking.status}
+            </span>
           </div>
         </div>
 
         {/* Client & Event Grid */}
-        <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-6 rounded-2xl bg-white p-5 border border-neutral-200">
-          <div className="space-y-1 text-sm">
-            <p className="text-[11px] font-bold tracking-[0.2em] uppercase text-[#9E771A]">
+        <div className="mt-4 sm:mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 rounded-2xl bg-white p-4 sm:p-5 border border-neutral-200">
+          <div className="space-y-0.5 text-xs sm:text-sm">
+            <p className="text-[10px] sm:text-[11px] font-bold tracking-[0.2em] uppercase text-[#9E771A]">
               Billed To
             </p>
-            <p className="font-semibold text-[#0A0A0A] text-base">{booking.clientName}</p>
+            <p className="font-semibold text-[#0A0A0A] text-sm sm:text-base">
+              {booking.clientName}
+            </p>
             {booking.phone && <p className="text-neutral-600">{booking.phone}</p>}
-            {booking.email && <p className="text-neutral-600">{booking.email}</p>}
+            {booking.email && <p className="text-neutral-600 break-all">{booking.email}</p>}
           </div>
-          <div className="space-y-1 text-sm">
-            <p className="text-[11px] font-bold tracking-[0.2em] uppercase text-[#9E771A]">
+          <div className="space-y-0.5 text-xs sm:text-sm border-t border-neutral-200 pt-3 sm:border-t-0 sm:pt-0">
+            <p className="text-[10px] sm:text-[11px] font-bold tracking-[0.2em] uppercase text-[#9E771A]">
               Event Details
             </p>
             <p className="font-semibold text-[#0A0A0A]">
@@ -159,18 +161,51 @@ export default function ReceiptView({ booking, onStartNew }) {
             </p>
             <p className="text-neutral-600">{booking.venue || 'Nairobi, Kenya'}</p>
             <p className="text-neutral-600">
-              Estimated Guests: <strong className="text-[#0A0A0A]">{booking.guests}</strong>
+              Guests: <strong className="text-[#0A0A0A]">{booking.guests}</strong>
             </p>
             {booking.dietary?.length > 0 && (
-              <p className="text-xs text-neutral-600">
+              <p className="text-[11px] text-neutral-600">
                 Dietary: <span className="font-medium">{booking.dietary.join(', ')}</span>
               </p>
             )}
           </div>
         </div>
 
-        {/* Line Items Table */}
-        <div className="mt-6 overflow-x-auto">
+        {/* MOBILE-NATIVE STACKED LINE ITEMS (Zero Horizontal Scroll on Phones) */}
+        <div className="mt-4 sm:hidden print:hidden rounded-2xl bg-white border border-neutral-200 divide-y divide-neutral-200">
+          {booking.services.map((item) => {
+            const lineCost =
+              item.cost ??
+              (item.pricingModel === 'per_guest' ? item.rate * booking.guests : item.rate);
+            return (
+              <div key={item.id} className="flex items-start justify-between gap-3 p-3.5 text-xs">
+                <div className="min-w-0">
+                  <p className="font-semibold text-[#0A0A0A]">{item.name}</p>
+                  <p className="text-[11px] text-neutral-500 mt-0.5">
+                    {item.pricingModel === 'per_guest'
+                      ? `${booking.guests} guests × ${formatKES(item.rate)}`
+                      : `Package (${formatKES(item.rate)})`}
+                  </p>
+                </div>
+                <span className="font-bold text-[#0A0A0A] shrink-0">{formatKES(lineCost)}</span>
+              </div>
+            );
+          })}
+          {(booking.extras || []).map((extra) => (
+            <div key={extra.id} className="flex items-start justify-between gap-3 p-3.5 text-xs">
+              <div className="min-w-0">
+                <p className="font-medium text-neutral-700">Add-on: {extra.name}</p>
+                <p className="text-[11px] text-neutral-500 mt-0.5">
+                  {extra.pricingModel === 'per_guest' ? `${booking.guests} guests` : 'Flat'}
+                </p>
+              </div>
+              <span className="font-semibold text-[#0A0A0A] shrink-0">{formatKES(extra.cost)}</span>
+            </div>
+          ))}
+        </div>
+
+        {/* DESKTOP & PRINT PDF 4-COLUMN TABLE */}
+        <div className="hidden sm:block print:block mt-6 overflow-x-auto">
           <table className="w-full text-left text-sm border-collapse">
             <thead>
               <tr className="border-b border-neutral-300 text-[11px] uppercase tracking-wider text-neutral-500">
@@ -222,8 +257,8 @@ export default function ReceiptView({ booking, onStartNew }) {
         </div>
 
         {/* Totals & Remaining Balance */}
-        <div className="mt-6 flex flex-col sm:flex-row justify-between gap-6 border-t-2 border-neutral-200 pt-6">
-          <div className="space-y-1.5 text-xs text-neutral-600 max-w-md">
+        <div className="mt-5 sm:mt-6 flex flex-col sm:flex-row justify-between gap-4 sm:gap-6 border-t-2 border-neutral-200 pt-5 sm:pt-6">
+          <div className="space-y-1 text-xs text-neutral-600 max-w-md">
             <p className="font-semibold text-[#0A0A0A] uppercase tracking-wider">
               Payment Information
             </p>
@@ -241,83 +276,83 @@ export default function ReceiptView({ booking, onStartNew }) {
               </strong>
             </p>
             {booking.transactionRef && (
-              <p>
-                Transaction / Ref Code:{' '}
+              <p className="break-all">
+                Ref Code:{' '}
                 <strong className="font-mono text-[#0A0A0A]">{booking.transactionRef}</strong>
               </p>
             )}
             {booking.proofFileName && (
-              <p>
-                Uploaded Proof:{' '}
-                <strong className="text-[#0A0A0A]">{booking.proofFileName}</strong>
+              <p className="break-all">
+                Proof: <strong className="text-[#0A0A0A]">{booking.proofFileName}</strong>
               </p>
             )}
             {booking.specialRequests && (
-              <p className="pt-2 italic text-neutral-600">
+              <p className="pt-1.5 italic text-neutral-600">
                 Notes: &ldquo;{booking.specialRequests}&rdquo;
               </p>
             )}
           </div>
 
-          <div className="w-full sm:w-80 space-y-2.5 rounded-2xl bg-white p-5 border border-[#D4AF37]/40">
-            <div className="flex justify-between text-sm text-neutral-600">
+          <div className="w-full sm:w-80 space-y-2 rounded-2xl bg-white p-4 sm:p-5 border border-[#D4AF37]/40">
+            <div className="flex justify-between text-xs sm:text-sm text-neutral-600">
               <span>Estimated Total</span>
               <span className="font-semibold text-[#0A0A0A]">{formatKES(booking.totalAmount)}</span>
             </div>
-            <div className="flex justify-between text-xs text-neutral-500">
+            <div className="flex justify-between text-[11px] sm:text-xs text-neutral-500">
               <span>USD Equivalent</span>
               <span>{formatUSDFromKES(booking.totalAmount)}</span>
             </div>
-            <div className="flex justify-between text-sm text-emerald-700 font-semibold border-t border-neutral-200 pt-2">
+            <div className="flex justify-between text-xs sm:text-sm text-emerald-700 font-semibold border-t border-neutral-200 pt-2">
               <span>
-                {booking.status === 'Pending Verification'
-                  ? 'Amount Submitted'
-                  : 'Amount Paid'}
+                {booking.status === 'Pending Verification' ? 'Amount Submitted' : 'Amount Paid'}
               </span>
               <span>{formatKES(booking.amountPaid)}</span>
             </div>
-            <div className="flex justify-between text-base font-bold border-t border-neutral-200 pt-2.5 text-[#0A0A0A]">
+            <div className="flex justify-between text-sm sm:text-base font-bold border-t border-neutral-200 pt-2 text-[#0A0A0A]">
               <span>Remaining Balance</span>
               <span className={booking.remainingBalance > 0 ? 'text-[#C8102E]' : 'text-emerald-700'}>
                 {formatKES(booking.remainingBalance)}
               </span>
             </div>
             {booking.remainingBalance > 0 && booking.paymentPlan === 'half' && (
-              <p className="text-[11px] text-[#C8102E] font-medium pt-1">
-                Balance due 3 days before event ({getBalanceDueDate(booking.eventDate)}).
+              <p className="text-[11px] text-[#C8102E] font-medium pt-0.5">
+                Due 3 days before event ({getBalanceDueDate(booking.eventDate)}).
               </p>
             )}
           </div>
         </div>
 
         {/* Receipt Sign-off */}
-        <div className="mt-8 border-t border-neutral-300 pt-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-neutral-500">
+        <div className="mt-6 sm:mt-8 border-t border-neutral-300 pt-4 sm:pt-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-neutral-500 text-center sm:text-left">
           <p>
             {SITE_CONFIG.brand.founderName} &mdash; {SITE_CONFIG.brand.founderTitle}
           </p>
-          <p className="font-semibold italic text-[#9E771A]" style={{ fontFamily: 'var(--font-display)' }}>
+          <p
+            className="font-semibold italic text-[#9E771A]"
+            style={{ fontFamily: 'var(--font-display)' }}
+          >
             &ldquo;{SITE_CONFIG.brand.footerSignOff}&rdquo;
           </p>
         </div>
       </div>
 
       {/* Confirmation Email & WhatsApp Templates (Hidden on print) */}
-      <div className="no-print rounded-3xl border border-white/10 bg-[#141210] p-6 sm:p-8">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-white/10">
+      <div className="no-print rounded-2xl sm:rounded-3xl border border-white/10 bg-[#141210] p-4 sm:p-8">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 pb-4 sm:pb-5 border-b border-white/10">
           <div>
-            <h3 className="text-xl font-semibold text-white">
-              Confirmation Email &amp; WhatsApp Templates
+            <h3 className="text-lg sm:text-xl font-semibold text-white">
+              Confirmation Templates
             </h3>
-            <p className="text-xs sm:text-sm text-white/60 mt-1">
-              Ready-to-send confirmation copy pre-filled with your reference number.
+            <p className="text-xs sm:text-sm text-white/60 mt-0.5">
+              Pre-filled with your reference number for WhatsApp or Email.
             </p>
           </div>
 
-          <div className="inline-flex rounded-full border border-white/15 bg-[#0A0A0A] p-1">
+          <div className="inline-flex self-start rounded-full border border-white/15 bg-[#0A0A0A] p-1">
             <button
               type="button"
               onClick={() => setTemplateTab('whatsapp')}
-              className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-medium transition ${
+              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
                 templateTab === 'whatsapp'
                   ? 'bg-[#D4AF37] text-[#0A0A0A]'
                   : 'text-white/70 hover:text-white'
@@ -329,7 +364,7 @@ export default function ReceiptView({ booking, onStartNew }) {
             <button
               type="button"
               onClick={() => setTemplateTab('email')}
-              className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-medium transition ${
+              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
                 templateTab === 'email'
                   ? 'bg-[#D4AF37] text-[#0A0A0A]'
                   : 'text-white/70 hover:text-white'
@@ -342,24 +377,24 @@ export default function ReceiptView({ booking, onStartNew }) {
         </div>
 
         {templateTab === 'whatsapp' ? (
-          <div className="mt-5 space-y-4">
-            <pre className="whitespace-pre-wrap rounded-2xl border border-white/10 bg-[#0A0A0A] p-5 text-xs sm:text-sm text-white/85 font-mono leading-relaxed">
+          <div className="mt-4 space-y-3.5">
+            <pre className="whitespace-pre-wrap break-words rounded-2xl border border-white/10 bg-[#0A0A0A] p-3.5 sm:p-5 text-[11px] sm:text-sm text-white/85 font-mono leading-relaxed">
               {whatsappMessage}
             </pre>
-            <div className="flex flex-wrap gap-3">
+            <div className="flex flex-col sm:flex-row gap-2.5 sm:gap-3">
               <a
                 href={getWhatsAppUrl(whatsappMessage)}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-2 rounded-full bg-[#25D366] px-5 py-2.5 text-xs sm:text-sm font-semibold text-[#0A0A0A] transition hover:brightness-105"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-[#25D366] px-5 py-3 sm:py-2.5 text-xs sm:text-sm font-semibold text-[#0A0A0A] transition hover:brightness-105"
               >
-                <MessageCircle className="h-4 w-4" />
-                <span>Send via WhatsApp to Chef Daniel</span>
+                <MessageCircle className="h-4 w-4 shrink-0" />
+                <span>Send via WhatsApp</span>
               </a>
               <button
                 type="button"
                 onClick={() => handleCopy(whatsappMessage, 'wa')}
-                className="btn-outline-gold inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-xs sm:text-sm"
+                className="btn-outline-gold w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full px-4 py-3 sm:py-2.5 text-xs sm:text-sm"
               >
                 {copiedKey === 'wa' ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
                 <span>{copiedKey === 'wa' ? 'Copied!' : 'Copy WhatsApp Text'}</span>
@@ -367,26 +402,26 @@ export default function ReceiptView({ booking, onStartNew }) {
             </div>
           </div>
         ) : (
-          <div className="mt-5 space-y-4">
-            <div className="rounded-xl border border-white/10 bg-[#0A0A0A] px-4 py-3 text-xs sm:text-sm">
+          <div className="mt-4 space-y-3.5">
+            <div className="rounded-xl border border-white/10 bg-[#0A0A0A] px-3.5 py-2.5 text-xs sm:text-sm break-words">
               <span className="text-white/50">Subject: </span>
               <span className="text-[#F3DA82] font-medium">{emailSubject}</span>
             </div>
-            <pre className="whitespace-pre-wrap rounded-2xl border border-white/10 bg-[#0A0A0A] p-5 text-xs sm:text-sm text-white/85 font-mono leading-relaxed">
+            <pre className="whitespace-pre-wrap break-words rounded-2xl border border-white/10 bg-[#0A0A0A] p-3.5 sm:p-5 text-[11px] sm:text-sm text-white/85 font-mono leading-relaxed">
               {emailBody}
             </pre>
-            <div className="flex flex-wrap gap-3">
+            <div className="flex flex-col sm:flex-row gap-2.5 sm:gap-3">
               <a
                 href={`mailto:${SITE_CONFIG.brand.email}?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailBody)}`}
-                className="btn-gold inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs sm:text-sm"
+                className="btn-gold w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 sm:py-2.5 text-xs sm:text-sm"
               >
-                <Mail className="h-4 w-4" />
-                <span>Open in Email Client</span>
+                <Mail className="h-4 w-4 shrink-0" />
+                <span>Open in Email</span>
               </a>
               <button
                 type="button"
                 onClick={() => handleCopy(`Subject: ${emailSubject}\n\n${emailBody}`, 'email')}
-                className="btn-outline-gold inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-xs sm:text-sm"
+                className="btn-outline-gold w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full px-4 py-3 sm:py-2.5 text-xs sm:text-sm"
               >
                 {copiedKey === 'email' ? (
                   <Check className="h-4 w-4" />
@@ -400,23 +435,23 @@ export default function ReceiptView({ booking, onStartNew }) {
         )}
 
         {/* Footer navigation actions */}
-        <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6">
+        <div className="mt-6 sm:mt-8 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 border-t border-white/10 pt-5">
           <Link to="/admin" className="text-xs sm:text-sm text-[#D4AF37] hover:underline">
-            View this booking live in Admin Dashboard &rarr;
+            View booking in Admin Dashboard &rarr;
           </Link>
-          <div className="flex gap-3">
+          <div className="flex flex-wrap gap-2.5">
             {onStartNew && (
               <button
                 type="button"
                 onClick={onStartNew}
-                className="rounded-full border border-white/20 px-5 py-2 text-xs sm:text-sm text-white/80 hover:border-[#D4AF37] hover:text-white transition"
+                className="flex-1 sm:flex-none rounded-full border border-white/20 px-4 py-2 text-xs sm:text-sm text-white/80 hover:border-[#D4AF37] hover:text-white transition"
               >
-                Create Another Booking
+                New Booking
               </button>
             )}
             <Link
               to="/"
-              className="rounded-full border border-white/15 bg-white/5 px-5 py-2 text-xs sm:text-sm text-white hover:bg-white/10 transition"
+              className="flex-1 sm:flex-none text-center rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs sm:text-sm text-white hover:bg-white/10 transition"
             >
               Return Home
             </Link>

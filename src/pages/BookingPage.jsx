@@ -6,10 +6,12 @@ import {
   ArrowRight,
   Calendar,
   Check,
+  ChevronDown,
   Clock,
   CreditCard,
   FileSpreadsheet,
   MapPin,
+  Minus,
   Plus,
   Sparkles,
   User,
@@ -29,8 +31,8 @@ import SectionHeading from '../components/SectionHeading';
 
 const STEPS = [
   { id: 1, title: 'Select Services', short: 'Services' },
-  { id: 2, title: 'Date, Venue & Guests', short: 'Event Details' },
-  { id: 3, title: 'Dietary & Contact', short: 'Your Info' },
+  { id: 2, title: 'Date, Venue & Guests', short: 'Details' },
+  { id: 3, title: 'Dietary & Contact', short: 'Contact' },
   { id: 4, title: 'Price Summary & Action', short: 'Review' },
 ];
 
@@ -62,6 +64,7 @@ export default function BookingPage() {
   const [step, setStep] = useState(1);
   const [error, setError] = useState('');
   const [confirmedQuote, setConfirmedQuote] = useState(null);
+  const [mobileSummaryOpen, setMobileSummaryOpen] = useState(false);
 
   const totals = calculateBookingTotals(draft);
 
@@ -170,7 +173,7 @@ export default function BookingPage() {
   // Show Booking Confirmation & Printable Receipt if user submitted a Quote Request
   if (confirmedQuote) {
     return (
-      <div className="min-h-screen bg-[#0A0A0A] pt-28 pb-24 text-white">
+      <div className="min-h-screen bg-[#0A0A0A] pt-20 sm:pt-28 pb-20 sm:pb-24 text-white">
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
           <ReceiptView
             booking={confirmedQuote}
@@ -188,20 +191,20 @@ export default function BookingPage() {
   const progressPercent = ((step - 1) / (STEPS.length - 1)) * 100;
 
   return (
-    <div className="min-h-screen bg-[#0A0A0A] pt-28 pb-24 text-white">
+    <div className="min-h-screen bg-[#0A0A0A] pt-20 sm:pt-28 pb-24 text-white">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         {/* Header */}
-        <div className="py-6 sm:py-10">
+        <div className="py-5 sm:py-10">
           <SectionHeading
             eyebrow="Instant Reservation & Estimate"
             title="Book Your"
             highlight="Culinary Experience"
-            subtitle="Select one or more services, choose your date and guest count, see live KES pricing, and secure your booking with a 50% deposit, full payment, or custom quote."
+            subtitle="Pick your services, choose your date and guest count, and view live KES pricing instantly."
           />
         </div>
 
         {/* Multi-Step Progress Bar */}
-        <div className="mx-auto max-w-4xl mb-10">
+        <div className="mx-auto max-w-4xl mb-6 sm:mb-10">
           <div className="relative">
             <div className="h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
               <div
@@ -210,7 +213,7 @@ export default function BookingPage() {
               />
             </div>
 
-            <div className="mt-4 grid grid-cols-4 gap-2">
+            <div className="mt-3 sm:mt-4 grid grid-cols-4 gap-1.5 sm:gap-2">
               {STEPS.map((item) => {
                 const isDone = step > item.id;
                 const isActive = step === item.id;
@@ -225,18 +228,18 @@ export default function BookingPage() {
                     }`}
                   >
                     <span
-                      className={`flex h-9 w-9 items-center justify-center rounded-full border text-xs font-bold transition ${
+                      className={`flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full border text-xs font-bold transition ${
                         isDone
                           ? 'border-[#D4AF37] bg-[#D4AF37] text-[#0A0A0A]'
                           : isActive
-                            ? 'border-[#D4AF37] bg-[#D4AF37]/20 text-[#F3DA82] shadow-[0_0_18px_rgba(212,175,55,0.4)]'
+                            ? 'border-[#D4AF37] bg-[#D4AF37]/20 text-[#F3DA82] shadow-[0_0_16px_rgba(212,175,55,0.4)]'
                             : 'border-white/20 bg-[#141210] text-white/50'
                       }`}
                     >
-                      {isDone ? <Check className="h-4 w-4" /> : item.id}
+                      {isDone ? <Check className="h-3.5 w-3.5 sm:h-4 sm:w-4" /> : item.id}
                     </span>
                     <span
-                      className={`mt-2 text-[11px] sm:text-xs font-medium ${
+                      className={`mt-1.5 sm:mt-2 text-[10px] sm:text-xs font-medium leading-tight ${
                         isActive ? 'text-[#F3DA82]' : isDone ? 'text-white/85' : 'text-white/45'
                       }`}
                     >
@@ -250,41 +253,103 @@ export default function BookingPage() {
           </div>
         </div>
 
-        {/* Main Content Grid: Wizard + Live Sticky Summary */}
+        {/* MOBILE TOP COLLAPSIBLE LIVE KES SUMMARY BAR (Replaces buried bottom sidebar) */}
+        <div className="lg:hidden mb-5 rounded-2xl border border-[#D4AF37]/35 bg-[#141210] shadow-xl overflow-hidden">
+          <button
+            type="button"
+            onClick={() => setMobileSummaryOpen((v) => !v)}
+            aria-expanded={mobileSummaryOpen}
+            className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left"
+          >
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 text-[11px] uppercase tracking-wider text-[#D4AF37]">
+                <UtensilsCrossed className="h-3.5 w-3.5 shrink-0" />
+                <span>
+                  {totals.serviceLineItems.length}{' '}
+                  {totals.serviceLineItems.length === 1 ? 'Service' : 'Services'} &bull;{' '}
+                  {totals.guests} Guests
+                </span>
+              </div>
+              <p className="mt-0.5 text-base font-bold text-gold-gradient">
+                {formatKES(totals.totalAmount)}{' '}
+                <span className="text-[11px] font-normal text-white/60">
+                  (50% dep: {formatKES(totals.depositAmount)})
+                </span>
+              </p>
+            </div>
+            <span className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-[#0A0A0A] px-3 py-1.5 text-[11px] font-medium text-[#F3DA82] shrink-0">
+              <span>{mobileSummaryOpen ? 'Hide' : 'Details'}</span>
+              <ChevronDown
+                className={`h-3.5 w-3.5 transition-transform ${
+                  mobileSummaryOpen ? 'rotate-180' : ''
+                }`}
+              />
+            </span>
+          </button>
+
+          {mobileSummaryOpen && (
+            <div className="border-t border-white/10 bg-[#0F0E0C] px-4 py-3.5 space-y-2.5 text-xs">
+              {totals.serviceLineItems.length === 0 ? (
+                <p className="text-white/45 italic">No services selected yet.</p>
+              ) : (
+                totals.serviceLineItems.map((item) => (
+                  <div key={item.id} className="flex items-start justify-between gap-2">
+                    <span className="text-white/85">{item.name}</span>
+                    <span className="font-semibold text-[#F3DA82] shrink-0">
+                      {formatKES(item.cost)}
+                    </span>
+                  </div>
+                ))
+              )}
+              {totals.extraLineItems.map((extra) => (
+                <div key={extra.id} className="flex items-start justify-between gap-2">
+                  <span className="text-white/60">+ {extra.name}</span>
+                  <span className="text-white/80 shrink-0">{formatKES(extra.cost)}</span>
+                </div>
+              ))}
+              <div className="flex flex-wrap justify-between gap-2 border-t border-white/10 pt-2.5 text-[11px] text-white/55">
+                <span>Date: {draft.eventDate || 'Not set'}</span>
+                <span>Venue: {draft.venue || 'Nairobi'}</span>
+                <span>{formatUSDFromKES(totals.totalAmount)}</span>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Main Content Grid: Wizard + Desktop Sticky Summary */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Left Wizard Form */}
-          <div className="lg:col-span-8 rounded-3xl border border-white/10 bg-[#141210] p-6 sm:p-8 shadow-2xl">
+          <div className="lg:col-span-8 rounded-2xl sm:rounded-3xl border border-white/10 bg-[#141210] p-4 sm:p-8 shadow-2xl">
             {error && (
               <div
                 role="alert"
-                className="mb-6 flex items-start gap-3 rounded-2xl border border-[#C8102E]/60 bg-[#C8102E]/15 p-4 text-sm text-rose-100"
+                className="mb-5 flex items-start gap-2.5 rounded-xl sm:rounded-2xl border border-[#C8102E]/60 bg-[#C8102E]/15 p-3.5 sm:p-4 text-xs sm:text-sm text-rose-100"
               >
-                <AlertCircle className="h-5 w-5 shrink-0 text-[#C8102E] mt-0.5" />
+                <AlertCircle className="h-4 w-4 sm:h-5 sm:w-5 shrink-0 text-[#C8102E] mt-0.5" />
                 <span>{error}</span>
               </div>
             )}
 
             {/* ===============================================================
-                STEP 1: CHOOSE SERVICE(S) (MULTI-SELECT ALLOWED)
+                STEP 1: CHOOSE SERVICE(S) — COMPACT HORIZONTAL ROWS ON MOBILE
                =============================================================== */}
             {step === 1 && (
               <div>
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-5 border-b border-white/10">
+                <div className="flex items-center justify-between gap-3 pb-4 sm:pb-5 border-b border-white/10">
                   <div>
-                    <h2 className="text-2xl font-semibold text-white">
-                      Step 1: Choose Your Service(s)
+                    <h2 className="text-xl sm:text-2xl font-semibold text-white">
+                      Step 1: Choose Service(s)
                     </h2>
-                    <p className="mt-1 text-sm text-white/60">
-                      Multi-select allowed — combine catering, live BBQ, private dining, or
-                      advisory services in one seamless reservation.
+                    <p className="mt-1 text-xs sm:text-sm text-white/60">
+                      Multi-select allowed — tap one or more culinary experiences.
                     </p>
                   </div>
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-3.5 py-1 text-xs font-semibold text-[#F3DA82] self-start">
+                  <span className="shrink-0 inline-flex items-center rounded-full border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-3 py-1 text-[11px] sm:text-xs font-semibold text-[#F3DA82]">
                     {draft.selectedServiceIds.length} Selected
                   </span>
                 </div>
 
-                <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="mt-4 sm:mt-6 grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-4">
                   {SITE_CONFIG.services.map((service) => {
                     const selected = draft.selectedServiceIds.includes(service.id);
                     return (
@@ -292,24 +357,25 @@ export default function BookingPage() {
                         key={service.id}
                         type="button"
                         onClick={() => toggleService(service.id)}
-                        className={`group relative flex flex-col overflow-hidden rounded-2xl border text-left transition duration-300 ${
+                        className={`group relative flex sm:flex-col items-center sm:items-stretch gap-3 sm:gap-0 overflow-hidden rounded-2xl border p-2.5 sm:p-0 text-left transition duration-300 ${
                           selected
-                            ? 'border-[#D4AF37] bg-[#1D1812] shadow-[0_0_26px_rgba(212,175,55,0.2)]'
+                            ? 'border-[#D4AF37] bg-[#1D1812] shadow-[0_0_22px_rgba(212,175,55,0.2)]'
                             : 'border-white/10 bg-[#0F0E0C] hover:border-[#D4AF37]/40'
                         }`}
                       >
-                        <div className="relative h-32 w-full overflow-hidden">
+                        {/* Mobile Thumbnail / Desktop Top Banner */}
+                        <div className="relative h-16 w-16 shrink-0 sm:h-32 sm:w-full overflow-hidden rounded-xl sm:rounded-none">
                           <img
                             src={service.image}
                             alt={service.name}
                             loading="lazy"
                             className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                           />
-                          <div className="absolute inset-0 bg-gradient-to-t from-[#0F0E0C] via-[#0F0E0C]/35 to-transparent" />
+                          <div className="hidden sm:block absolute inset-0 bg-gradient-to-t from-[#0F0E0C] via-[#0F0E0C]/35 to-transparent" />
 
-                          {/* Selection Check Circle */}
+                          {/* Desktop Selection Check Circle */}
                           <span
-                            className={`absolute right-3 top-3 flex h-7 w-7 items-center justify-center rounded-full border transition ${
+                            className={`hidden sm:flex absolute right-3 top-3 h-7 w-7 items-center justify-center rounded-full border transition ${
                               selected
                                 ? 'border-[#D4AF37] bg-[#D4AF37] text-[#0A0A0A]'
                                 : 'border-white/40 bg-black/50 text-transparent'
@@ -319,26 +385,47 @@ export default function BookingPage() {
                           </span>
 
                           {service.quoteEligible && (
-                            <span className="absolute left-3 top-3 rounded-full bg-[#C8102E]/90 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white">
+                            <span className="hidden sm:inline-block absolute left-3 top-3 rounded-full bg-[#C8102E]/90 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white">
                               Quote / Pay Now
                             </span>
                           )}
                         </div>
 
-                        <div className="flex flex-1 flex-col p-4">
-                          <h3 className="text-base font-semibold text-white group-hover:text-[#F3DA82] transition">
-                            {service.name}
-                          </h3>
-                          <p className="mt-1 text-xs text-white/60 line-clamp-2 flex-1">
+                        {/* Content */}
+                        <div className="min-w-0 flex-1 sm:flex sm:flex-col sm:p-4">
+                          <div className="flex items-center gap-1.5 sm:block">
+                            <h3 className="text-sm sm:text-base font-semibold text-white group-hover:text-[#F3DA82] transition leading-snug">
+                              {service.name}
+                            </h3>
+                          </div>
+                          <p className="hidden sm:block mt-1 text-xs text-white/60 line-clamp-2 flex-1">
                             {service.tagline}
                           </p>
-                          <div className="mt-3 flex items-baseline justify-between border-t border-white/10 pt-2.5">
-                            <span className="text-sm font-bold text-[#F3DA82]">
-                              from {formatKES(service.startingPrice)}
+                          <div className="mt-1 sm:mt-3 flex flex-wrap items-baseline justify-between gap-x-2 sm:border-t sm:border-white/10 sm:pt-2.5">
+                            <span className="text-xs sm:text-sm font-bold text-[#F3DA82]">
+                              from {formatKES(service.startingPrice)}{' '}
+                              <span className="text-[10px] sm:text-[11px] font-normal text-white/50">
+                                {service.unitLabel}
+                              </span>
                             </span>
-                            <span className="text-[11px] text-white/50">{service.unitLabel}</span>
+                            {service.quoteEligible && (
+                              <span className="sm:hidden rounded-full bg-[#C8102E]/25 border border-[#C8102E]/45 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-rose-200">
+                                Quote
+                              </span>
+                            )}
                           </div>
                         </div>
+
+                        {/* Mobile Right Selection Circle */}
+                        <span
+                          className={`sm:hidden flex h-6 w-6 shrink-0 items-center justify-center rounded-full border transition ${
+                            selected
+                              ? 'border-[#D4AF37] bg-[#D4AF37] text-[#0A0A0A]'
+                              : 'border-white/30 bg-black/40 text-transparent'
+                          }`}
+                        >
+                          <Check className="h-3.5 w-3.5" />
+                        </span>
                       </button>
                     );
                   })}
@@ -347,21 +434,20 @@ export default function BookingPage() {
             )}
 
             {/* ===============================================================
-                STEP 2: EVENT DATE (BLOCKS PAST DATES), TIME, VENUE & GUESTS
+                STEP 2: EVENT DATE, TIME, VENUE, GUEST STEPPER & SWIPE EXTRAS
                =============================================================== */}
             {step === 2 && (
-              <div className="space-y-7">
-                <div className="pb-5 border-b border-white/10">
-                  <h2 className="text-2xl font-semibold text-white">
-                    Step 2: Event Date, Venue &amp; Guest Count
+              <div className="space-y-6">
+                <div className="pb-4 sm:pb-5 border-b border-white/10">
+                  <h2 className="text-xl sm:text-2xl font-semibold text-white">
+                    Step 2: Event Date, Venue &amp; Guests
                   </h2>
-                  <p className="mt-1 text-sm text-white/60">
-                    Choose an available upcoming date, share your location in Nairobi or East
-                    Africa, and tailor your guest count &amp; optional upgrades.
+                  <p className="mt-1 text-xs sm:text-sm text-white/60">
+                    Pick an available date, share your venue, and set your guest count.
                   </p>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
                   {/* Calendar blocking past dates */}
                   <div>
                     <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.18em] text-[#D4AF37]">
@@ -377,7 +463,7 @@ export default function BookingPage() {
                   </div>
 
                   {/* Time, Venue, Guests */}
-                  <div className="space-y-5">
+                  <div className="space-y-4 sm:space-y-5">
                     <div>
                       <label
                         htmlFor="event-time"
@@ -406,18 +492,19 @@ export default function BookingPage() {
                       <input
                         id="event-venue"
                         type="text"
-                        placeholder="e.g., Karen Gardens, Westlands GTC, Runda Home..."
+                        placeholder="e.g., Karen Gardens, Westlands GTC, Runda..."
                         value={draft.venue}
                         onChange={(e) => updateDraft({ venue: e.target.value })}
                         className="w-full rounded-xl border border-white/15 bg-[#0A0A0A] px-4 py-3 text-sm text-white placeholder:text-white/35 focus:border-[#D4AF37] focus:outline-none"
                       />
-                      <div className="mt-2 flex flex-wrap gap-1.5">
+                      {/* Single-line scrollable quick-venue chips on mobile */}
+                      <div className="mt-2 flex overflow-x-auto no-scrollbar gap-1.5 pb-1 sm:flex-wrap sm:pb-0">
                         {QUICK_VENUES.map((loc) => (
                           <button
                             key={loc}
                             type="button"
                             onClick={() => updateDraft({ venue: loc })}
-                            className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[11px] text-white/70 hover:border-[#D4AF37]/50 hover:text-[#F3DA82] transition"
+                            className="shrink-0 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[11px] text-white/75 hover:border-[#D4AF37]/50 hover:text-[#F3DA82] transition"
                           >
                             + {loc}
                           </button>
@@ -425,6 +512,7 @@ export default function BookingPage() {
                       </div>
                     </div>
 
+                    {/* Guest Count with Thumb-Friendly -/+ Stepper + Slider */}
                     <div>
                       <div className="mb-2 flex items-center justify-between">
                         <label
@@ -438,16 +526,18 @@ export default function BookingPage() {
                           {draft.guests} Guests
                         </span>
                       </div>
-                      <div className="flex items-center gap-3">
-                        <input
-                          type="range"
-                          min="2"
-                          max="600"
-                          step="1"
-                          value={Math.min(600, draft.guests || 2)}
-                          onChange={(e) => updateDraft({ guests: Number(e.target.value) })}
-                          className="flex-1 accent-[#D4AF37]"
-                        />
+
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          aria-label="Decrease guests by 5"
+                          onClick={() =>
+                            updateDraft({ guests: Math.max(1, (Number(draft.guests) || 1) - 5) })
+                          }
+                          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-[#0A0A0A] text-[#F3DA82] hover:border-[#D4AF37] transition"
+                        >
+                          <Minus className="h-4 w-4" />
+                        </button>
                         <input
                           id="guest-count"
                           type="number"
@@ -457,22 +547,50 @@ export default function BookingPage() {
                           onChange={(e) =>
                             updateDraft({ guests: Math.max(1, Number(e.target.value) || 1) })
                           }
-                          className="w-24 rounded-xl border border-white/15 bg-[#0A0A0A] px-3 py-2.5 text-center text-sm font-semibold text-white focus:border-[#D4AF37] focus:outline-none"
+                          className="w-20 sm:w-24 rounded-xl border border-white/15 bg-[#0A0A0A] px-2.5 py-2 text-center text-sm font-semibold text-white focus:border-[#D4AF37] focus:outline-none"
+                        />
+                        <button
+                          type="button"
+                          aria-label="Increase guests by 5"
+                          onClick={() =>
+                            updateDraft({
+                              guests: Math.min(5000, (Number(draft.guests) || 0) + 5),
+                            })
+                          }
+                          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-[#0A0A0A] text-[#F3DA82] hover:border-[#D4AF37] transition"
+                        >
+                          <Plus className="h-4 w-4" />
+                        </button>
+                        <input
+                          type="range"
+                          min="2"
+                          max="600"
+                          step="1"
+                          aria-label="Guest count slider"
+                          value={Math.min(600, draft.guests || 2)}
+                          onChange={(e) => updateDraft({ guests: Number(e.target.value) })}
+                          className="flex-1 accent-[#D4AF37]"
                         />
                       </div>
                     </div>
                   </div>
                 </div>
 
-                {/* Optional Culinary Extras */}
-                <div className="border-t border-white/10 pt-6">
-                  <div className="flex items-center gap-2 mb-3">
-                    <Sparkles className="h-4 w-4 text-[#D4AF37]" />
-                    <h3 className="text-base font-semibold text-white">
-                      Optional Enhancements &amp; Live Stations
-                    </h3>
+                {/* Optional Culinary Extras — Horizontal Swipe Strip on Mobile */}
+                <div className="border-t border-white/10 pt-5">
+                  <div className="flex items-center justify-between gap-2 mb-3">
+                    <div className="flex items-center gap-2">
+                      <Sparkles className="h-4 w-4 text-[#D4AF37]" />
+                      <h3 className="text-sm sm:text-base font-semibold text-white">
+                        Optional Enhancements
+                      </h3>
+                    </div>
+                    <span className="sm:hidden inline-flex items-center gap-1 text-[10px] uppercase tracking-[0.18em] text-[#F3DA82]">
+                      Swipe <ArrowRight className="h-3 w-3" />
+                    </span>
                   </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+
+                  <div className="flex overflow-x-auto snap-x snap-mandatory no-scrollbar -mx-4 px-4 gap-2.5 pb-1 sm:mx-0 sm:px-0 sm:pb-0 sm:grid sm:grid-cols-2 sm:gap-3">
                     {SITE_CONFIG.extras.map((extra) => {
                       const active = (draft.selectedExtraIds || []).includes(extra.id);
                       const computedCost =
@@ -484,15 +602,19 @@ export default function BookingPage() {
                           key={extra.id}
                           type="button"
                           onClick={() => toggleExtra(extra.id)}
-                          className={`flex items-start justify-between gap-3 rounded-2xl border p-4 text-left transition ${
+                          className={`w-[74vw] max-w-[270px] shrink-0 snap-center sm:w-auto sm:max-w-none flex items-start justify-between gap-3 rounded-2xl border p-3.5 sm:p-4 text-left transition ${
                             active
                               ? 'border-[#D4AF37] bg-[#D4AF37]/12'
                               : 'border-white/10 bg-[#0F0E0C] hover:border-white/25'
                           }`}
                         >
                           <div className="space-y-1">
-                            <p className="text-sm font-medium text-white">{extra.name}</p>
-                            <p className="text-xs text-white/55">{extra.description}</p>
+                            <p className="text-xs sm:text-sm font-medium text-white leading-snug">
+                              {extra.name}
+                            </p>
+                            <p className="text-[11px] sm:text-xs text-white/55 line-clamp-2">
+                              {extra.description}
+                            </p>
                             <p className="text-xs font-semibold text-[#F3DA82] pt-0.5">
                               +{formatKES(extra.price)}{' '}
                               {extra.pricingModel === 'per_guest'
@@ -521,23 +643,22 @@ export default function BookingPage() {
                 STEP 3: DIETARY NEEDS, SPECIAL REQUESTS & CLIENT CONTACT
                =============================================================== */}
             {step === 3 && (
-              <div className="space-y-6">
-                <div className="pb-5 border-b border-white/10">
-                  <h2 className="text-2xl font-semibold text-white">
-                    Step 3: Dietary Preferences &amp; Your Contact Details
+              <div className="space-y-5 sm:space-y-6">
+                <div className="pb-4 sm:pb-5 border-b border-white/10">
+                  <h2 className="text-xl sm:text-2xl font-semibold text-white">
+                    Step 3: Dietary &amp; Contact Details
                   </h2>
-                  <p className="mt-1 text-sm text-white/60">
-                    Share any dietary accommodations, menu inspirations, and where we should send
-                    your confirmation receipt.
+                  <p className="mt-1 text-xs sm:text-sm text-white/60">
+                    Share dietary preferences, special requests, and where to send your receipt.
                   </p>
                 </div>
 
                 {/* Dietary Multi-select */}
                 <div>
-                  <label className="mb-2.5 block text-xs font-semibold uppercase tracking-[0.18em] text-[#D4AF37]">
-                    Dietary Requirements (Select all that apply)
+                  <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.18em] text-[#D4AF37]">
+                    Dietary Requirements
                   </label>
-                  <div className="flex flex-wrap gap-2">
+                  <div className="flex flex-wrap gap-1.5 sm:gap-2">
                     {DIETARY_OPTIONS.map((tag) => {
                       const active = (draft.dietary || []).includes(tag);
                       return (
@@ -545,7 +666,7 @@ export default function BookingPage() {
                           key={tag}
                           type="button"
                           onClick={() => toggleDietary(tag)}
-                          className={`rounded-full px-4 py-2 text-xs font-medium transition ${
+                          className={`rounded-full px-3.5 py-1.5 sm:px-4 sm:py-2 text-xs font-medium transition ${
                             active
                               ? 'bg-[#D4AF37] text-[#0A0A0A] font-semibold'
                               : 'border border-white/15 bg-[#0A0A0A] text-white/75 hover:border-[#D4AF37]/50'
@@ -565,24 +686,24 @@ export default function BookingPage() {
                     htmlFor="special-requests"
                     className="mb-2 block text-xs font-semibold uppercase tracking-[0.18em] text-[#D4AF37]"
                   >
-                    Special Requests, Menu Ideas or Event Theme
+                    Special Requests or Menu Ideas
                   </label>
                   <textarea
                     id="special-requests"
                     rows={3}
-                    placeholder="e.g., Live Nyama Choma & Swahili coastal dishes, gold & emerald table theme, VIP executive table, kitchen audit scope..."
+                    placeholder="e.g., Live Nyama Choma & Swahili coastal dishes, gold & emerald table theme, VIP executive table..."
                     value={draft.specialRequests}
                     onChange={(e) => updateDraft({ specialRequests: e.target.value })}
-                    className="w-full rounded-xl border border-white/15 bg-[#0A0A0A] px-4 py-3 text-sm text-white placeholder:text-white/35 focus:border-[#D4AF37] focus:outline-none"
+                    className="w-full rounded-xl border border-white/15 bg-[#0A0A0A] px-3.5 py-2.5 sm:px-4 sm:py-3 text-sm text-white placeholder:text-white/35 focus:border-[#D4AF37] focus:outline-none"
                   />
                 </div>
 
                 {/* Contact Info Grid */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 border-t border-white/10 pt-5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4 border-t border-white/10 pt-4 sm:pt-5">
                   <div className="sm:col-span-2">
                     <label
                       htmlFor="client-name"
-                      className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-[#D4AF37]"
+                      className="mb-1.5 sm:mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-[#D4AF37]"
                     >
                       <User className="h-3.5 w-3.5" />
                       <span>Full Name / Organization *</span>
@@ -593,16 +714,16 @@ export default function BookingPage() {
                       placeholder="e.g., Wanjiku Kamau / Savannah Capital Ltd"
                       value={draft.clientName}
                       onChange={(e) => updateDraft({ clientName: e.target.value })}
-                      className="w-full rounded-xl border border-white/15 bg-[#0A0A0A] px-4 py-3 text-sm text-white placeholder:text-white/35 focus:border-[#D4AF37] focus:outline-none"
+                      className="w-full rounded-xl border border-white/15 bg-[#0A0A0A] px-3.5 py-2.5 sm:px-4 sm:py-3 text-sm text-white placeholder:text-white/35 focus:border-[#D4AF37] focus:outline-none"
                     />
                   </div>
 
                   <div>
                     <label
                       htmlFor="client-phone"
-                      className="mb-2 block text-xs font-semibold uppercase tracking-[0.18em] text-[#D4AF37]"
+                      className="mb-1.5 sm:mb-2 block text-xs font-semibold uppercase tracking-[0.18em] text-[#D4AF37]"
                     >
-                      Phone / WhatsApp Number *
+                      Phone / WhatsApp *
                     </label>
                     <input
                       id="client-phone"
@@ -610,14 +731,14 @@ export default function BookingPage() {
                       placeholder="+254 7XX XXX XXX"
                       value={draft.phone}
                       onChange={(e) => updateDraft({ phone: e.target.value })}
-                      className="w-full rounded-xl border border-white/15 bg-[#0A0A0A] px-4 py-3 text-sm text-white placeholder:text-white/35 focus:border-[#D4AF37] focus:outline-none"
+                      className="w-full rounded-xl border border-white/15 bg-[#0A0A0A] px-3.5 py-2.5 sm:px-4 sm:py-3 text-sm text-white placeholder:text-white/35 focus:border-[#D4AF37] focus:outline-none"
                     />
                   </div>
 
                   <div>
                     <label
                       htmlFor="client-email"
-                      className="mb-2 block text-xs font-semibold uppercase tracking-[0.18em] text-[#D4AF37]"
+                      className="mb-1.5 sm:mb-2 block text-xs font-semibold uppercase tracking-[0.18em] text-[#D4AF37]"
                     >
                       Email Address *
                     </label>
@@ -627,7 +748,7 @@ export default function BookingPage() {
                       placeholder="you@example.com"
                       value={draft.email}
                       onChange={(e) => updateDraft({ email: e.target.value })}
-                      className="w-full rounded-xl border border-white/15 bg-[#0A0A0A] px-4 py-3 text-sm text-white placeholder:text-white/35 focus:border-[#D4AF37] focus:outline-none"
+                      className="w-full rounded-xl border border-white/15 bg-[#0A0A0A] px-3.5 py-2.5 sm:px-4 sm:py-3 text-sm text-white placeholder:text-white/35 focus:border-[#D4AF37] focus:outline-none"
                     />
                   </div>
                 </div>
@@ -635,53 +756,55 @@ export default function BookingPage() {
             )}
 
             {/* ===============================================================
-                STEP 4: PRICE SUMMARY (GUESTS x RATE + EXTRAS) & PAYMENT CHOICE
+                STEP 4: PRICE SUMMARY & PAYMENT CHOICE
                =============================================================== */}
             {step === 4 && (
-              <div className="space-y-7">
-                <div className="pb-5 border-b border-white/10">
-                  <h2 className="text-2xl font-semibold text-white">
-                    Step 4: Price Summary &amp; Choose How To Proceed
+              <div className="space-y-5 sm:space-y-7">
+                <div className="pb-4 sm:pb-5 border-b border-white/10">
+                  <h2 className="text-xl sm:text-2xl font-semibold text-white">
+                    Step 4: Review &amp; Proceed
                   </h2>
-                  <p className="mt-1 text-sm text-white/60">
-                    Review your itemized KES quotation and choose your preferred payment plan — or
-                    request a bespoke quote for advisory services.
+                  <p className="mt-1 text-xs sm:text-sm text-white/60">
+                    Verify your KES quotation and choose 50% deposit, 100% full payment, or custom
+                    quote.
                   </p>
                 </div>
 
                 {/* Event & Contact Overview */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 rounded-2xl border border-white/10 bg-[#0F0E0C] p-5 text-sm">
-                  <div className="space-y-1.5">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#D4AF37]">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4 rounded-2xl border border-white/10 bg-[#0F0E0C] p-4 sm:p-5 text-xs sm:text-sm">
+                  <div className="space-y-1">
+                    <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.2em] text-[#D4AF37]">
                       Event Schedule
                     </p>
                     <p className="text-white font-medium">
                       {draft.eventDate} at {draft.eventTime}
                     </p>
-                    <p className="text-white/65">{draft.venue}</p>
-                    <p className="text-white/65">{totals.guests} Guests</p>
+                    <p className="text-white/65">
+                      {draft.venue} &bull; {totals.guests} Guests
+                    </p>
                   </div>
-                  <div className="space-y-1.5">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#D4AF37]">
+                  <div className="space-y-1 border-t border-white/10 pt-3 sm:border-t-0 sm:pt-0">
+                    <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.2em] text-[#D4AF37]">
                       Client Details
                     </p>
                     <p className="text-white font-medium">{draft.clientName}</p>
-                    <p className="text-white/65">{draft.phone}</p>
-                    <p className="text-white/65">{draft.email}</p>
+                    <p className="text-white/65 break-all">
+                      {draft.phone} &bull; {draft.email}
+                    </p>
                   </div>
                 </div>
 
                 {/* Itemized Calculation Table */}
-                <div className="rounded-2xl border border-[#D4AF37]/30 bg-[#0F0E0C] p-5">
-                  <h3 className="text-xs font-semibold uppercase tracking-[0.22em] text-[#D4AF37] mb-4">
+                <div className="rounded-2xl border border-[#D4AF37]/30 bg-[#0F0E0C] p-4 sm:p-5">
+                  <h3 className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.2em] text-[#D4AF37] mb-3.5">
                     Itemized Price Breakdown (KES)
                   </h3>
-                  <div className="space-y-3 text-sm">
+                  <div className="space-y-2.5 sm:space-y-3 text-xs sm:text-sm">
                     {totals.serviceLineItems.map((item) => (
-                      <div key={item.id} className="flex items-start justify-between gap-4">
-                        <div>
+                      <div key={item.id} className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
                           <p className="font-medium text-white">{item.name}</p>
-                          <p className="text-xs text-white/50">
+                          <p className="text-[11px] sm:text-xs text-white/50">
                             {item.pricingModel === 'per_guest'
                               ? `${totals.guests} guests × ${formatKES(item.rate)}`
                               : `Base package (${formatKES(item.rate)})`}
@@ -694,10 +817,10 @@ export default function BookingPage() {
                     ))}
 
                     {totals.extraLineItems.map((extra) => (
-                      <div key={extra.id} className="flex items-start justify-between gap-4">
-                        <div>
+                      <div key={extra.id} className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
                           <p className="text-white/85">Extra: {extra.name}</p>
-                          <p className="text-xs text-white/50">
+                          <p className="text-[11px] sm:text-xs text-white/50">
                             {extra.pricingModel === 'per_guest'
                               ? `${totals.guests} guests × ${formatKES(extra.rate)}`
                               : 'Flat upgrade fee'}
@@ -709,134 +832,132 @@ export default function BookingPage() {
                       </div>
                     ))}
 
-                    <div className="border-t border-white/10 pt-4 mt-4 flex items-end justify-between">
+                    <div className="border-t border-white/10 pt-3.5 mt-3.5 flex items-end justify-between gap-2">
                       <div>
-                        <p className="text-xs uppercase tracking-widest text-white/50">
-                          Total Estimated Amount
+                        <p className="text-[11px] uppercase tracking-wider text-white/50">
+                          Estimated Total
                         </p>
-                        <p className="text-xs text-white/45 mt-0.5">
-                          Approx. {formatUSDFromKES(totals.totalAmount)} (for PayPal)
+                        <p className="text-[11px] text-white/45">
+                          Approx. {formatUSDFromKES(totals.totalAmount)}
                         </p>
                       </div>
-                      <p className="text-2xl sm:text-3xl font-bold text-gold-gradient">
+                      <p className="text-xl sm:text-3xl font-bold text-gold-gradient">
                         {formatKES(totals.totalAmount)}
                       </p>
                     </div>
                   </div>
                 </div>
 
-                {/* Payment Option Cards (A: Half 50% vs B: Full 100%) */}
-                <div className="space-y-3">
-                  <h3 className="text-xs font-semibold uppercase tracking-[0.22em] text-[#D4AF37]">
+                {/* Payment Option Cards */}
+                <div className="space-y-2.5 sm:space-y-3">
+                  <h3 className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.2em] text-[#D4AF37]">
                     Choose Payment Option
                   </h3>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                     <button
                       type="button"
                       onClick={() => updateDraft({ paymentPlan: 'half' })}
-                      className={`rounded-2xl border p-5 text-left transition ${
+                      className={`rounded-2xl border p-4 sm:p-5 text-left transition ${
                         draft.paymentPlan === 'half'
-                          ? 'border-[#D4AF37] bg-[#D4AF37]/12 shadow-[0_0_24px_rgba(212,175,55,0.2)]'
+                          ? 'border-[#D4AF37] bg-[#D4AF37]/12 shadow-[0_0_20px_rgba(212,175,55,0.2)]'
                           : 'border-white/15 bg-[#0F0E0C] hover:border-[#D4AF37]/40'
                       }`}
                     >
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold uppercase tracking-wider text-[#F3DA82]">
-                          Option A &bull; 50% Deposit
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-[#F3DA82]">
+                          A &bull; 50% Deposit
                         </span>
-                        <span className="rounded-full bg-[#C8102E]/25 px-2.5 py-0.5 text-[10px] font-semibold text-rose-200">
-                          Most Popular
+                        <span className="rounded-full bg-[#C8102E]/25 px-2 py-0.5 text-[10px] font-semibold text-rose-200">
+                          Popular
                         </span>
                       </div>
-                      <p className="mt-2 text-2xl font-bold text-white">
+                      <p className="mt-1.5 text-xl sm:text-2xl font-bold text-white">
                         {formatKES(totals.depositAmount)}
                       </p>
-                      <p className="mt-1 text-xs text-white/65 leading-relaxed">
-                        Pay 50% now to lock your date. Remaining{' '}
+                      <p className="mt-1 text-[11px] sm:text-xs text-white/65 leading-relaxed">
+                        Balance{' '}
                         <strong className="text-white">{formatKES(totals.remainingIfHalf)}</strong>{' '}
-                        due 3 days before event ({getBalanceDueDate(draft.eventDate)}).
+                        due 3 days prior ({getBalanceDueDate(draft.eventDate)}).
                       </p>
                     </button>
 
                     <button
                       type="button"
                       onClick={() => updateDraft({ paymentPlan: 'full' })}
-                      className={`rounded-2xl border p-5 text-left transition ${
+                      className={`rounded-2xl border p-4 sm:p-5 text-left transition ${
                         draft.paymentPlan === 'full'
-                          ? 'border-[#D4AF37] bg-[#D4AF37]/12 shadow-[0_0_24px_rgba(212,175,55,0.2)]'
+                          ? 'border-[#D4AF37] bg-[#D4AF37]/12 shadow-[0_0_20px_rgba(212,175,55,0.2)]'
                           : 'border-white/15 bg-[#0F0E0C] hover:border-[#D4AF37]/40'
                       }`}
                     >
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold uppercase tracking-wider text-[#F3DA82]">
-                          Option B &bull; 100% Full Payment
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-[#F3DA82]">
+                          B &bull; 100% Full Pay
                         </span>
-                        <span className="rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-300">
+                        <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
                           Zero Balance
                         </span>
                       </div>
-                      <p className="mt-2 text-2xl font-bold text-white">
+                      <p className="mt-1.5 text-xl sm:text-2xl font-bold text-white">
                         {formatKES(totals.totalAmount)}
                       </p>
-                      <p className="mt-1 text-xs text-white/65 leading-relaxed">
-                        Settle the full amount today for instant VIP confirmation and zero pending
-                        balance before event day.
+                      <p className="mt-1 text-[11px] sm:text-xs text-white/65 leading-relaxed">
+                        Settle full amount today for instant VIP confirmation.
                       </p>
                     </button>
                   </div>
                 </div>
 
-                {/* Action Buttons: Pay Now + (if Consultancy / Menu Costing / Training) Request Quote */}
-                <div className="flex flex-col sm:flex-row gap-3 pt-2">
+                {/* Primary Actions */}
+                <div className="flex flex-col sm:flex-row gap-3 pt-1">
                   <button
                     type="button"
                     onClick={() => handleProceedToPayment(draft.paymentPlan)}
-                    className="btn-gold flex-1 inline-flex items-center justify-center gap-2 rounded-full px-7 py-4 text-sm sm:text-base"
+                    className="btn-gold flex-1 inline-flex items-center justify-center gap-2 rounded-full px-5 py-3.5 sm:px-7 sm:py-4 text-xs sm:text-base"
                   >
-                    <CreditCard className="h-4 w-4" />
+                    <CreditCard className="h-4 w-4 shrink-0" />
                     <span>
-                      Proceed to Payment (
+                      Pay{' '}
                       {formatKES(
                         draft.paymentPlan === 'full' ? totals.totalAmount : totals.depositAmount
-                      )}
-                      )
+                      )}{' '}
+                      Now
                     </span>
-                    <ArrowRight className="h-4 w-4" />
+                    <ArrowRight className="h-4 w-4 shrink-0" />
                   </button>
 
                   {totals.hasQuoteEligibleService && (
                     <button
                       type="button"
                       onClick={handleRequestQuote}
-                      className="btn-outline-gold inline-flex items-center justify-center gap-2 rounded-full px-6 py-4 text-sm font-semibold"
+                      className="btn-outline-gold inline-flex items-center justify-center gap-2 rounded-full px-5 py-3.5 sm:px-6 sm:py-4 text-xs sm:text-sm font-semibold"
                     >
-                      <FileSpreadsheet className="h-4 w-4 text-[#D4AF37]" />
+                      <FileSpreadsheet className="h-4 w-4 text-[#D4AF37] shrink-0" />
                       <span>Request Custom Quote</span>
                     </button>
                   )}
                 </div>
 
                 {totals.hasQuoteEligibleService && (
-                  <p className="text-xs text-[#F3DA82]/80">
-                    Advisory service detected (Hospitality Consultancy, Menu Costing, or Culinary
-                    Training): you may pay the retainer online now OR click{' '}
-                    <strong>Request Custom Quote</strong> to receive a formal reference &amp;
-                    tailored proposal from Chef Daniel Evans.
+                  <p className="text-[11px] sm:text-xs text-[#F3DA82]/80">
+                    Advisory service included: you may pay online now OR tap{' '}
+                    <strong>Request Custom Quote</strong> for a tailored proposal from Chef Daniel
+                    Evans.
                   </p>
                 )}
               </div>
             )}
 
-            {/* Wizard Navigation Footer (Steps 1–3, plus Back on Step 4) */}
-            <div className="mt-8 flex items-center justify-between border-t border-white/10 pt-6">
+            {/* Wizard Navigation Footer */}
+            <div className="mt-6 sm:mt-8 flex items-center justify-between gap-3 border-t border-white/10 pt-5 sm:pt-6">
               {step > 1 ? (
                 <button
                   type="button"
                   onClick={handleBack}
-                  className="inline-flex items-center gap-2 rounded-full border border-white/20 px-5 py-2.5 text-sm text-white/80 hover:border-[#D4AF37] hover:text-white transition"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-white/20 px-4 py-2.5 sm:px-5 text-xs sm:text-sm text-white/80 hover:border-[#D4AF37] hover:text-white transition"
                 >
                   <ArrowLeft className="h-4 w-4" />
-                  <span>Previous Step</span>
+                  <span>Back</span>
                 </button>
               ) : (
                 <span className="text-xs text-white/45">Step 1 of 4</span>
@@ -846,7 +967,7 @@ export default function BookingPage() {
                 <button
                   type="button"
                   onClick={handleNext}
-                  className="btn-gold inline-flex items-center gap-2 rounded-full px-7 py-3 text-sm"
+                  className="btn-gold inline-flex items-center gap-2 rounded-full px-6 py-2.5 sm:px-7 sm:py-3 text-xs sm:text-sm"
                 >
                   <span>Continue</span>
                   <ArrowRight className="h-4 w-4" />
@@ -855,8 +976,8 @@ export default function BookingPage() {
             </div>
           </div>
 
-          {/* Right Sticky Live Estimate Sidebar */}
-          <aside className="lg:col-span-4 lg:sticky lg:top-28 rounded-3xl border border-[#D4AF37]/30 bg-[#141210] p-6 shadow-2xl space-y-5">
+          {/* Right Sticky Live Estimate Sidebar (Desktop lg+ only — mobile uses top collapsible bar) */}
+          <aside className="hidden lg:block lg:col-span-4 lg:sticky lg:top-28 rounded-3xl border border-[#D4AF37]/30 bg-[#141210] p-6 shadow-2xl space-y-5">
             <div className="flex items-center justify-between border-b border-white/10 pb-4">
               <div className="flex items-center gap-2">
                 <UtensilsCrossed className="h-4 w-4 text-[#D4AF37]" />
@@ -865,7 +986,6 @@ export default function BookingPage() {
               <span className="text-xs font-mono text-[#D4AF37]">KES</span>
             </div>
 
-            {/* Selected Services */}
             <div className="space-y-2.5 text-sm">
               {totals.serviceLineItems.length === 0 ? (
                 <p className="text-xs text-white/45 italic">No services selected yet.</p>
@@ -888,7 +1008,6 @@ export default function BookingPage() {
               ))}
             </div>
 
-            {/* Meta badges */}
             <div className="space-y-2 rounded-2xl bg-[#0A0A0A] p-4 text-xs text-white/70">
               <div className="flex items-center justify-between">
                 <span className="inline-flex items-center gap-1.5 text-white/50">
@@ -912,7 +1031,6 @@ export default function BookingPage() {
               </div>
             </div>
 
-            {/* Totals */}
             <div className="border-t border-white/10 pt-4 space-y-2">
               <div className="flex items-baseline justify-between">
                 <span className="text-xs uppercase tracking-wider text-white/55">
