@@ -331,9 +331,8 @@ export default function CheckoutPage() {
             <span className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-[#0A0A0A] px-3 py-1.5 text-[11px] font-medium text-[#F3DA82] shrink-0">
               <span>{mobileOrderOpen ? 'Hide' : 'Summary'}</span>
               <ChevronDown
-                className={`h-3.5 w-3.5 transition-transform ${
-                  mobileOrderOpen ? 'rotate-180' : ''
-                }`}
+                className={`h-3.5 w-3.5 transition-transform ${mobileOrderOpen ? 'rotate-180' : ''
+                  }`}
               />
             </span>
           </button>
@@ -356,6 +355,11 @@ export default function CheckoutPage() {
               ))}
 
               <div className="flex flex-wrap justify-between gap-2 border-t border-white/10 pt-2.5 text-[11px] text-white/60">
+                {effectiveDraft.eventOccasion && (
+                  <span className="text-[#F3DA82] font-medium">
+                    Occasion: {effectiveDraft.eventOccasion}
+                  </span>
+                )}
                 <span>Date: {effectiveDraft.eventDate}</span>
                 <span>Guests: {totals.guests}</span>
                 <span>Total: {formatKES(totals.totalAmount)}</span>
@@ -436,11 +440,10 @@ export default function CheckoutPage() {
                 <button
                   type="button"
                   onClick={() => handlePlanChange('half')}
-                  className={`rounded-2xl border p-3.5 sm:p-5 text-left transition ${
-                    paymentPlan === 'half'
-                      ? 'border-[#D4AF37] bg-[#D4AF37]/12 shadow-[0_0_20px_rgba(212,175,55,0.22)]'
-                      : 'border-white/15 bg-[#0A0A0A] hover:border-[#D4AF37]/40'
-                  }`}
+                  className={`rounded-2xl border p-3.5 sm:p-5 text-left transition ${paymentPlan === 'half'
+                    ? 'border-[#D4AF37] bg-[#D4AF37]/12 shadow-[0_0_20px_rgba(212,175,55,0.22)]'
+                    : 'border-white/15 bg-[#0A0A0A] hover:border-[#D4AF37]/40'
+                    }`}
                 >
                   <div className="flex items-center justify-between gap-1">
                     <span className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-[#F3DA82]">
@@ -448,11 +451,10 @@ export default function CheckoutPage() {
                       <span className="hidden sm:inline">A) Half Payment (50% Deposit)</span>
                     </span>
                     <span
-                      className={`h-4 w-4 sm:h-5 sm:w-5 shrink-0 rounded-full border flex items-center justify-center ${
-                        paymentPlan === 'half'
-                          ? 'border-[#D4AF37] bg-[#D4AF37] text-black'
-                          : 'border-white/30'
-                      }`}
+                      className={`h-4 w-4 sm:h-5 sm:w-5 shrink-0 rounded-full border flex items-center justify-center ${paymentPlan === 'half'
+                        ? 'border-[#D4AF37] bg-[#D4AF37] text-black'
+                        : 'border-white/30'
+                        }`}
                     >
                       {paymentPlan === 'half' && <Check className="h-2.5 w-2.5 sm:h-3 sm:w-3" />}
                     </span>
@@ -473,11 +475,10 @@ export default function CheckoutPage() {
                 <button
                   type="button"
                   onClick={() => handlePlanChange('full')}
-                  className={`rounded-2xl border p-3.5 sm:p-5 text-left transition ${
-                    paymentPlan === 'full'
-                      ? 'border-[#D4AF37] bg-[#D4AF37]/12 shadow-[0_0_20px_rgba(212,175,55,0.22)]'
-                      : 'border-white/15 bg-[#0A0A0A] hover:border-[#D4AF37]/40'
-                  }`}
+                  className={`rounded-2xl border p-3.5 sm:p-5 text-left transition ${paymentPlan === 'full'
+                    ? 'border-[#D4AF37] bg-[#D4AF37]/12 shadow-[0_0_20px_rgba(212,175,55,0.22)]'
+                    : 'border-white/15 bg-[#0A0A0A] hover:border-[#D4AF37]/40'
+                    }`}
                 >
                   <div className="flex items-center justify-between gap-1">
                     <span className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-[#F3DA82]">
@@ -485,11 +486,10 @@ export default function CheckoutPage() {
                       <span className="hidden sm:inline">B) Full Payment (100%)</span>
                     </span>
                     <span
-                      className={`h-4 w-4 sm:h-5 sm:w-5 shrink-0 rounded-full border flex items-center justify-center ${
-                        paymentPlan === 'full'
-                          ? 'border-[#D4AF37] bg-[#D4AF37] text-black'
-                          : 'border-white/30'
-                      }`}
+                      className={`h-4 w-4 sm:h-5 sm:w-5 shrink-0 rounded-full border flex items-center justify-center ${paymentPlan === 'full'
+                        ? 'border-[#D4AF37] bg-[#D4AF37] text-black'
+                        : 'border-white/30'
+                        }`}
                     >
                       {paymentPlan === 'full' && <Check className="h-2.5 w-2.5 sm:h-3 sm:w-3" />}
                     </span>
@@ -538,19 +538,17 @@ export default function CheckoutPage() {
                         setSelectedMethod(method.id);
                         setErrorMessage('');
                       }}
-                      className={`flex flex-col sm:flex-row items-start gap-2.5 sm:gap-3.5 rounded-2xl border p-3 sm:p-4 text-left transition ${
-                        active
-                          ? 'border-[#D4AF37] bg-[#1E1913] shadow-[0_0_20px_rgba(212,175,55,0.2)]'
-                          : 'border-white/10 bg-[#0A0A0A] hover:border-[#D4AF37]/40'
-                      }`}
+                      className={`flex flex-col sm:flex-row items-start gap-2.5 sm:gap-3.5 rounded-2xl border p-3 sm:p-4 text-left transition ${active
+                        ? 'border-[#D4AF37] bg-[#1E1913] shadow-[0_0_20px_rgba(212,175,55,0.2)]'
+                        : 'border-white/10 bg-[#0A0A0A] hover:border-[#D4AF37]/40'
+                        }`}
                     >
                       <div className="flex w-full sm:w-auto items-center justify-between gap-2">
                         <div
-                          className={`flex h-9 w-9 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl border ${
-                            active
-                              ? 'border-[#D4AF37] bg-[#D4AF37] text-[#0A0A0A]'
-                              : 'border-white/15 bg-[#141210] text-[#D4AF37]'
-                          }`}
+                          className={`flex h-9 w-9 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl border ${active
+                            ? 'border-[#D4AF37] bg-[#D4AF37] text-[#0A0A0A]'
+                            : 'border-white/15 bg-[#141210] text-[#D4AF37]'
+                            }`}
                         >
                           <Icon className="h-4 w-4 sm:h-5 sm:w-5" />
                         </div>
@@ -990,6 +988,14 @@ export default function CheckoutPage() {
                 <span className="text-white/45">Client</span>
                 <span className="text-white font-medium">{effectiveDraft.clientName}</span>
               </div>
+              {effectiveDraft.eventOccasion && (
+                <div className="flex justify-between gap-2">
+                  <span className="text-white/45">Occasion</span>
+                  <span className="text-[#F3DA82] font-medium truncate max-w-[160px]">
+                    {effectiveDraft.eventOccasion}
+                  </span>
+                </div>
+              )}
               <div className="flex justify-between">
                 <span className="text-white/45">Event Date</span>
                 <span className="text-white">{effectiveDraft.eventDate}</span>

@@ -214,6 +214,11 @@ export default function AdminPage() {
                   <p className="mt-1.5 text-xs font-medium text-white/85">
                     {booking.services.map((s) => s.name).join(', ')}
                   </p>
+                  {booking.eventOccasion && (
+                    <p className="mt-0.5 text-[11px] text-[#F3DA82]">
+                      Occasion: {booking.eventOccasion}
+                    </p>
+                  )}
                   <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-white/55">
                     <span className="inline-flex items-center gap-1">
                       <Calendar className="h-3 w-3 text-[#D4AF37]" />
@@ -341,6 +346,11 @@ export default function AdminPage() {
                         <p className="text-xs font-medium text-white/90">
                           {booking.services.map((s) => s.name).join(', ')}
                         </p>
+                        {booking.eventOccasion && (
+                          <p className="mt-0.5 text-[11px] text-[#F3DA82]">
+                            Occasion: {booking.eventOccasion}
+                          </p>
+                        )}
                         <p className="mt-1 text-xs text-white/55">
                           {booking.eventDate} &bull; {booking.guests} guests &bull; {booking.venue}
                         </p>

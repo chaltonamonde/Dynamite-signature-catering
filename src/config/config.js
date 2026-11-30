@@ -315,6 +315,44 @@ export const SITE_CONFIG = {
         'Practical trade-tested chef & kitchen staff recruitment',
       ],
     },
+    {
+      id: 'custom-event-hosting',
+      name: 'Custom Event Hosting & Bespoke Celebrations',
+      shortName: 'Custom Events',
+      category: 'Custom Events',
+      tagline: 'Host any event, celebration, or gathering—built entirely around your needs.',
+      description:
+        'Birthdays, graduation parties, ruracio & traditional ceremonies, anniversaries, baby or bridal showers, housewarmings, product launches, chama dinners, and any personal or community event tailored to your theme, menu, and budget.',
+      startingPrice: 2500,
+      pricingModel: 'per_guest',
+      unitLabel: 'per guest',
+      minGuests: 15,
+      quoteEligible: true,
+      featured: false,
+      image:
+        'https://images.unsplash.com/photo-1528605248644-14dd04022da1?auto=format&fit=crop&w=1200&q=85',
+      highlights: [
+        'Host birthdays, graduations, ruracio, showers, launches & private parties',
+        '100% custom menus, live cooking stations & setups built to your own needs',
+        'Flexible hosting across Nairobi estates, gardens, halls & destination venues',
+      ],
+    },
+  ],
+
+  /**
+   * QUICK-SELECT EVENT OCCASIONS (Used in Booking Step 2 — clients can also type any custom need)
+   */
+  eventOccasions: [
+    'Birthday Celebration',
+    'Graduation Party',
+    'Ruracio / Traditional Ceremony',
+    'Anniversary Dinner',
+    'Baby / Bridal Shower',
+    'Product / Brand Launch',
+    'Housewarming / Family Reunion',
+    'Church / Community Event',
+    'Corporate Gala / Retreat',
+    'Wedding Reception',
   ],
 
   /**

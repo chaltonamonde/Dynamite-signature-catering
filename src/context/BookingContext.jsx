@@ -10,6 +10,7 @@ const STORAGE_KEYS = {
 
 const DEFAULT_DRAFT = {
   selectedServiceIds: ['wedding-catering'],
+  eventOccasion: '',
   eventDate: '',
   eventTime: '13:00',
   venue: '',
@@ -143,6 +144,7 @@ export function BookingProvider({ children }) {
       phone: customDraft.phone || '',
       services: totals.serviceLineItems,
       extras: totals.extraLineItems,
+      eventOccasion: customDraft.eventOccasion || '',
       eventDate: customDraft.eventDate,
       eventTime: customDraft.eventTime,
       venue: customDraft.venue,

@@ -16,6 +16,7 @@ import Reveal from '../components/Reveal';
 import FaqAccordion from '../components/FaqAccordion';
 
 const INQUIRY_TYPES = [
+  'Custom Event Hosting (Birthdays, Graduations, Ruracio, Parties, etc.)',
   'Wedding & Event Catering',
   'Corporate & Institutional Catering',
   'Outdoor Catering & Live BBQ',

@@ -15,12 +15,12 @@ import SectionHeading from '../components/SectionHeading';
 import Reveal from '../components/Reveal';
 
 const FILTER_GROUPS = [
-  { id: 'all', label: 'All 8 Services', shortLabel: 'All 8' },
+  { id: 'all', label: `All Services (${SITE_CONFIG.services.length})`, shortLabel: `All (${SITE_CONFIG.services.length})` },
   {
     id: 'events',
-    label: 'Catering & Events',
-    shortLabel: 'Catering & Events',
-    categories: ['Catering', 'Events', 'Production'],
+    label: 'Catering & Custom Events',
+    shortLabel: 'Events & Hosting',
+    categories: ['Catering', 'Events', 'Custom Events', 'Production'],
   },
   {
     id: 'fire',
@@ -75,8 +75,8 @@ export default function ServicesPage() {
             <SectionHeading
               eyebrow="Bespoke Culinary Portfolio"
               title="Our Signature"
-              highlight="Catering & Advisory Services"
-              subtitle="Eight tailored culinary pillars crafted for Nairobi’s grandest weddings, corporate leaders, private homes, and East Africa’s hospitality brands."
+              highlight="Catering, Hosting & Advisory"
+              subtitle="Book weddings, corporate events, live BBQ, private chefs, consultancy—or host any custom celebration tailored completely to your own needs."
             />
           </Reveal>
 

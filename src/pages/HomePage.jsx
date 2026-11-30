@@ -137,8 +137,9 @@ export default function HomePage() {
           </h1>
 
           <p className="mx-auto mt-4 sm:mt-6 max-w-xl sm:max-w-2xl text-sm sm:text-lg lg:text-xl leading-relaxed text-white/80 font-light">
-            Bespoke wedding banquets, executive corporate dining, live-fire BBQ theatre, private
-            chef tables, and hospitality consultancy crafted by{' '}
+            Bespoke wedding banquets, executive corporate dining, live-fire BBQ, private chefs, and{' '}
+            <span className="text-white font-normal">custom event hosting tailored to your own needs</span>{' '}
+            — crafted by{' '}
             <span className="text-[#F3DA82] font-medium">{SITE_CONFIG.brand.founderName}</span> in
             Nairobi, Kenya.
           </p>
@@ -165,8 +166,8 @@ export default function HomePage() {
           {/* Luxury Trust Strip */}
           <div className="mt-9 sm:mt-16 grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-6 sm:border-t sm:border-[#D4AF37]/25 sm:pt-8 max-w-4xl mx-auto">
             {[
-              { stat: '500+', label: 'Events Catered' },
-              { stat: '8', label: 'Culinary Services' },
+              { stat: '500+', label: 'Events Hosted' },
+              { stat: 'Any Event', label: 'Built To Your Needs' },
               { stat: '50% / 100%', label: 'Flexible Pay' },
               { stat: 'East Africa', label: 'Nairobi & Beyond' },
             ].map((item) => (
@@ -309,9 +310,9 @@ export default function HomePage() {
           <Reveal>
             <SectionHeading
               eyebrow="Signature Offerings"
-              title="Eight Disciplines of"
-              highlight="Culinary Excellence"
-              subtitle="From opulent wedding banquets and live-fire BBQ to executive meal production and hospitality consultancy."
+              title="Every Discipline of"
+              highlight="Culinary & Event Hosting"
+              subtitle="From weddings, corporate galas, and live-fire BBQ to hosting birthdays, graduations, ruracio, and custom events tailored to your needs."
             />
           </Reveal>
 
@@ -377,12 +378,12 @@ export default function HomePage() {
             ))}
           </div>
 
-          {/* Compact strip of remaining 4 services + View All CTA */}
+          {/* Compact strip of remaining services (including Custom Event Hosting) + View All CTA */}
           <Reveal delay={100}>
             <div className="mt-5 sm:mt-8 rounded-2xl sm:rounded-3xl border border-[#D4AF37]/25 bg-[#12100E] p-4 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-4 sm:gap-6">
               <div>
                 <p className="text-[10px] sm:text-xs font-semibold uppercase tracking-[0.18em] sm:tracking-[0.22em] text-[#D4AF37]">
-                  Production &amp; Hospitality Advisory
+                  Custom Event Hosting, Production &amp; Advisory
                 </p>
                 <div className="mt-2.5 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
                   {SITE_CONFIG.services.slice(4).map((svc) => (
@@ -390,10 +391,18 @@ export default function HomePage() {
                       key={svc.id}
                       type="button"
                       onClick={() => handleBookService(svc.id)}
-                      className="rounded-xl sm:rounded-full border border-white/12 bg-[#0A0A0A] px-3 py-2 sm:px-3.5 sm:py-1.5 text-left sm:text-center text-[11px] sm:text-xs text-white/85 transition hover:border-[#D4AF37] hover:text-[#F3DA82]"
+                      className={`rounded-xl sm:rounded-full border px-3 py-2 sm:px-3.5 sm:py-1.5 text-left sm:text-center text-[11px] sm:text-xs transition ${
+                        svc.id === 'custom-event-hosting'
+                          ? 'col-span-2 sm:col-span-1 border-[#D4AF37]/50 bg-[#D4AF37]/12 text-[#F3DA82] hover:bg-[#D4AF37]/20'
+                          : 'border-white/12 bg-[#0A0A0A] text-white/85 hover:border-[#D4AF37] hover:text-[#F3DA82]'
+                      }`}
                     >
                       <span className="block sm:inline font-medium sm:font-normal">
-                        <span className="sm:hidden">{svc.shortName}</span>
+                        <span className="sm:hidden">
+                          {svc.id === 'custom-event-hosting'
+                            ? 'Host Any Custom Event (Birthdays, Ruracio, Parties...)'
+                            : svc.shortName}
+                        </span>
                         <span className="hidden sm:inline">{svc.name}</span>
                       </span>
                       <span className="hidden sm:inline"> &bull; </span>
@@ -408,7 +417,7 @@ export default function HomePage() {
                 to="/services"
                 className="btn-gold w-full sm:w-auto shrink-0 inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 sm:px-7 sm:py-3.5 text-xs sm:text-sm"
               >
-                <span>Explore All 8 Services</span>
+                <span>Explore All Services</span>
                 <ArrowRight className="h-4 w-4" />
               </Link>
             </div>

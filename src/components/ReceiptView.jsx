@@ -156,6 +156,9 @@ export default function ReceiptView({ booking, onStartNew }) {
             <p className="text-[10px] sm:text-[11px] font-bold tracking-[0.2em] uppercase text-[#9E771A]">
               Event Details
             </p>
+            {booking.eventOccasion && (
+              <p className="font-semibold text-[#9E771A]">{booking.eventOccasion}</p>
+            )}
             <p className="font-semibold text-[#0A0A0A]">
               {booking.eventDate || 'Date TBD'} at {booking.eventTime || 'Time TBD'}
             </p>

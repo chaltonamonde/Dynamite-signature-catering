@@ -95,7 +95,7 @@ export default function Footer() {
               className="flex md:hidden w-full items-center justify-between text-left"
             >
               <span className="text-xs font-semibold tracking-[0.2em] text-[#D4AF37] uppercase">
-                Our 8 Services
+                Our Services ({services.length})
               </span>
               <ChevronDown
                 className={`h-4 w-4 text-[#D4AF37] transition-transform ${
@@ -107,7 +107,7 @@ export default function Footer() {
               className="hidden md:block text-sm font-semibold tracking-[0.2em] text-[#D4AF37] uppercase"
               style={{ fontFamily: 'var(--font-sans)' }}
             >
-              Our 8 Services
+              Our Services
             </h3>
             <ul
               className={`mt-3 md:mt-5 space-y-2 text-xs sm:text-sm text-white/70 ${

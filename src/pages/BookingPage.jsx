@@ -462,8 +462,42 @@ export default function BookingPage() {
                     />
                   </div>
 
-                  {/* Time, Venue, Guests */}
+                  {/* Time, Occasion, Venue, Guests */}
                   <div className="space-y-4 sm:space-y-5">
+                    <div>
+                      <label
+                        htmlFor="event-occasion"
+                        className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-[#D4AF37]"
+                      >
+                        <Sparkles className="h-3.5 w-3.5" />
+                        <span>Event Type / Your Own Occasion</span>
+                      </label>
+                      <input
+                        id="event-occasion"
+                        type="text"
+                        placeholder="e.g., 30th Birthday, Graduation, Ruracio, Product Launch..."
+                        value={draft.eventOccasion || ''}
+                        onChange={(e) => updateDraft({ eventOccasion: e.target.value })}
+                        className="w-full rounded-xl border border-white/15 bg-[#0A0A0A] px-4 py-3 text-sm text-white placeholder:text-white/35 focus:border-[#D4AF37] focus:outline-none"
+                      />
+                      <div className="mt-2 flex overflow-x-auto no-scrollbar gap-1.5 pb-1 sm:flex-wrap sm:pb-0">
+                        {SITE_CONFIG.eventOccasions.map((occ) => (
+                          <button
+                            key={occ}
+                            type="button"
+                            onClick={() => updateDraft({ eventOccasion: occ })}
+                            className={`shrink-0 rounded-full border px-2.5 py-1 text-[11px] transition ${
+                              draft.eventOccasion === occ
+                                ? 'border-[#D4AF37] bg-[#D4AF37]/20 text-[#F3DA82] font-medium'
+                                : 'border-white/10 bg-white/5 text-white/75 hover:border-[#D4AF37]/50 hover:text-[#F3DA82]'
+                            }`}
+                          >
+                            {occ}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
                     <div>
                       <label
                         htmlFor="event-time"
@@ -776,6 +810,9 @@ export default function BookingPage() {
                     <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.2em] text-[#D4AF37]">
                       Event Schedule
                     </p>
+                    {draft.eventOccasion && (
+                      <p className="text-[#F3DA82] font-medium">{draft.eventOccasion}</p>
+                    )}
                     <p className="text-white font-medium">
                       {draft.eventDate} at {draft.eventTime}
                     </p>
@@ -940,7 +977,7 @@ export default function BookingPage() {
 
                 {totals.hasQuoteEligibleService && (
                   <p className="text-[11px] sm:text-xs text-[#F3DA82]/80">
-                    Advisory service included: you may pay online now OR tap{' '}
+                    Custom event or advisory service included: you may pay online now OR tap{' '}
                     <strong>Request Custom Quote</strong> for a tailored proposal from Chef Daniel
                     Evans.
                   </p>
