@@ -15,7 +15,11 @@ import SectionHeading from '../components/SectionHeading';
 import Reveal from '../components/Reveal';
 
 const FILTER_GROUPS = [
-  { id: 'all', label: `All Services (${SITE_CONFIG.services.length})`, shortLabel: `All (${SITE_CONFIG.services.length})` },
+  {
+    id: 'all',
+    label: `All Services (${SITE_CONFIG.services.length})`,
+    shortLabel: `All (${SITE_CONFIG.services.length})`,
+  },
   {
     id: 'events',
     label: 'Catering & Custom Events',
@@ -46,9 +50,9 @@ export default function ServicesPage() {
     activeGroup === 'all'
       ? SITE_CONFIG.services
       : SITE_CONFIG.services.filter((svc) => {
-        const group = FILTER_GROUPS.find((g) => g.id === activeGroup);
-        return group?.categories?.includes(svc.category);
-      });
+          const group = FILTER_GROUPS.find((g) => g.id === activeGroup);
+          return group?.categories?.includes(svc.category);
+        });
 
   const handleBookThisService = (serviceId) => {
     preselectService(serviceId);
@@ -60,9 +64,9 @@ export default function ServicesPage() {
   };
 
   return (
-    <div className="bg-[#0A0A0A] pt-20 sm:pt-28 text-white">
-      {/* Header & Single-Line Scrollable Filter Pills */}
-      <section className="relative py-10 sm:py-16">
+    <div className="bg-[#0A0A0A] pt-20 sm:pt-24 text-white">
+      {/* Header & Filter Pills */}
+      <section className="relative py-10 sm:py-12">
         <div
           className="pointer-events-none absolute inset-x-0 top-0 h-64 opacity-30 blur-3xl"
           style={{
@@ -80,17 +84,18 @@ export default function ServicesPage() {
             />
           </Reveal>
 
-          {/* Horizontal Single-Line Scroll Bar on Mobile -> Centered Wrap on sm+ */}
-          <div className="mt-7 sm:mt-10 flex overflow-x-auto no-scrollbar -mx-4 px-4 gap-2 sm:mx-0 sm:px-0 sm:flex-wrap sm:justify-center sm:gap-2.5">
+          {/* Single-Line Scroll Bar on Mobile -> Centered Pills on sm+ */}
+          <div className="mt-7 sm:mt-8 flex overflow-x-auto no-scrollbar -mx-4 px-4 gap-2 sm:mx-0 sm:px-0 sm:flex-wrap sm:justify-center sm:gap-2.5">
             {FILTER_GROUPS.map((group) => (
               <button
                 key={group.id}
                 type="button"
                 onClick={() => setActiveGroup(group.id)}
-                className={`shrink-0 rounded-full px-4 py-2 sm:px-5 sm:py-2.5 text-xs sm:text-sm font-medium transition ${activeGroup === group.id
+                className={`shrink-0 rounded-full px-4 py-2 sm:px-5 sm:py-2 text-xs sm:text-sm font-medium transition ${
+                  activeGroup === group.id
                     ? 'bg-gold-gradient text-[#0A0A0A] font-semibold shadow-[0_0_20px_rgba(212,175,55,0.4)]'
                     : 'border border-white/15 bg-[#141210] text-white/75 hover:border-[#D4AF37]/50 hover:text-[#F3DA82]'
-                  }`}
+                }`}
               >
                 <span className="sm:hidden">{group.shortLabel}</span>
                 <span className="hidden sm:inline">{group.label}</span>
@@ -100,17 +105,17 @@ export default function ServicesPage() {
         </div>
       </section>
 
-      {/* All 8 Service Cards: Compact Luxury Layout on Mobile -> Editorial 2-Col on md+ */}
-      <section className="pb-14 sm:pb-24">
+      {/* Symmetrical 3x3 Luxury Card Grid on Laptop (Mobile Compact Layout Untouched) */}
+      <section className="pb-14 sm:pb-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
             {filteredServices.map((service, idx) => {
               const isExpanded = Boolean(expandedCards[service.id]);
               return (
-                <Reveal key={service.id} delay={(idx % 2) * 60}>
-                  <article className="group flex h-full flex-col overflow-hidden rounded-2xl sm:rounded-3xl border border-white/10 bg-[#141210] shadow-[0_16px_44px_rgba(0,0,0,0.55)] transition duration-500 hover:border-[#D4AF37]/50">
-                    {/* DESKTOP / TABLET EDITORIAL HEADER IMAGE (md+) */}
-                    <div className="hidden md:block relative h-64 lg:h-72 overflow-hidden">
+                <Reveal key={service.id} delay={(idx % 3) * 55}>
+                  <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#141210] shadow-[0_16px_44px_rgba(0,0,0,0.55)] transition duration-500 hover:-translate-y-1 hover:border-[#D4AF37]/50">
+                    {/* DESKTOP / TABLET TAILORED HEADER IMAGE (md+) */}
+                    <div className="hidden md:block relative h-44 overflow-hidden">
                       <img
                         src={service.image}
                         alt={service.name}
@@ -119,32 +124,29 @@ export default function ServicesPage() {
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-[#141210] via-[#141210]/30 to-transparent" />
 
-                      <div className="absolute left-5 top-5 flex flex-wrap gap-2">
-                        <span className="rounded-full border border-[#D4AF37]/45 bg-[#0A0A0A]/80 px-3.5 py-1 text-xs font-medium text-[#F3DA82] backdrop-blur-md">
+                      <div className="absolute left-3.5 top-3.5 flex flex-wrap gap-1.5">
+                        <span className="rounded-full border border-[#D4AF37]/45 bg-[#0A0A0A]/80 px-2.5 py-0.5 text-[11px] font-medium text-[#F3DA82] backdrop-blur-md">
                           {service.category}
                         </span>
                         {service.quoteEligible && (
-                          <span className="inline-flex items-center gap-1 rounded-full border border-[#C8102E]/50 bg-[#C8102E]/80 px-3 py-1 text-[11px] font-medium text-white backdrop-blur-md">
+                          <span className="inline-flex items-center gap-1 rounded-full border border-[#C8102E]/50 bg-[#C8102E]/85 px-2.5 py-0.5 text-[10px] font-medium text-white backdrop-blur-md">
                             <FileSpreadsheet className="h-3 w-3" />
-                            Custom Quote &amp; Pay Now
+                            Quote / Pay
                           </span>
                         )}
                       </div>
 
-                      <div className="absolute bottom-4 right-5 rounded-2xl border border-[#D4AF37]/45 bg-[#0A0A0A]/90 px-4 py-2 text-right backdrop-blur-md">
-                        <p className="text-[10px] uppercase tracking-[0.2em] text-white/55">
-                          Starting Price
-                        </p>
-                        <p className="text-lg font-bold text-[#F3DA82]">
+                      <div className="absolute bottom-3 right-3.5 rounded-xl border border-[#D4AF37]/45 bg-[#0A0A0A]/90 px-3 py-1.5 text-right backdrop-blur-md">
+                        <p className="text-sm font-bold text-[#F3DA82] leading-tight">
                           from {formatKES(service.startingPrice)}
                         </p>
-                        <p className="text-[11px] text-white/60">{service.unitLabel}</p>
+                        <p className="text-[10px] text-white/60">{service.unitLabel}</p>
                       </div>
                     </div>
 
                     {/* BODY */}
-                    <div className="flex flex-1 flex-col p-4 sm:p-6 md:p-8">
-                      {/* MOBILE COMPACT HORIZONTAL CARD HEADER (zero badge overlap) */}
+                    <div className="flex flex-1 flex-col p-4 sm:p-5">
+                      {/* MOBILE COMPACT HORIZONTAL CARD HEADER (Untouched) */}
                       <div className="flex md:hidden items-start gap-3.5">
                         <div className="h-22 w-22 shrink-0 overflow-hidden rounded-xl border border-[#D4AF37]/30 bg-[#0A0A0A]">
                           <img
@@ -179,16 +181,19 @@ export default function ServicesPage() {
 
                       {/* DESKTOP TITLE & TAGLINE */}
                       <div className="hidden md:block">
-                        <h2 className="text-2xl lg:text-[26px] font-semibold text-white group-hover:text-[#F3DA82] transition">
+                        <h2 className="text-lg xl:text-xl font-semibold text-white group-hover:text-[#F3DA82] transition leading-snug">
                           {service.name}
                         </h2>
-                        <p className="mt-1.5 text-sm italic text-[#D4AF37]">{service.tagline}</p>
+                        <p className="mt-1 text-xs italic text-[#D4AF37] line-clamp-1">
+                          {service.tagline}
+                        </p>
                       </div>
 
-                      {/* Description (2-line concise on mobile, full on desktop or when expanded) */}
+                      {/* Description (2-line concise on mobile & 3-line balanced on laptop) */}
                       <p
-                        className={`mt-3 md:mt-4 text-xs sm:text-sm md:text-base leading-relaxed text-white/70 ${isExpanded ? '' : 'line-clamp-2 md:line-clamp-none'
-                          }`}
+                        className={`mt-3 text-xs sm:text-[13px] leading-relaxed text-white/70 ${
+                          isExpanded ? '' : 'line-clamp-2 md:line-clamp-2'
+                        }`}
                       >
                         {service.description}
                       </p>
@@ -206,42 +211,44 @@ export default function ServicesPage() {
                             : `What’s included (${service.highlights.length})`}
                         </span>
                         <ChevronDown
-                          className={`h-3.5 w-3.5 transition-transform ${isExpanded ? 'rotate-180' : ''
-                            }`}
+                          className={`h-3.5 w-3.5 transition-transform ${
+                            isExpanded ? 'rotate-180' : ''
+                          }`}
                         />
                       </button>
 
-                      {/* Highlights List (expanded on tap on mobile, always shown md+) */}
+                      {/* Highlights List */}
                       <ul
-                        className={`mt-3 md:mt-5 space-y-2 md:space-y-2.5 flex-1 ${isExpanded ? 'block' : 'hidden md:block'
-                          }`}
+                        className={`mt-3 space-y-1.5 flex-1 ${
+                          isExpanded ? 'block' : 'hidden md:block'
+                        }`}
                       >
                         {service.highlights.map((item) => (
                           <li
                             key={item}
-                            className="flex items-start gap-2 text-xs sm:text-sm text-white/80"
+                            className="flex items-start gap-2 text-xs text-white/80 leading-snug"
                           >
-                            <Check className="mt-0.5 h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0 text-[#D4AF37]" />
+                            <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#D4AF37]" />
                             <span>{item}</span>
                           </li>
                         ))}
                       </ul>
 
                       {/* Footer Action */}
-                      <div className="mt-4 md:mt-7 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-white/10 pt-3.5 md:pt-5">
-                        <div className="hidden sm:block text-xs text-white/55">
+                      <div className="mt-4 flex items-center justify-between gap-2 border-t border-white/10 pt-3.5">
+                        <div className="hidden xl:block text-[11px] text-white/50">
                           {service.pricingModel === 'per_guest'
-                            ? `Recommended minimum: ${service.minGuests} guests`
-                            : 'Tailored scope & East Africa engagement'}
+                            ? `Min. ${service.minGuests} guests`
+                            : 'Custom scope'}
                         </div>
                         <button
                           type="button"
                           onClick={() => handleBookThisService(service.id)}
-                          className="btn-gold w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 md:px-6 md:py-3 text-xs sm:text-sm"
+                          className="btn-gold w-full xl:w-auto inline-flex items-center justify-center gap-1.5 rounded-full px-5 py-2.5 text-xs sm:text-[13px]"
                         >
-                          <CalendarCheck2 className="h-4 w-4" />
+                          <CalendarCheck2 className="h-3.5 w-3.5" />
                           <span>Book This Service</span>
-                          <ArrowRight className="h-4 w-4" />
+                          <ArrowRight className="h-3.5 w-3.5" />
                         </button>
                       </div>
                     </div>
@@ -253,8 +260,8 @@ export default function ServicesPage() {
         </div>
       </section>
 
-      {/* Curated Add-Ons: Horizontal Swipe Strip on Mobile -> Grid on md+ */}
-      <section className="border-t border-[#D4AF37]/20 bg-[#110F0D] py-12 sm:py-20">
+      {/* Curated Add-Ons: Swipe on Mobile -> Single 5-Column Row on Laptop */}
+      <section className="border-t border-[#D4AF37]/20 bg-[#110F0D] py-12 sm:py-14 lg:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Reveal>
             <SectionHeading
@@ -273,33 +280,33 @@ export default function ServicesPage() {
             </span>
           </div>
 
-          <div className="flex overflow-x-auto snap-x snap-mandatory no-scrollbar -mx-4 px-4 gap-3 pb-2 md:mt-12 md:mx-0 md:px-0 md:pb-0 md:grid md:grid-cols-2 lg:grid-cols-3 md:gap-5">
+          <div className="flex overflow-x-auto snap-x snap-mandatory no-scrollbar -mx-4 px-4 gap-3 pb-2 md:mt-9 md:mx-0 md:px-0 md:pb-0 md:grid md:grid-cols-2 lg:grid-cols-5 md:gap-3.5">
             {SITE_CONFIG.extras.map((extra) => (
               <div
                 key={extra.id}
-                className="w-[74vw] max-w-[280px] shrink-0 snap-center md:w-auto md:max-w-none rounded-2xl border border-white/10 bg-[#161412] p-4 sm:p-6 hover:border-[#D4AF37]/40 transition flex flex-col"
+                className="w-[74vw] max-w-[280px] shrink-0 snap-center md:w-auto md:max-w-none rounded-2xl border border-white/10 bg-[#161412] p-4 hover:border-[#D4AF37]/40 transition flex flex-col"
               >
-                <div className="flex items-start justify-between gap-2.5">
-                  <Sparkles className="h-4 w-4 sm:h-5 sm:w-5 text-[#D4AF37] shrink-0 mt-0.5" />
-                  <span className="rounded-full bg-[#D4AF37]/15 px-2.5 py-1 text-[11px] sm:text-xs font-semibold text-[#F3DA82]">
-                    +{formatKES(extra.price)}{' '}
-                    {extra.pricingModel === 'per_guest' ? '/ guest' : 'flat'}
+                <div className="flex items-start justify-between gap-2">
+                  <Sparkles className="h-4 w-4 text-[#D4AF37] shrink-0 mt-0.5" />
+                  <span className="rounded-full bg-[#D4AF37]/15 px-2.5 py-0.5 text-[11px] font-semibold text-[#F3DA82]">
+                    +{formatKES(extra.price)}
+                    {extra.pricingModel === 'per_guest' ? '/g' : ''}
                   </span>
                 </div>
-                <h3 className="mt-3 sm:mt-4 text-base sm:text-lg font-semibold text-white leading-snug">
+                <h3 className="mt-3 text-sm sm:text-[15px] font-semibold text-white leading-snug">
                   {extra.name}
                 </h3>
-                <p className="mt-1.5 sm:mt-2 text-xs sm:text-sm text-white/65 leading-relaxed">
+                <p className="mt-1.5 text-xs text-white/65 leading-relaxed line-clamp-3">
                   {extra.description}
                 </p>
               </div>
             ))}
           </div>
 
-          <div className="mt-8 sm:mt-12 text-center">
+          <div className="mt-8 sm:mt-10 text-center">
             <Link
               to="/booking"
-              className="btn-gold w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full px-6 py-3.5 sm:px-8 sm:py-4 text-xs sm:text-base"
+              className="btn-gold w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full px-7 py-3.5 text-xs sm:text-sm"
             >
               <Flame className="h-4 w-4 shrink-0" />
               <span>Combine Services in One Booking</span>

@@ -68,7 +68,7 @@ export default function HomePage() {
       {/* =====================================================================
           1. FULL-SCREEN LUXURY HERO WITH SLOW ZOOM / VIDEO BACKGROUND
          ===================================================================== */}
-      <section className="relative flex min-h-[88svh] sm:min-h-screen items-center justify-center overflow-hidden pt-24 pb-10 sm:pt-28 sm:pb-16">
+      <section className="relative flex min-h-[88svh] sm:min-h-[84vh] lg:min-h-[82vh] lg:max-h-[760px] items-center justify-center overflow-hidden pt-24 pb-10 sm:pt-24 sm:pb-12 lg:pt-24 lg:pb-10">
         {/* Background Media */}
         <div className="absolute inset-0">
           {SITE_CONFIG.images.hero.videoUrl ? (
@@ -129,14 +129,14 @@ export default function HomePage() {
             </span>
           </div>
 
-          <h1 className="mt-5 sm:mt-7 text-[34px] sm:text-6xl lg:text-7xl font-semibold leading-[1.08] tracking-tight text-white">
+          <h1 className="mt-5 sm:mt-6 text-[34px] sm:text-5xl lg:text-[56px] xl:text-[64px] font-semibold leading-[1.08] tracking-tight text-white">
             Exceptional Food.{' '}
             <span className="block sm:inline text-gold-gradient italic">
               Explosive Experiences.
             </span>
           </h1>
 
-          <p className="mx-auto mt-4 sm:mt-6 max-w-xl sm:max-w-2xl text-sm sm:text-lg lg:text-xl leading-relaxed text-white/80 font-light">
+          <p className="mx-auto mt-4 sm:mt-5 max-w-xl sm:max-w-2xl text-sm sm:text-base lg:text-lg leading-relaxed text-white/80 font-light">
             Bespoke wedding banquets, executive corporate dining, live-fire BBQ, private chefs, and{' '}
             <span className="text-white font-normal">custom event hosting tailored to your own needs</span>{' '}
             — crafted by{' '}
@@ -145,10 +145,10 @@ export default function HomePage() {
           </p>
 
           {/* Primary Gold CTAs */}
-          <div className="mt-7 sm:mt-10 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
+          <div className="mt-7 sm:mt-8 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
             <Link
               to="/booking"
-              className="btn-gold w-full sm:w-auto inline-flex items-center justify-center gap-2.5 rounded-full px-7 py-3.5 sm:px-8 sm:py-4 text-sm sm:text-base"
+              className="btn-gold w-full sm:w-auto inline-flex items-center justify-center gap-2.5 rounded-full px-7 py-3.5 sm:px-7 sm:py-3.5 text-sm sm:text-base"
             >
               <CalendarCheck2 className="h-4 w-4" />
               <span>Book Now</span>
@@ -156,7 +156,7 @@ export default function HomePage() {
             </Link>
             <Link
               to="/services"
-              className="btn-outline-gold w-full sm:w-auto inline-flex items-center justify-center gap-2.5 rounded-full px-7 py-3.5 sm:px-8 sm:py-4 text-sm sm:text-base font-medium"
+              className="btn-outline-gold w-full sm:w-auto inline-flex items-center justify-center gap-2.5 rounded-full px-7 py-3.5 sm:px-7 sm:py-3.5 text-sm sm:text-base font-medium"
             >
               <UtensilsCrossed className="h-4 w-4 text-[#D4AF37]" />
               <span>View Services</span>
@@ -164,7 +164,7 @@ export default function HomePage() {
           </div>
 
           {/* Luxury Trust Strip */}
-          <div className="mt-9 sm:mt-16 grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-6 sm:border-t sm:border-[#D4AF37]/25 sm:pt-8 max-w-4xl mx-auto">
+          <div className="mt-9 sm:mt-10 lg:mt-11 grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-6 sm:border-t sm:border-[#D4AF37]/25 sm:pt-6 max-w-4xl mx-auto">
             {[
               { stat: '500+', label: 'Events Hosted' },
               { stat: 'Any Event', label: 'Built To Your Needs' },
@@ -191,20 +191,20 @@ export default function HomePage() {
       </section>
 
       {/* =====================================================================
-          2. SHORT ABOUT — COMPACT EDITORIAL CHEF SPOTLIGHT ON MOBILE
+          2. SHORT ABOUT — COMPACT EDITORIAL CHEF SPOTLIGHT
          ===================================================================== */}
-      <section className="relative py-12 sm:py-20 lg:py-24 bg-[#0D0B0A]">
+      <section className="relative py-12 sm:py-14 lg:py-16 bg-[#0D0B0A]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 sm:gap-12 lg:gap-16 items-center">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 sm:gap-10 lg:gap-12 items-center">
             {/* Editorial Portrait with Overlaid Mobile Plaque */}
-            <Reveal className="lg:col-span-6 relative">
+            <Reveal className="lg:col-span-5 relative">
               <div className="relative mx-auto max-w-lg lg:max-w-none">
                 <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl border border-[#D4AF37]/30 shadow-[0_24px_60px_rgba(0,0,0,0.75)]">
                   <img
                     src={SITE_CONFIG.images.about.chefPortrait}
                     alt={`${SITE_CONFIG.brand.founderName} — ${SITE_CONFIG.brand.founderTitle}`}
                     loading="lazy"
-                    className="h-[260px] sm:h-[460px] lg:h-[520px] w-full object-cover object-top transition duration-700 hover:scale-105"
+                    className="h-[260px] sm:h-[360px] lg:h-[380px] w-full object-cover object-top transition duration-700 hover:scale-105"
                   />
                   {/* Mobile-only clean bottom gradient overlay + founder plaque */}
                   <div className="sm:hidden absolute inset-0 bg-gradient-to-t from-[#0A0A0A] via-[#0A0A0A]/25 to-transparent" />
@@ -219,15 +219,15 @@ export default function HomePage() {
                 </div>
 
                 {/* Desktop Floating Corner Plaque */}
-                <div className="hidden sm:block sm:absolute sm:-bottom-6 sm:-right-6 rounded-2xl border border-[#D4AF37]/45 bg-[#12100E]/95 p-5 backdrop-blur-md shadow-2xl max-w-xs">
-                  <p className="text-[11px] uppercase tracking-[0.22em] text-[#D4AF37]">
+                <div className="hidden sm:block sm:absolute sm:-bottom-4 sm:-right-4 rounded-2xl border border-[#D4AF37]/45 bg-[#12100E]/95 p-4 backdrop-blur-md shadow-2xl max-w-[260px]">
+                  <p className="text-[10px] uppercase tracking-[0.22em] text-[#D4AF37]">
                     {SITE_CONFIG.brand.founderTitle}
                   </p>
-                  <p className="mt-1 text-xl font-semibold text-white">
+                  <p className="mt-0.5 text-lg font-semibold text-white">
                     {SITE_CONFIG.brand.founderName}
                   </p>
-                  <div className="mt-2 h-0.5 w-12 bg-gradient-to-r from-[#C8102E] to-[#D4AF37]" />
-                  <p className="mt-2 text-xs text-white/65 leading-relaxed">
+                  <div className="mt-1.5 h-0.5 w-10 bg-gradient-to-r from-[#C8102E] to-[#D4AF37]" />
+                  <p className="mt-1.5 text-[11px] text-white/65 leading-relaxed">
                     Elevating East African hospitality through culinary artistry, fire, and heart.
                   </p>
                 </div>
@@ -235,31 +235,31 @@ export default function HomePage() {
             </Reveal>
 
             {/* Story Copy */}
-            <Reveal delay={100} className="lg:col-span-6 space-y-4 sm:space-y-6">
+            <Reveal delay={100} className="lg:col-span-7 space-y-4 sm:space-y-5">
               <SectionHeading
                 align="left"
                 eyebrow="Our Culinary House"
                 title="Where Fine Dining Meets"
                 highlight="Unforgettable Flame"
               />
-              <p className="text-sm sm:text-lg leading-relaxed text-white/75">
+              <p className="text-sm sm:text-base leading-relaxed text-white/75">
                 Born in Nairobi with an obsession for bold flavour and effortless elegance,{' '}
                 <strong className="text-white">
                   Dynamite Signature Catering &amp; Culinary Experiences
                 </strong>{' '}
-                transforms weddings, executive galas, private dinners, and hotel kitchens into
+                transforms weddings, executive galas, private dinners, and custom celebrations into
                 unforgettable sensory milestones.
               </p>
-              <p className="hidden sm:block text-sm sm:text-base leading-relaxed text-white/65">
+              <p className="hidden sm:block text-sm leading-relaxed text-white/65">
                 Whether orchestrating a 400-guest garden wedding in Karen, sizzling prime cuts live
                 under the Naivasha stars, plating an intimate private dinner in Muthaiga, or
                 consulting for East Africa&rsquo;s leading hotels, Chef Daniel Evans brings
                 unwavering discipline and warmth to every plate.
               </p>
 
-              {/* Side-by-side compact Promise & Ethos cards even on phones */}
-              <div className="grid grid-cols-2 gap-2.5 sm:gap-4 pt-1">
-                <div className="rounded-xl sm:rounded-2xl border border-white/10 bg-[#141210] p-3.5 sm:p-4">
+              {/* Side-by-side compact Promise & Ethos cards */}
+              <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5 pt-1">
+                <div className="rounded-xl sm:rounded-2xl border border-white/10 bg-[#141210] p-3.5">
                   <p className="text-[10px] sm:text-xs uppercase tracking-[0.18em] text-[#D4AF37]">
                     Our Promise
                   </p>
@@ -267,7 +267,7 @@ export default function HomePage() {
                     Fresh Kenyan produce finished with five-star technique.
                   </p>
                 </div>
-                <div className="rounded-xl sm:rounded-2xl border border-white/10 bg-[#141210] p-3.5 sm:p-4">
+                <div className="rounded-xl sm:rounded-2xl border border-white/10 bg-[#141210] p-3.5">
                   <p className="text-[10px] sm:text-xs uppercase tracking-[0.18em] text-[#C8102E]">
                     Our Ethos
                   </p>
@@ -283,7 +283,7 @@ export default function HomePage() {
               <div className="pt-1 flex items-center gap-3">
                 <Link
                   to="/about"
-                  className="btn-outline-gold inline-flex items-center gap-2 rounded-full px-5 py-2.5 sm:px-6 sm:py-3 text-xs sm:text-sm font-medium"
+                  className="btn-outline-gold inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs sm:text-sm font-medium"
                 >
                   <span>Our Story</span>
                   <ArrowRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
@@ -302,10 +302,10 @@ export default function HomePage() {
       </section>
 
       {/* =====================================================================
-          3. SERVICES PREVIEW — LUXURY HORIZONTAL SWIPE CAROUSEL ON MOBILE
+          3. SERVICES PREVIEW — SWIPE ON MOBILE, TAILORED 4-COL ON LAPTOP
          ===================================================================== */}
-      <section className="relative py-12 sm:py-20 lg:py-24 bg-[#0A0A0A]">
-        <div className="gold-hairline mb-10 sm:mb-20" />
+      <section className="relative py-12 sm:py-14 lg:py-16 bg-[#0A0A0A]">
+        <div className="gold-hairline mb-10 sm:mb-12" />
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Reveal>
             <SectionHeading
@@ -324,14 +324,14 @@ export default function HomePage() {
             </span>
           </div>
 
-          {/* Horizontal Snap Carousel on Mobile -> 2/4-col Grid on Tablet/Desktop */}
-          <div className="flex overflow-x-auto snap-x snap-mandatory no-scrollbar -mx-4 px-4 gap-3.5 pb-2 md:mt-14 md:mx-0 md:px-0 md:pb-0 md:grid md:grid-cols-2 lg:grid-cols-4 md:gap-6">
+          {/* Horizontal Snap Carousel on Mobile -> Tailored 2/4-col Grid on Tablet/Laptop */}
+          <div className="flex overflow-x-auto snap-x snap-mandatory no-scrollbar -mx-4 px-4 gap-3.5 pb-2 md:mt-10 md:mx-0 md:px-0 md:pb-0 md:grid md:grid-cols-2 lg:grid-cols-4 md:gap-4 lg:gap-5">
             {featuredServices.map((service) => (
               <article
                 key={service.id}
-                className="group w-[76vw] max-w-[295px] shrink-0 snap-center md:w-auto md:max-w-none flex flex-col overflow-hidden rounded-2xl sm:rounded-3xl border border-white/10 bg-[#141210] transition duration-500 hover:-translate-y-1 hover:border-[#D4AF37]/50 hover:shadow-[0_24px_60px_rgba(0,0,0,0.75)]"
+                className="group w-[76vw] max-w-[295px] shrink-0 snap-center md:w-auto md:max-w-none flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#141210] transition duration-500 hover:-translate-y-1 hover:border-[#D4AF37]/50 hover:shadow-[0_20px_50px_rgba(0,0,0,0.7)]"
               >
-                <div className="relative h-36 sm:h-52 overflow-hidden">
+                <div className="relative h-36 sm:h-40 overflow-hidden">
                   <img
                     src={service.image}
                     alt={service.name}
@@ -339,36 +339,32 @@ export default function HomePage() {
                     className="h-full w-full object-cover transition duration-700 group-hover:scale-110"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#141210] via-[#141210]/25 to-transparent" />
-                  <span className="absolute left-3 top-3 sm:left-4 sm:top-4 rounded-full border border-[#D4AF37]/40 bg-[#0A0A0A]/80 px-2.5 py-0.5 sm:px-3 sm:py-1 text-[10px] sm:text-[11px] font-medium tracking-wider text-[#F3DA82] backdrop-blur-md">
+                  <span className="absolute left-3 top-3 rounded-full border border-[#D4AF37]/40 bg-[#0A0A0A]/80 px-2.5 py-0.5 text-[10px] font-medium tracking-wider text-[#F3DA82] backdrop-blur-md">
                     {service.category}
                   </span>
                 </div>
 
-                <div className="flex flex-1 flex-col p-4 sm:p-6">
-                  <h3 className="text-lg sm:text-xl font-semibold text-white group-hover:text-[#F3DA82] transition leading-snug">
+                <div className="flex flex-1 flex-col p-4 sm:p-5">
+                  <h3 className="text-lg font-semibold text-white group-hover:text-[#F3DA82] transition leading-snug">
                     {service.name}
                   </h3>
-                  <p className="mt-1.5 sm:mt-2.5 flex-1 text-xs sm:text-sm leading-relaxed text-white/65 line-clamp-2 sm:line-clamp-none">
+                  <p className="mt-1.5 flex-1 text-xs sm:text-[13px] leading-relaxed text-white/65 line-clamp-2 sm:line-clamp-3">
                     {service.description}
                   </p>
 
-                  <div className="mt-3.5 sm:mt-5 border-t border-white/10 pt-3 sm:pt-4 flex items-end justify-between gap-2">
+                  <div className="mt-3.5 sm:mt-4 border-t border-white/10 pt-3 flex items-end justify-between gap-2">
                     <div>
-                      <p className="text-[10px] sm:text-[11px] uppercase tracking-wider text-white/45">
-                        From
-                      </p>
-                      <p className="text-base sm:text-lg font-bold text-[#F3DA82]">
+                      <p className="text-[10px] uppercase tracking-wider text-white/45">From</p>
+                      <p className="text-base font-bold text-[#F3DA82]">
                         {formatKES(service.startingPrice)}
                       </p>
-                      <p className="text-[10px] sm:text-[11px] text-white/50">
-                        {service.unitLabel}
-                      </p>
+                      <p className="text-[10px] text-white/50">{service.unitLabel}</p>
                     </div>
 
                     <button
                       type="button"
                       onClick={() => handleBookService(service.id)}
-                      className="btn-outline-gold rounded-full px-3.5 py-1.5 sm:px-4 sm:py-2 text-xs font-semibold shrink-0"
+                      className="btn-outline-gold rounded-full px-3.5 py-1.5 text-xs font-semibold shrink-0"
                     >
                       Book Now
                     </button>
@@ -380,7 +376,7 @@ export default function HomePage() {
 
           {/* Compact strip of remaining services (including Custom Event Hosting) + View All CTA */}
           <Reveal delay={100}>
-            <div className="mt-5 sm:mt-8 rounded-2xl sm:rounded-3xl border border-[#D4AF37]/25 bg-[#12100E] p-4 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-4 sm:gap-6">
+            <div className="mt-5 sm:mt-6 rounded-2xl border border-[#D4AF37]/25 bg-[#12100E] p-4 sm:p-5 lg:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
               <div>
                 <p className="text-[10px] sm:text-xs font-semibold uppercase tracking-[0.18em] sm:tracking-[0.22em] text-[#D4AF37]">
                   Custom Event Hosting, Production &amp; Advisory
@@ -415,7 +411,7 @@ export default function HomePage() {
               </div>
               <Link
                 to="/services"
-                className="btn-gold w-full sm:w-auto shrink-0 inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 sm:px-7 sm:py-3.5 text-xs sm:text-sm"
+                className="btn-gold w-full sm:w-auto shrink-0 inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-xs sm:text-sm"
               >
                 <span>Explore All Services</span>
                 <ArrowRight className="h-4 w-4" />
@@ -426,9 +422,9 @@ export default function HomePage() {
       </section>
 
       {/* =====================================================================
-          4. WHY CHOOSE US — COMPACT 2x2 IVORY LUXURY TILES ON MOBILE
+          4. WHY CHOOSE US — COMPACT IVORY LUXURY TILES
          ===================================================================== */}
-      <section className="relative py-12 sm:py-20 lg:py-24 bg-[#FAF7F2] text-[#0A0A0A]">
+      <section className="relative py-12 sm:py-14 lg:py-16 bg-[#FAF7F2] text-[#0A0A0A]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Reveal>
             <SectionHeading
@@ -440,19 +436,19 @@ export default function HomePage() {
             />
           </Reveal>
 
-          <div className="mt-8 sm:mt-14 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
+          <div className="mt-8 sm:mt-10 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
             {WHY_CHOOSE_US.map((item, idx) => {
               const Icon = item.icon;
               return (
                 <Reveal key={item.title} delay={idx * 60}>
-                  <div className="group h-full rounded-2xl sm:rounded-3xl border border-neutral-200 bg-white p-4 sm:p-7 shadow-[0_10px_30px_rgba(10,10,10,0.06)] transition duration-300 hover:-translate-y-1 hover:border-[#D4AF37]">
-                    <div className="flex h-10 w-10 sm:h-14 sm:w-14 items-center justify-center rounded-xl sm:rounded-2xl bg-[#0A0A0A] text-[#D4AF37] shadow-md transition group-hover:bg-gradient-to-br group-hover:from-[#D4AF37] group-hover:to-[#A67C1E] group-hover:text-[#0A0A0A]">
-                      <Icon className="h-5 w-5 sm:h-6 sm:w-6" />
+                  <div className="group h-full rounded-2xl border border-neutral-200 bg-white p-4 sm:p-5 shadow-[0_10px_28px_rgba(10,10,10,0.06)] transition duration-300 hover:-translate-y-1 hover:border-[#D4AF37]">
+                    <div className="flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-xl bg-[#0A0A0A] text-[#D4AF37] shadow-md transition group-hover:bg-gradient-to-br group-hover:from-[#D4AF37] group-hover:to-[#A67C1E] group-hover:text-[#0A0A0A]">
+                      <Icon className="h-5 w-5" />
                     </div>
-                    <h3 className="mt-3.5 sm:mt-6 text-sm sm:text-xl font-semibold text-[#0A0A0A] leading-snug">
+                    <h3 className="mt-3.5 sm:mt-4 text-sm sm:text-lg font-semibold text-[#0A0A0A] leading-snug">
                       {item.title}
                     </h3>
-                    <p className="mt-1.5 sm:mt-3 text-xs sm:text-sm leading-relaxed text-neutral-600">
+                    <p className="mt-1.5 sm:mt-2 text-xs sm:text-[13px] leading-relaxed text-neutral-600">
                       <span className="sm:hidden">{item.shortDesc}</span>
                       <span className="hidden sm:inline">{item.description}</span>
                     </p>
@@ -465,9 +461,9 @@ export default function HomePage() {
       </section>
 
       {/* =====================================================================
-          5. FEATURED GALLERY — COMPACT 2-COLUMN EDITORIAL MOSAIC ON MOBILE
+          5. FEATURED GALLERY — COMPACT 2-COL MOBILE / 3x2 LAPTOP GRID
          ===================================================================== */}
-      <section className="relative py-12 sm:py-20 lg:py-24 bg-[#0A0A0A]">
+      <section className="relative py-12 sm:py-14 lg:py-16 bg-[#0A0A0A]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 sm:gap-6">
             <Reveal>
@@ -482,7 +478,7 @@ export default function HomePage() {
             <Reveal delay={80}>
               <Link
                 to="/gallery"
-                className="btn-outline-gold inline-flex items-center gap-2 rounded-full px-5 py-2.5 sm:px-6 sm:py-3 text-xs sm:text-sm font-medium shrink-0 self-start md:self-auto"
+                className="btn-outline-gold inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs sm:text-sm font-medium shrink-0 self-start md:self-auto"
               >
                 <span>Open Full Gallery</span>
                 <ArrowRight className="h-4 w-4" />
@@ -490,29 +486,29 @@ export default function HomePage() {
             </Reveal>
           </div>
 
-          <div className="mt-7 sm:mt-12 grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-5">
+          <div className="mt-7 sm:mt-9 grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4">
             {featuredGallery.map((item, idx) => (
               <Reveal key={item.id} delay={idx * 45}>
                 <button
                   type="button"
                   onClick={() => setLightboxIdx(idx)}
-                  className="group relative block w-full overflow-hidden rounded-2xl sm:rounded-3xl border border-white/10 bg-[#141210] text-left focus:outline-none focus:ring-2 focus:ring-[#D4AF37]"
+                  className="group relative block w-full overflow-hidden rounded-2xl border border-white/10 bg-[#141210] text-left focus:outline-none focus:ring-2 focus:ring-[#D4AF37]"
                 >
                   <img
                     src={item.image}
                     alt={item.title}
                     loading="lazy"
-                    className="h-36 sm:h-64 lg:h-72 w-full object-cover transition duration-700 group-hover:scale-108"
+                    className="h-36 sm:h-48 lg:h-52 w-full object-cover transition duration-700 group-hover:scale-108"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/25 to-transparent opacity-85 transition group-hover:opacity-95" />
-                  <div className="absolute inset-x-0 bottom-0 p-3 sm:p-5">
-                    <span className="inline-block rounded-full border border-[#D4AF37]/45 bg-[#0A0A0A]/80 px-2 py-0.5 sm:px-2.5 text-[9px] sm:text-[10px] uppercase tracking-wider sm:tracking-widest text-[#F3DA82]">
+                  <div className="absolute inset-x-0 bottom-0 p-3 sm:p-4">
+                    <span className="inline-block rounded-full border border-[#D4AF37]/45 bg-[#0A0A0A]/80 px-2 py-0.5 text-[9px] sm:text-[10px] uppercase tracking-wider text-[#F3DA82]">
                       {item.category}
                     </span>
-                    <h3 className="mt-1 sm:mt-2 text-xs sm:text-lg font-semibold text-white group-hover:text-[#F3DA82] transition line-clamp-2 leading-snug">
+                    <h3 className="mt-1 sm:mt-1.5 text-xs sm:text-base font-semibold text-white group-hover:text-[#F3DA82] transition line-clamp-2 leading-snug">
                       {item.title}
                     </h3>
-                    <p className="hidden sm:block text-xs text-white/65 mt-0.5">{item.location}</p>
+                    <p className="hidden sm:block text-[11px] text-white/65 mt-0.5">{item.location}</p>
                   </div>
                 </button>
               </Reveal>
@@ -541,7 +537,7 @@ export default function HomePage() {
       {/* =====================================================================
           8. FINAL CTA BANNER
          ===================================================================== */}
-      <section className="relative overflow-hidden py-12 sm:py-20 lg:py-24 bg-[#0A0A0A]">
+      <section className="relative overflow-hidden py-12 sm:py-14 lg:py-16 bg-[#0A0A0A]">
         <div className="absolute inset-0">
           <img
             src={SITE_CONFIG.images.about.ctaBanner}
@@ -554,25 +550,25 @@ export default function HomePage() {
 
         <div className="relative mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
           <Reveal>
-            <div className="rounded-3xl sm:rounded-[2rem] border border-[#D4AF37]/45 bg-[#12100E]/88 p-6 sm:p-14 text-center backdrop-blur-md shadow-[0_25px_80px_rgba(0,0,0,0.8)]">
-              <div className="inline-flex items-center gap-2 rounded-full border border-[#C8102E]/45 bg-[#C8102E]/15 px-3.5 py-1 sm:px-4 sm:py-1.5 text-[10px] sm:text-xs font-semibold tracking-[0.18em] sm:tracking-[0.22em] text-rose-200 uppercase">
+            <div className="rounded-3xl border border-[#D4AF37]/45 bg-[#12100E]/88 p-6 sm:p-10 text-center backdrop-blur-md shadow-[0_25px_80px_rgba(0,0,0,0.8)]">
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#C8102E]/45 bg-[#C8102E]/15 px-3.5 py-1 sm:px-4 text-[10px] sm:text-xs font-semibold tracking-[0.18em] sm:tracking-[0.22em] text-rose-200 uppercase">
                 <Sparkles className="h-3.5 w-3.5 text-[#D4AF37]" />
                 <span>2026 &amp; 2027 Dates Open</span>
               </div>
 
-              <h2 className="mt-4 sm:mt-6 text-2xl sm:text-5xl font-semibold text-white leading-tight">
+              <h2 className="mt-4 sm:mt-5 text-2xl sm:text-4xl font-semibold text-white leading-tight">
                 Ready to Ignite Your{' '}
                 <span className="text-gold-gradient italic">Next Event?</span>
               </h2>
-              <p className="mx-auto mt-3 sm:mt-4 max-w-2xl text-sm sm:text-lg text-white/75">
+              <p className="mx-auto mt-3 max-w-2xl text-sm sm:text-base text-white/75">
                 Lock in your event date online with live KES pricing, 50% deposit or full payment
                 via M-Pesa, PayPal, or Bank Transfer.
               </p>
 
-              <div className="mt-6 sm:mt-9 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
+              <div className="mt-6 sm:mt-7 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
                 <Link
                   to="/booking"
-                  className="btn-gold w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full px-7 py-3.5 sm:px-8 sm:py-4 text-sm sm:text-base"
+                  className="btn-gold w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full px-7 py-3.5 text-sm sm:text-base"
                 >
                   <CalendarCheck2 className="h-4 w-4" />
                   <span>Book Your Experience</span>
@@ -581,7 +577,7 @@ export default function HomePage() {
                   href={getWhatsAppUrl()}
                   target="_blank"
                   rel="noreferrer"
-                  className="btn-outline-gold w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full px-6 py-3.5 sm:px-8 sm:py-4 text-sm sm:text-base font-medium"
+                  className="btn-outline-gold w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full px-6 py-3.5 sm:px-7 text-sm sm:text-base font-medium"
                 >
                   <MessageCircle className="h-4 w-4 text-[#25D366]" />
                   <span>WhatsApp Chef Team</span>

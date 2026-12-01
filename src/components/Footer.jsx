@@ -29,24 +29,24 @@ export default function Footer() {
       <div className="gold-hairline" />
 
       {/* Extra bottom padding on phones (pb-24) keeps footer cleanly clear of FloatingWhatsApp */}
-      <div className="mx-auto max-w-7xl px-4 pt-10 pb-24 sm:px-6 sm:py-16 lg:px-8">
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-10 lg:grid-cols-4 lg:gap-12">
+      <div className="mx-auto max-w-7xl px-4 pt-10 pb-24 sm:px-6 sm:py-11 lg:py-12 lg:px-8">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-8 lg:grid-cols-12 lg:gap-8">
           {/* Brand Column */}
-          <div className="space-y-4 sm:space-y-5">
+          <div className="lg:col-span-3 space-y-4">
             <BrandLogo showSubtitleOnMobile />
-            <p className="text-xs sm:text-sm leading-relaxed text-white/65">
+            <p className="text-xs sm:text-[13px] leading-relaxed text-white/65">
               {brand.tagline} Crafted in Nairobi under{' '}
               <span className="text-white/90">{brand.founderName}</span> — bespoke weddings,
               corporate dining, live flame BBQ &amp; hospitality consultancy across East Africa.
             </p>
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#D4AF37]/30 bg-[#141210] px-3.5 py-1.5 sm:px-4 sm:py-2 text-[11px] sm:text-xs tracking-[0.2em] text-[#F3DA82] uppercase">
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#D4AF37]/30 bg-[#141210] px-3.5 py-1.5 text-[11px] tracking-[0.2em] text-[#F3DA82] uppercase">
               <Flame className="h-3.5 w-3.5 text-[#C8102E]" />
               <span>{brand.footerSignOff}</span>
             </div>
           </div>
 
           {/* Explore Links — Collapsible Accordion on Mobile, Always Open md+ */}
-          <div className="border-t border-white/10 pt-4 md:border-t-0 md:pt-0">
+          <div className="lg:col-span-2 border-t border-white/10 pt-4 md:border-t-0 md:pt-0">
             <button
               type="button"
               onClick={() => toggleSection('nav')}
@@ -63,13 +63,13 @@ export default function Footer() {
               />
             </button>
             <h3
-              className="hidden md:block text-sm font-semibold tracking-[0.2em] text-[#D4AF37] uppercase"
+              className="hidden md:block text-xs font-semibold tracking-[0.2em] text-[#D4AF37] uppercase"
               style={{ fontFamily: 'var(--font-sans)' }}
             >
               Navigation
             </h3>
             <ul
-              className={`mt-3 md:mt-5 space-y-2.5 text-xs sm:text-sm text-white/70 ${
+              className={`mt-3 md:mt-3.5 space-y-2 text-xs sm:text-[13px] text-white/70 ${
                 openSection === 'nav' ? 'block' : 'hidden md:block'
               }`}
             >
@@ -86,8 +86,8 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* Services Quick Links — Collapsible Accordion on Mobile, Always Open md+ */}
-          <div className="border-t border-white/10 pt-4 md:border-t-0 md:pt-0">
+          {/* Services Quick Links — Collapsible Accordion on Mobile, 2-Col Balanced Sub-Grid md+ */}
+          <div className="lg:col-span-4 border-t border-white/10 pt-4 md:border-t-0 md:pt-0">
             <button
               type="button"
               onClick={() => toggleSection('services')}
@@ -104,14 +104,14 @@ export default function Footer() {
               />
             </button>
             <h3
-              className="hidden md:block text-sm font-semibold tracking-[0.2em] text-[#D4AF37] uppercase"
+              className="hidden md:block text-xs font-semibold tracking-[0.2em] text-[#D4AF37] uppercase"
               style={{ fontFamily: 'var(--font-sans)' }}
             >
               Our Services
             </h3>
             <ul
-              className={`mt-3 md:mt-5 space-y-2 text-xs sm:text-sm text-white/70 ${
-                openSection === 'services' ? 'block' : 'hidden md:block'
+              className={`mt-3 md:mt-3.5 space-y-2 md:space-y-0 md:grid md:grid-cols-2 md:gap-x-4 md:gap-y-2 text-xs sm:text-[13px] text-white/70 ${
+                openSection === 'services' ? 'block' : 'hidden md:grid'
               }`}
             >
               {services.map((service) => (
@@ -125,15 +125,15 @@ export default function Footer() {
           </div>
 
           {/* Contact Column */}
-          <div className="border-t border-white/10 pt-4 md:border-t-0 md:pt-0">
+          <div className="lg:col-span-3 border-t border-white/10 pt-4 md:border-t-0 md:pt-0">
             <h3
-              className="text-xs sm:text-sm font-semibold tracking-[0.2em] text-[#D4AF37] uppercase"
+              className="text-xs font-semibold tracking-[0.2em] text-[#D4AF37] uppercase"
               style={{ fontFamily: 'var(--font-sans)' }}
             >
               Concierge Desk
             </h3>
-            <ul className="mt-3.5 sm:mt-5 space-y-3 sm:space-y-4 text-xs sm:text-sm text-white/75">
-              <li className="flex items-start gap-3">
+            <ul className="mt-3.5 space-y-3 text-xs sm:text-[13px] text-white/75">
+              <li className="flex items-start gap-2.5">
                 <Phone className="mt-0.5 h-4 w-4 shrink-0 text-[#D4AF37]" />
                 <div>
                   <a
@@ -145,30 +145,30 @@ export default function Footer() {
                   <p className="text-[11px] text-white/45">Direct Calls &amp; WhatsApp</p>
                 </div>
               </li>
-              <li className="flex items-start gap-3">
+              <li className="flex items-start gap-2.5">
                 <Mail className="mt-0.5 h-4 w-4 shrink-0 text-[#D4AF37]" />
                 <a href={`mailto:${brand.email}`} className="break-all hover:text-[#F3DA82]">
                   {brand.email}
                 </a>
               </li>
-              <li className="flex items-start gap-3">
+              <li className="flex items-start gap-2.5">
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#C8102E]" />
                 <span>{brand.regionServed}</span>
               </li>
             </ul>
 
-            <div className="mt-5 flex flex-wrap gap-2.5">
+            <div className="mt-4 flex flex-wrap gap-2">
               <a
                 href={getWhatsAppUrl()}
                 target="_blank"
                 rel="noreferrer"
-                className="btn-outline-gold inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-medium"
+                className="btn-outline-gold inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium"
               >
                 WhatsApp Concierge
               </a>
               <Link
                 to="/admin"
-                className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-4 py-2 text-xs text-white/60 transition hover:border-[#D4AF37]/40 hover:text-[#F3DA82]"
+                className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3.5 py-1.5 text-xs text-white/60 transition hover:border-[#D4AF37]/40 hover:text-[#F3DA82]"
               >
                 <Shield className="h-3.5 w-3.5" />
                 Admin Portal
@@ -178,7 +178,7 @@ export default function Footer() {
         </div>
 
         {/* Bottom Sign-off */}
-        <div className="mt-8 sm:mt-14 border-t border-white/10 pt-6 sm:pt-8 flex flex-col sm:flex-row items-center justify-between gap-2.5 sm:gap-4 text-center sm:text-left text-[11px] sm:text-xs text-white/50">
+        <div className="mt-8 border-t border-white/10 pt-6 sm:pt-5 flex flex-col sm:flex-row items-center justify-between gap-2.5 sm:gap-4 text-center sm:text-left text-[11px] sm:text-xs text-white/50">
           <p>
             &copy; {CURRENT_YEAR} {brand.shortName}. All rights reserved.
           </p>

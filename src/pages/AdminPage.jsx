@@ -51,7 +51,21 @@ export default function AdminPage() {
       (b) => b.status === 'Pending Verification'
     ).length;
 
-    return { totalBookings, collectedRevenue, outstandingBalance, pendingVerifyCount };
+    const statusCounts = {
+      All: totalBookings,
+      Paid: bookings.filter((b) => b.status === 'Paid').length,
+      'Deposit Paid': bookings.filter((b) => b.status === 'Deposit Paid').length,
+      'Pending Verification': pendingVerifyCount,
+      'Quote Requested': bookings.filter((b) => b.status === 'Quote Requested').length,
+    };
+
+    return {
+      totalBookings,
+      collectedRevenue,
+      outstandingBalance,
+      pendingVerifyCount,
+      statusCounts,
+    };
   }, [bookings]);
 
   const filteredBookings = useMemo(() => {
@@ -69,14 +83,14 @@ export default function AdminPage() {
   }, [bookings, statusFilter, search]);
 
   return (
-    <div className="min-h-screen bg-[#0A0A0A] pt-20 sm:pt-28 pb-24 text-white">
+    <div className="min-h-screen bg-[#0A0A0A] pt-20 sm:pt-24 pb-24 sm:pb-16 text-white">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Admin Header */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4 border-b border-white/10 pb-5 sm:pb-8 pt-4 sm:pt-0">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 border-b border-white/10 pb-5 sm:pb-4 pt-4 sm:pt-0">
           <div>
             <div className="flex items-center justify-between gap-2 md:justify-start">
-              <div className="inline-flex items-center gap-1.5 sm:gap-2 rounded-full border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-3 py-1 text-[10px] sm:text-xs font-semibold tracking-widest text-[#F3DA82] uppercase">
-                <Shield className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-3 py-1 text-[10px] sm:text-[11px] font-semibold tracking-widest text-[#F3DA82] uppercase">
+                <Shield className="h-3 w-3" />
                 <span>Admin Portal &bull; Live Sync</span>
               </div>
 
@@ -90,10 +104,10 @@ export default function AdminPage() {
               </button>
             </div>
 
-            <h1 className="mt-2.5 sm:mt-3 text-2xl sm:text-4xl font-semibold text-white leading-tight">
+            <h1 className="mt-2.5 sm:mt-2 text-2xl sm:text-3xl font-semibold text-white leading-tight">
               Bookings &amp; Payment Operations
             </h1>
-            <p className="mt-1 text-xs sm:text-sm text-white/60">
+            <p className="mt-1 text-xs text-white/60">
               Verify M-Pesa Till codes, review bank proofs, inspect receipts, and mark balances as
               Paid.
             </p>
@@ -102,87 +116,90 @@ export default function AdminPage() {
           <button
             type="button"
             onClick={resetDemoBookings}
-            className="hidden md:inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#141210] px-4 py-2.5 text-xs font-medium text-white/75 hover:border-[#D4AF37] hover:text-[#F3DA82] transition self-start"
+            className="hidden md:inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#141210] px-3.5 py-2 text-xs font-medium text-white/75 hover:border-[#D4AF37] hover:text-[#F3DA82] transition self-end"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             <span>Reset Demo Data</span>
           </button>
         </div>
 
-        {/* 2x2 Compact Luxury KPI Grid on Mobile -> 4-Col on Desktop */}
-        <div className="mt-5 sm:mt-8 grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-5">
-          <div className="rounded-2xl border border-white/10 bg-[#141210] p-3.5 sm:p-5">
-            <div className="flex items-center justify-between text-[10px] sm:text-xs uppercase tracking-wider text-white/50">
+        {/* 2x2 Compact Luxury KPI Grid on Mobile -> Sleek 4-Col Executive Tiles on Laptop */}
+        <div className="mt-5 grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5">
+          <div className="rounded-2xl border border-white/10 bg-[#141210] p-3.5 sm:p-4">
+            <div className="flex items-center justify-between text-[10px] sm:text-[11px] uppercase tracking-wider text-white/50">
               <span>Bookings</span>
               <FileText className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-[#D4AF37]" />
             </div>
-            <p className="mt-2 sm:mt-3 text-xl sm:text-3xl font-bold text-white">
+            <p className="mt-2 text-xl sm:text-2xl font-bold tabular-nums text-white">
               {stats.totalBookings}
             </p>
-            <p className="mt-0.5 text-[10px] sm:text-xs text-white/45">Active &amp; quotes</p>
+            <p className="mt-0.5 text-[10px] sm:text-[11px] text-white/45">Active &amp; quotes</p>
           </div>
 
-          <div className="rounded-2xl border border-emerald-500/25 bg-[#141210] p-3.5 sm:p-5">
-            <div className="flex items-center justify-between text-[10px] sm:text-xs uppercase tracking-wider text-white/50">
+          <div className="rounded-2xl border border-emerald-500/25 bg-[#141210] p-3.5 sm:p-4">
+            <div className="flex items-center justify-between text-[10px] sm:text-[11px] uppercase tracking-wider text-white/50">
               <span>Collected</span>
               <Wallet className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-emerald-400" />
             </div>
-            <p className="mt-2 sm:mt-3 text-base sm:text-2xl lg:text-3xl font-bold text-emerald-300 leading-tight">
+            <p className="mt-2 text-base sm:text-xl lg:text-2xl font-bold tabular-nums text-emerald-300 leading-tight">
               {formatKES(stats.collectedRevenue)}
             </p>
-            <p className="mt-0.5 text-[10px] sm:text-xs text-white/45">Verified revenue</p>
+            <p className="mt-0.5 text-[10px] sm:text-[11px] text-white/45">Verified revenue</p>
           </div>
 
-          <div className="rounded-2xl border border-[#D4AF37]/30 bg-[#141210] p-3.5 sm:p-5">
-            <div className="flex items-center justify-between text-[10px] sm:text-xs uppercase tracking-wider text-white/50">
+          <div className="rounded-2xl border border-[#D4AF37]/30 bg-[#141210] p-3.5 sm:p-4">
+            <div className="flex items-center justify-between text-[10px] sm:text-[11px] uppercase tracking-wider text-white/50">
               <span>Balances</span>
               <Clock className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-[#D4AF37]" />
             </div>
-            <p className="mt-2 sm:mt-3 text-base sm:text-2xl lg:text-3xl font-bold text-[#F3DA82] leading-tight">
+            <p className="mt-2 text-base sm:text-xl lg:text-2xl font-bold tabular-nums text-[#F3DA82] leading-tight">
               {formatKES(stats.outstandingBalance)}
             </p>
-            <p className="mt-0.5 text-[10px] sm:text-xs text-white/45">Due 3 days prior</p>
+            <p className="mt-0.5 text-[10px] sm:text-[11px] text-white/45">Due 3 days prior</p>
           </div>
 
-          <div className="rounded-2xl border border-[#C8102E]/40 bg-[#141210] p-3.5 sm:p-5">
-            <div className="flex items-center justify-between text-[10px] sm:text-xs uppercase tracking-wider text-white/50">
+          <div className="rounded-2xl border border-[#C8102E]/40 bg-[#141210] p-3.5 sm:p-4">
+            <div className="flex items-center justify-between text-[10px] sm:text-[11px] uppercase tracking-wider text-white/50">
               <span>Pending</span>
               <ShieldCheck className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-[#C8102E]" />
             </div>
-            <p className="mt-2 sm:mt-3 text-xl sm:text-3xl font-bold text-rose-200">
+            <p className="mt-2 text-xl sm:text-2xl font-bold tabular-nums text-rose-200">
               {stats.pendingVerifyCount}
             </p>
-            <p className="mt-0.5 text-[10px] sm:text-xs text-white/45">Till / Bank review</p>
+            <p className="mt-0.5 text-[10px] sm:text-[11px] text-white/45">Till / Bank review</p>
           </div>
         </div>
 
         {/* Search & Single-Line Scrollable Filter Controls */}
-        <div className="mt-5 sm:mt-8 flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4">
+        <div className="mt-5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div className="flex overflow-x-auto no-scrollbar -mx-4 px-4 gap-2 lg:mx-0 lg:px-0 lg:flex-wrap">
             {STATUS_FILTERS.map((status) => (
               <button
                 key={status}
                 type="button"
                 onClick={() => setStatusFilter(status)}
-                className={`shrink-0 rounded-full px-3.5 py-2 sm:px-4 text-xs font-medium transition ${
+                className={`shrink-0 rounded-full px-3.5 py-2 lg:py-1.5 text-xs font-medium transition ${
                   statusFilter === status
                     ? 'bg-gold-gradient text-[#0A0A0A] font-semibold'
                     : 'border border-white/15 bg-[#141210] text-white/70 hover:border-[#D4AF37]/50 hover:text-white'
                 }`}
               >
-                {status}
+                <span>{status}</span>
+                <span className="hidden lg:inline ml-1 text-[10px] opacity-70">
+                  ({stats.statusCounts[status] ?? 0})
+                </span>
               </button>
             ))}
           </div>
 
-          <div className="relative w-full lg:w-80">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-white/40" />
+          <div className="relative w-full lg:w-72">
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-white/40" />
             <input
               type="text"
               placeholder="Search ref, client, venue, service..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full rounded-full border border-white/15 bg-[#141210] py-2.5 pl-10 pr-4 text-xs sm:text-sm text-white placeholder:text-white/40 focus:border-[#D4AF37] focus:outline-none"
+              className="w-full rounded-full border border-white/15 bg-[#141210] py-2.5 lg:py-2 pl-9 pr-4 text-xs text-white placeholder:text-white/40 focus:border-[#D4AF37] focus:outline-none"
             />
           </div>
         </div>
@@ -312,38 +329,42 @@ export default function AdminPage() {
           )}
         </div>
 
-        {/* DESKTOP 6-COLUMN TABLE (lg+) */}
-        <div className="hidden lg:block mt-6 overflow-hidden rounded-3xl border border-white/10 bg-[#141210] shadow-2xl">
+        {/* DESKTOP COMPACT 6-COLUMN TABLE (lg+, Zero Horizontal Scroll) */}
+        <div className="hidden lg:block mt-4 overflow-hidden rounded-2xl border border-white/10 bg-[#141210] shadow-2xl">
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm border-collapse">
+            <table className="w-full text-left text-xs border-collapse">
               <thead>
-                <tr className="border-b border-white/10 bg-[#0F0E0C] text-[11px] uppercase tracking-wider text-white/50">
-                  <th className="py-4 px-5">Ref &amp; Client</th>
-                  <th className="py-4 px-4">Service(s) &amp; Event</th>
-                  <th className="py-4 px-4">Payment Channel</th>
-                  <th className="py-4 px-4 text-right">Total / Balance</th>
-                  <th className="py-4 px-4">Status</th>
-                  <th className="py-4 px-5 text-right">Actions</th>
+                <tr className="border-b border-white/10 bg-[#0F0E0C] text-[10px] uppercase tracking-wider text-white/50">
+                  <th className="py-3 px-4">Ref &amp; Client</th>
+                  <th className="py-3 px-3.5">Service(s) &amp; Event</th>
+                  <th className="py-3 px-3.5">Payment Channel</th>
+                  <th className="py-3 px-3.5 text-right">Total / Balance</th>
+                  <th className="py-3 px-3.5">Status</th>
+                  <th className="py-3 px-4 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/10">
                 {filteredBookings.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="py-12 text-center text-sm text-white/50">
+                    <td colSpan={6} className="py-10 text-center text-xs text-white/50">
                       No bookings match the current search or status filter.
                     </td>
                   </tr>
                 ) : (
                   filteredBookings.map((booking) => (
                     <tr key={booking.ref} className="transition hover:bg-white/[0.025]">
-                      <td className="py-4 px-5 align-top">
-                        <p className="font-mono text-xs font-bold text-[#F3DA82]">{booking.ref}</p>
-                        <p className="mt-0.5 font-medium text-white">{booking.clientName}</p>
-                        <p className="text-xs text-white/50">{booking.phone}</p>
+                      <td className="py-3 px-4 align-top">
+                        <p className="font-mono text-[11px] font-bold text-[#F3DA82]">
+                          {booking.ref}
+                        </p>
+                        <p className="mt-0.5 text-xs font-semibold text-white">
+                          {booking.clientName}
+                        </p>
+                        <p className="text-[11px] text-white/50">{booking.phone}</p>
                       </td>
 
-                      <td className="py-4 px-4 align-top max-w-xs">
-                        <p className="text-xs font-medium text-white/90">
+                      <td className="py-3 px-3.5 align-top max-w-[260px]">
+                        <p className="text-xs font-medium text-white/90 leading-snug">
                           {booking.services.map((s) => s.name).join(', ')}
                         </p>
                         {booking.eventOccasion && (
@@ -351,12 +372,12 @@ export default function AdminPage() {
                             Occasion: {booking.eventOccasion}
                           </p>
                         )}
-                        <p className="mt-1 text-xs text-white/55">
+                        <p className="mt-0.5 text-[11px] text-white/55">
                           {booking.eventDate} &bull; {booking.guests} guests &bull; {booking.venue}
                         </p>
                       </td>
 
-                      <td className="py-4 px-4 align-top">
+                      <td className="py-3 px-3.5 align-top">
                         <p className="text-xs font-medium text-white">{booking.paymentMethod}</p>
                         {booking.transactionRef && (
                           <p className="mt-0.5 font-mono text-[11px] text-[#D4AF37]">
@@ -364,15 +385,15 @@ export default function AdminPage() {
                           </p>
                         )}
                         {booking.proofFileName && (
-                          <p className="text-[11px] text-emerald-300 truncate max-w-[180px]">
+                          <p className="text-[11px] text-emerald-300 truncate max-w-[160px]">
                             Proof: {booking.proofFileName}
                           </p>
                         )}
                       </td>
 
-                      <td className="py-4 px-4 align-top text-right whitespace-nowrap">
+                      <td className="py-3 px-3.5 align-top text-right whitespace-nowrap tabular-nums">
                         <p className="font-semibold text-white">{formatKES(booking.totalAmount)}</p>
-                        <p className="text-xs text-emerald-300">
+                        <p className="text-[11px] text-emerald-300">
                           Paid: {formatKES(booking.amountPaid)}
                         </p>
                         {booking.remainingBalance > 0 && (
@@ -385,19 +406,19 @@ export default function AdminPage() {
                         )}
                       </td>
 
-                      <td className="py-4 px-4 align-top whitespace-nowrap">
+                      <td className="py-3 px-3.5 align-top whitespace-nowrap">
                         <StatusBadge status={booking.status} size="sm" />
                       </td>
 
-                      <td className="py-4 px-5 align-top text-right whitespace-nowrap">
-                        <div className="flex items-center justify-end gap-2">
+                      <td className="py-3 px-4 align-top text-right whitespace-nowrap">
+                        <div className="flex items-center justify-end gap-1.5">
                           <button
                             type="button"
                             onClick={() => setInspectBooking(booking)}
                             title="View full receipt"
-                            className="inline-flex items-center gap-1 rounded-full border border-white/15 px-3 py-1.5 text-xs text-white/80 hover:border-[#D4AF37] hover:text-[#F3DA82] transition"
+                            className="inline-flex items-center gap-1 rounded-full border border-white/15 px-2.5 py-1 text-[11px] text-white/80 hover:border-[#D4AF37] hover:text-[#F3DA82] transition"
                           >
-                            <Eye className="h-3.5 w-3.5" />
+                            <Eye className="h-3 w-3" />
                             <span>Receipt</span>
                           </button>
 
@@ -406,10 +427,10 @@ export default function AdminPage() {
                               <button
                                 type="button"
                                 onClick={() => verifyDepositPaid(booking.ref)}
-                                className="inline-flex items-center gap-1 rounded-full border border-[#D4AF37]/50 bg-[#D4AF37]/15 px-3 py-1.5 text-xs font-semibold text-[#F3DA82] hover:bg-[#D4AF37] hover:text-black transition"
+                                className="inline-flex items-center gap-1 rounded-full border border-[#D4AF37]/50 bg-[#D4AF37]/15 px-2.5 py-1 text-[11px] font-semibold text-[#F3DA82] hover:bg-[#D4AF37] hover:text-black transition"
                               >
-                                <ShieldCheck className="h-3.5 w-3.5" />
-                                <span>Verify Deposit</span>
+                                <ShieldCheck className="h-3 w-3" />
+                                <span>Verify 50%</span>
                               </button>
                             )}
 
@@ -417,10 +438,10 @@ export default function AdminPage() {
                             <button
                               type="button"
                               onClick={() => markBookingAsPaid(booking.ref)}
-                              className="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 px-3 py-1.5 text-xs font-semibold text-emerald-300 hover:bg-emerald-500 hover:text-black transition"
+                              className="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 px-2.5 py-1 text-[11px] font-semibold text-emerald-300 hover:bg-emerald-500 hover:text-black transition"
                             >
-                              <CheckCircle2 className="h-3.5 w-3.5" />
-                              <span>Mark as Paid</span>
+                              <CheckCircle2 className="h-3 w-3" />
+                              <span>Mark Paid</span>
                             </button>
                           )}
                         </div>
@@ -434,16 +455,16 @@ export default function AdminPage() {
         </div>
       </div>
 
-      {/* Receipt Preview Modal inside Admin */}
+      {/* Receipt Preview Modal inside Admin (Wide Layout for Side-by-Side Receipt + Templates) */}
       {inspectBooking && (
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 overflow-y-auto bg-black/88 backdrop-blur-md p-3 sm:p-8"
+          className="fixed inset-0 z-50 overflow-y-auto bg-black/88 backdrop-blur-md p-3 sm:p-6"
           onClick={() => setInspectBooking(null)}
         >
-          <div className="mx-auto max-w-4xl relative" onClick={(e) => e.stopPropagation()}>
-            <div className="no-print mb-3 sm:mb-4 flex justify-end">
+          <div className="mx-auto max-w-6xl relative" onClick={(e) => e.stopPropagation()}>
+            <div className="no-print mb-3 flex justify-end">
               <button
                 type="button"
                 onClick={() => setInspectBooking(null)}

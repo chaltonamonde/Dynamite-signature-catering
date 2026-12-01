@@ -40,8 +40,8 @@ export default function Navbar() {
     <header
       className={`no-print fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
         solidHeader
-          ? 'bg-[#0A0A0A]/94 backdrop-blur-xl border-b border-[#D4AF37]/20 shadow-[0_10px_40px_rgba(0,0,0,0.6)] py-2.5 sm:py-3'
-          : 'bg-gradient-to-b from-[#0A0A0A]/85 via-[#0A0A0A]/40 to-transparent py-3.5 sm:py-5'
+          ? 'bg-[#0A0A0A]/94 backdrop-blur-xl border-b border-[#D4AF37]/20 shadow-[0_10px_40px_rgba(0,0,0,0.6)] py-2.5'
+          : 'bg-gradient-to-b from-[#0A0A0A]/85 via-[#0A0A0A]/40 to-transparent py-3.5 sm:py-4 lg:py-3.5'
       }`}
     >
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3.5 sm:px-6 lg:px-8">
@@ -55,14 +55,17 @@ export default function Navbar() {
         </Link>
 
         {/* Desktop Navigation */}
-        <nav className="hidden lg:flex items-center gap-7" aria-label="Primary Navigation">
+        <nav
+          className="hidden lg:flex items-center gap-4 xl:gap-7"
+          aria-label="Primary Navigation"
+        >
           {NAV_LINKS.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
               end={item.to === '/'}
               className={({ isActive }) =>
-                `relative py-1 text-sm font-medium tracking-wide transition-colors ${
+                `relative py-1 text-[13px] xl:text-sm font-medium tracking-wide transition-colors ${
                   isActive ? 'text-[#F3DA82]' : 'text-white/80 hover:text-[#F3DA82]'
                 }`
               }
@@ -82,20 +85,20 @@ export default function Navbar() {
         </nav>
 
         {/* Desktop Right Actions */}
-        <div className="hidden lg:flex items-center gap-3">
+        <div className="hidden lg:flex shrink-0 items-center gap-2 xl:gap-3">
           <Link
             to="/admin"
             title="Admin Dashboard"
-            className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3 py-2 text-xs font-medium text-white/70 transition hover:border-[#D4AF37]/50 hover:text-[#F3DA82]"
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-2.5 py-1.5 xl:px-3 xl:py-2 text-xs font-medium text-white/70 transition hover:border-[#D4AF37]/50 hover:text-[#F3DA82]"
           >
             <Shield className="h-3.5 w-3.5" />
             <span>Admin</span>
           </Link>
           <Link
             to="/booking"
-            className="btn-gold inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm"
+            className="btn-gold inline-flex items-center gap-1.5 xl:gap-2 rounded-full px-4 py-2 xl:px-5 text-xs xl:text-sm whitespace-nowrap"
           >
-            <CalendarCheck2 className="h-4 w-4" />
+            <CalendarCheck2 className="h-3.5 w-3.5 xl:h-4 xl:w-4" />
             <span>Book Now</span>
           </Link>
         </div>

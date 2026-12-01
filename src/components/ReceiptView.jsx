@@ -57,10 +57,10 @@ export default function ReceiptView({ booking, onStartNew }) {
   };
 
   return (
-    <div className="space-y-6 sm:space-y-8">
+    <div className="space-y-5 sm:space-y-6">
       {/* Confirmation Hero Banner (Hidden on print) */}
-      <div className="no-print rounded-2xl sm:rounded-3xl border border-[#D4AF37]/45 bg-gradient-to-br from-[#1B1712] via-[#12100E] to-[#1A0D10] p-5 sm:p-8 shadow-2xl">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-5">
+      <div className="no-print rounded-2xl border border-[#D4AF37]/45 bg-gradient-to-br from-[#1B1712] via-[#12100E] to-[#1A0D10] p-5 sm:p-6 shadow-2xl">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <div className="inline-flex items-center gap-2 text-[11px] sm:text-xs font-semibold tracking-[0.2em] text-[#D4AF37] uppercase">
               <Sparkles className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-[#C8102E]" />
@@ -70,24 +70,24 @@ export default function ReceiptView({ booking, onStartNew }) {
                   : 'Booking & Payment Recorded'}
               </span>
             </div>
-            <h2 className="mt-1.5 sm:mt-2 text-xl sm:text-3xl font-semibold text-white">
+            <h2 className="mt-1 text-xl sm:text-2xl font-semibold text-white">
               Ref:{' '}
               <span className="text-gold-gradient font-mono tracking-wider">{booking.ref}</span>
             </h2>
-            <p className="mt-1.5 text-xs sm:text-sm text-white/70 max-w-xl leading-relaxed">
+            <p className="mt-1 text-xs sm:text-sm text-white/70 max-w-xl leading-relaxed">
               Thank you, <span className="text-white font-medium">{booking.clientName}</span>. Print
-              or save your PDF receipt below and send your confirmation to Chef Daniel’s WhatsApp
+              or save your PDF receipt and send your confirmation straight to Chef Daniel’s WhatsApp
               concierge.
             </p>
           </div>
 
-          <div className="flex flex-col items-start md:items-end gap-3 shrink-0">
+          <div className="flex flex-col items-start md:items-end gap-2.5 shrink-0">
             <StatusBadge status={booking.status} />
             <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 w-full sm:w-auto">
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="btn-gold inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-2.5 sm:px-5 text-xs sm:text-sm"
+                className="btn-gold inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-2 sm:px-5 text-xs sm:text-sm"
               >
                 <Printer className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
                 <span>Print PDF</span>
@@ -95,7 +95,7 @@ export default function ReceiptView({ booking, onStartNew }) {
               <button
                 type="button"
                 onClick={handleDownloadTxt}
-                className="btn-outline-gold inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-2.5 text-xs sm:text-sm"
+                className="btn-outline-gold inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-2 text-xs sm:text-sm"
               >
                 <Download className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
                 <span>Download</span>
@@ -105,8 +105,10 @@ export default function ReceiptView({ booking, onStartNew }) {
         </div>
       </div>
 
+      {/* Side-by-Side Split on Laptop (Receipt Left 7 Cols + Templates Right 5 Cols) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start print:block">
       {/* Printable High-Contrast Luxury Receipt Document */}
-      <div className="printable-receipt rounded-2xl sm:rounded-3xl border border-[#D4AF37]/50 bg-[#FAF7F2] text-[#111111] p-4 sm:p-10 shadow-[0_24px_70px_rgba(0,0,0,0.55)]">
+      <div className="lg:col-span-7 printable-receipt rounded-2xl border border-[#D4AF37]/50 bg-[#FAF7F2] text-[#111111] p-4 sm:p-7 shadow-[0_24px_70px_rgba(0,0,0,0.55)]">
         {/* Receipt Header */}
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 sm:gap-6 border-b-2 border-[#D4AF37]/50 pb-5 sm:pb-6">
           <div>
@@ -339,15 +341,15 @@ export default function ReceiptView({ booking, onStartNew }) {
         </div>
       </div>
 
-      {/* Confirmation Email & WhatsApp Templates (Hidden on print) */}
-      <div className="no-print rounded-2xl sm:rounded-3xl border border-white/10 bg-[#141210] p-4 sm:p-8">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 pb-4 sm:pb-5 border-b border-white/10">
+      {/* Confirmation Email & WhatsApp Templates (Hidden on print, Right Column on Laptop) */}
+      <div className="no-print lg:col-span-5 lg:sticky lg:top-24 rounded-2xl border border-white/10 bg-[#141210] p-4 sm:p-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3.5 border-b border-white/10">
           <div>
-            <h3 className="text-lg sm:text-xl font-semibold text-white">
+            <h3 className="text-base sm:text-lg font-semibold text-white">
               Confirmation Templates
             </h3>
-            <p className="text-xs sm:text-sm text-white/60 mt-0.5">
-              Pre-filled with your reference number for WhatsApp or Email.
+            <p className="text-xs text-white/60 mt-0.5">
+              Pre-filled with your reference number.
             </p>
           </div>
 
@@ -355,7 +357,7 @@ export default function ReceiptView({ booking, onStartNew }) {
             <button
               type="button"
               onClick={() => setTemplateTab('whatsapp')}
-              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
+              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium transition ${
                 templateTab === 'whatsapp'
                   ? 'bg-[#D4AF37] text-[#0A0A0A]'
                   : 'text-white/70 hover:text-white'
@@ -367,7 +369,7 @@ export default function ReceiptView({ booking, onStartNew }) {
             <button
               type="button"
               onClick={() => setTemplateTab('email')}
-              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
+              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium transition ${
                 templateTab === 'email'
                   ? 'bg-[#D4AF37] text-[#0A0A0A]'
                   : 'text-white/70 hover:text-white'
@@ -380,86 +382,87 @@ export default function ReceiptView({ booking, onStartNew }) {
         </div>
 
         {templateTab === 'whatsapp' ? (
-          <div className="mt-4 space-y-3.5">
-            <pre className="whitespace-pre-wrap break-words rounded-2xl border border-white/10 bg-[#0A0A0A] p-3.5 sm:p-5 text-[11px] sm:text-sm text-white/85 font-mono leading-relaxed">
+          <div className="mt-3.5 space-y-3">
+            <pre className="max-h-72 overflow-y-auto whitespace-pre-wrap break-words rounded-xl border border-white/10 bg-[#0A0A0A] p-3.5 text-[11px] sm:text-xs text-white/85 font-mono leading-relaxed">
               {whatsappMessage}
             </pre>
-            <div className="flex flex-col sm:flex-row gap-2.5 sm:gap-3">
+            <div className="flex flex-col sm:flex-row gap-2">
               <a
                 href={getWhatsAppUrl(whatsappMessage)}
                 target="_blank"
                 rel="noreferrer"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-[#25D366] px-5 py-3 sm:py-2.5 text-xs sm:text-sm font-semibold text-[#0A0A0A] transition hover:brightness-105"
+                className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-full bg-[#25D366] px-4 py-2.5 text-xs font-semibold text-[#0A0A0A] transition hover:brightness-105"
               >
                 <MessageCircle className="h-4 w-4 shrink-0" />
-                <span>Send via WhatsApp</span>
+                <span>Send WhatsApp</span>
               </a>
               <button
                 type="button"
                 onClick={() => handleCopy(whatsappMessage, 'wa')}
-                className="btn-outline-gold w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full px-4 py-3 sm:py-2.5 text-xs sm:text-sm"
+                className="btn-outline-gold flex-1 inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-2.5 text-xs"
               >
-                {copiedKey === 'wa' ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-                <span>{copiedKey === 'wa' ? 'Copied!' : 'Copy WhatsApp Text'}</span>
+                {copiedKey === 'wa' ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                <span>{copiedKey === 'wa' ? 'Copied!' : 'Copy Text'}</span>
               </button>
             </div>
           </div>
         ) : (
-          <div className="mt-4 space-y-3.5">
-            <div className="rounded-xl border border-white/10 bg-[#0A0A0A] px-3.5 py-2.5 text-xs sm:text-sm break-words">
+          <div className="mt-3.5 space-y-3">
+            <div className="rounded-xl border border-white/10 bg-[#0A0A0A] px-3 py-2 text-xs break-words">
               <span className="text-white/50">Subject: </span>
               <span className="text-[#F3DA82] font-medium">{emailSubject}</span>
             </div>
-            <pre className="whitespace-pre-wrap break-words rounded-2xl border border-white/10 bg-[#0A0A0A] p-3.5 sm:p-5 text-[11px] sm:text-sm text-white/85 font-mono leading-relaxed">
+            <pre className="max-h-64 overflow-y-auto whitespace-pre-wrap break-words rounded-xl border border-white/10 bg-[#0A0A0A] p-3.5 text-[11px] sm:text-xs text-white/85 font-mono leading-relaxed">
               {emailBody}
             </pre>
-            <div className="flex flex-col sm:flex-row gap-2.5 sm:gap-3">
+            <div className="flex flex-col sm:flex-row gap-2">
               <a
                 href={`mailto:${SITE_CONFIG.brand.email}?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailBody)}`}
-                className="btn-gold w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 sm:py-2.5 text-xs sm:text-sm"
+                className="btn-gold flex-1 inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-2.5 text-xs"
               >
                 <Mail className="h-4 w-4 shrink-0" />
-                <span>Open in Email</span>
+                <span>Open Email</span>
               </a>
               <button
                 type="button"
                 onClick={() => handleCopy(`Subject: ${emailSubject}\n\n${emailBody}`, 'email')}
-                className="btn-outline-gold w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full px-4 py-3 sm:py-2.5 text-xs sm:text-sm"
+                className="btn-outline-gold flex-1 inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-2.5 text-xs"
               >
                 {copiedKey === 'email' ? (
-                  <Check className="h-4 w-4" />
+                  <Check className="h-3.5 w-3.5" />
                 ) : (
-                  <Copy className="h-4 w-4" />
+                  <Copy className="h-3.5 w-3.5" />
                 )}
-                <span>{copiedKey === 'email' ? 'Copied!' : 'Copy Email Template'}</span>
+                <span>{copiedKey === 'email' ? 'Copied!' : 'Copy Email'}</span>
               </button>
             </div>
           </div>
         )}
 
         {/* Footer navigation actions */}
-        <div className="mt-6 sm:mt-8 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 border-t border-white/10 pt-5">
-          <Link to="/admin" className="text-xs sm:text-sm text-[#D4AF37] hover:underline">
+        <div className="mt-5 flex flex-col gap-3 border-t border-white/10 pt-4">
+          <Link to="/admin" className="text-xs text-[#D4AF37] hover:underline">
             View booking in Admin Dashboard &rarr;
           </Link>
-          <div className="flex flex-wrap gap-2.5">
+          <div className="flex gap-2">
             {onStartNew && (
               <button
                 type="button"
                 onClick={onStartNew}
-                className="flex-1 sm:flex-none rounded-full border border-white/20 px-4 py-2 text-xs sm:text-sm text-white/80 hover:border-[#D4AF37] hover:text-white transition"
+                className="flex-1 rounded-full border border-white/20 px-3.5 py-2 text-xs text-white/80 hover:border-[#D4AF37] hover:text-white transition"
               >
                 New Booking
               </button>
             )}
             <Link
               to="/"
-              className="flex-1 sm:flex-none text-center rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs sm:text-sm text-white hover:bg-white/10 transition"
+              className="flex-1 text-center rounded-full border border-white/15 bg-white/5 px-3.5 py-2 text-xs text-white hover:bg-white/10 transition"
             >
               Return Home
             </Link>
           </div>
         </div>
+      </div>
       </div>
     </div>
   );

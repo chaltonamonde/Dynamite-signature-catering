@@ -268,8 +268,8 @@ export default function CheckoutPage() {
   // Post-Payment Confirmation, Status Badge & Printable PDF Receipt
   if (confirmedBooking) {
     return (
-      <div className="min-h-screen bg-[#0A0A0A] pt-20 sm:pt-28 pb-24 text-white">
-        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+      <div className="min-h-screen bg-[#0A0A0A] pt-20 sm:pt-24 pb-24 sm:pb-16 text-white">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <ReceiptView
             booking={confirmedBooking}
             onStartNew={() => {
@@ -294,10 +294,10 @@ export default function CheckoutPage() {
   ].join('\n');
 
   return (
-    <div className="min-h-screen bg-[#0A0A0A] pt-20 sm:pt-28 pb-24 text-white">
+    <div className="min-h-screen bg-[#0A0A0A] pt-20 sm:pt-24 pb-24 sm:pb-16 text-white">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Top Heading */}
-        <div className="py-5 sm:py-10">
+        <div className="py-5 sm:py-6">
           <SectionHeading
             eyebrow="Secure Checkout"
             title="Payment &"
@@ -382,12 +382,12 @@ export default function CheckoutPage() {
           )}
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Left Main Checkout Area */}
-          <div className="lg:col-span-8 space-y-4 sm:space-y-6">
+          <div className="lg:col-span-8 space-y-4">
             {/* Quick client info strip if user opened /checkout directly without filling Step 3 */}
             {(!draft.clientName || !draft.email) && (
-              <div className="rounded-2xl sm:rounded-3xl border border-[#D4AF37]/30 bg-[#141210] p-4 sm:p-6">
+              <div className="rounded-2xl border border-[#D4AF37]/30 bg-[#141210] p-4 sm:p-5">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 mb-3.5">
                   <h3 className="text-sm sm:text-base font-semibold text-[#F3DA82]">
                     Guest Details for Receipt
@@ -426,21 +426,19 @@ export default function CheckoutPage() {
             )}
 
             {/* STEP 1: COMPACT SIDE-BY-SIDE 2-COLUMN PAYMENT PLAN TOGGLE */}
-            <div className="rounded-2xl sm:rounded-3xl border border-white/10 bg-[#141210] p-4 sm:p-8">
+            <div className="rounded-2xl border border-white/10 bg-[#141210] p-4 sm:p-5 lg:p-6">
               <div className="flex items-center justify-between gap-2">
-                <h2 className="text-lg sm:text-xl font-semibold text-white">
-                  1. Payment Option
-                </h2>
+                <h2 className="text-lg font-semibold text-white">1. Payment Option</h2>
                 <span className="text-[11px] uppercase tracking-wider text-white/50">
                   Live KES
                 </span>
               </div>
 
-              <div className="mt-3.5 sm:mt-5 grid grid-cols-2 gap-2.5 sm:gap-4">
+              <div className="mt-3.5 sm:mt-4 grid grid-cols-2 gap-2.5 sm:gap-3.5">
                 <button
                   type="button"
                   onClick={() => handlePlanChange('half')}
-                  className={`rounded-2xl border p-3.5 sm:p-5 text-left transition ${paymentPlan === 'half'
+                  className={`rounded-2xl border p-3.5 sm:p-4 text-left transition ${paymentPlan === 'half'
                     ? 'border-[#D4AF37] bg-[#D4AF37]/12 shadow-[0_0_20px_rgba(212,175,55,0.22)]'
                     : 'border-white/15 bg-[#0A0A0A] hover:border-[#D4AF37]/40'
                     }`}
@@ -459,13 +457,12 @@ export default function CheckoutPage() {
                       {paymentPlan === 'half' && <Check className="h-2.5 w-2.5 sm:h-3 sm:w-3" />}
                     </span>
                   </div>
-                  <p className="mt-2 sm:mt-3 text-base sm:text-2xl font-bold text-white">
+                  <p className="mt-2 text-base sm:text-xl font-bold text-white">
                     {formatKES(totals.depositAmount)}
                   </p>
-                  <p className="hidden sm:block mt-1 text-xs text-white/65">
-                    50% deposit today. Remaining{' '}
-                    <strong className="text-white">{formatKES(totals.remainingIfHalf)}</strong> due
-                    3 days before the event ({getBalanceDueDate(effectiveDraft.eventDate)}).
+                  <p className="hidden sm:block mt-1 text-[11px] text-white/65">
+                    Bal. <strong className="text-white">{formatKES(totals.remainingIfHalf)}</strong>{' '}
+                    due 3 days prior ({getBalanceDueDate(effectiveDraft.eventDate)}).
                   </p>
                   <p className="sm:hidden mt-1 text-[10px] text-white/60">
                     Bal. due 3 days prior
@@ -475,7 +472,7 @@ export default function CheckoutPage() {
                 <button
                   type="button"
                   onClick={() => handlePlanChange('full')}
-                  className={`rounded-2xl border p-3.5 sm:p-5 text-left transition ${paymentPlan === 'full'
+                  className={`rounded-2xl border p-3.5 sm:p-4 text-left transition ${paymentPlan === 'full'
                     ? 'border-[#D4AF37] bg-[#D4AF37]/12 shadow-[0_0_20px_rgba(212,175,55,0.22)]'
                     : 'border-white/15 bg-[#0A0A0A] hover:border-[#D4AF37]/40'
                     }`}
@@ -494,12 +491,11 @@ export default function CheckoutPage() {
                       {paymentPlan === 'full' && <Check className="h-2.5 w-2.5 sm:h-3 sm:w-3" />}
                     </span>
                   </div>
-                  <p className="mt-2 sm:mt-3 text-base sm:text-2xl font-bold text-white">
+                  <p className="mt-2 text-base sm:text-xl font-bold text-white">
                     {formatKES(totals.totalAmount)}
                   </p>
-                  <p className="hidden sm:block mt-1 text-xs text-white/65">
-                    Complete 100% settlement now with zero remaining balance and instant Paid
-                    receipt.
+                  <p className="hidden sm:block mt-1 text-[11px] text-white/65">
+                    100% settlement today with zero balance &amp; instant Paid receipt.
                   </p>
                   <p className="sm:hidden mt-1 text-[10px] text-emerald-300/90">
                     Zero remaining balance
@@ -517,16 +513,16 @@ export default function CheckoutPage() {
               )}
             </div>
 
-            {/* STEP 2: CRISP 2x2 SELECTABLE PAYMENT METHOD CARDS */}
-            <div className="rounded-2xl sm:rounded-3xl border border-white/10 bg-[#141210] p-4 sm:p-8">
-              <h2 className="text-lg sm:text-xl font-semibold text-white">
-                2. Payment Method
-              </h2>
-              <p className="mt-0.5 sm:mt-1 text-xs sm:text-sm text-white/60">
-                Select M-Pesa, PayPal, or Bank Transfer below.
-              </p>
+            {/* STEP 2: 2x2 ON MOBILE -> SINGLE CRISP 4-COL ROW ON LAPTOP */}
+            <div className="rounded-2xl border border-white/10 bg-[#141210] p-4 sm:p-5 lg:p-6">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                <h2 className="text-lg font-semibold text-white">2. Payment Method</h2>
+                <p className="text-xs text-white/55">
+                  M-Pesa STK, Till Number, PayPal, or Bank Transfer
+                </p>
+              </div>
 
-              <div className="mt-3.5 sm:mt-5 grid grid-cols-2 gap-2.5 sm:gap-3.5">
+              <div className="mt-3.5 sm:mt-4 grid grid-cols-2 lg:grid-cols-4 gap-2.5">
                 {PAYMENT_METHODS.map((method) => {
                   const Icon = method.icon;
                   const active = selectedMethod === method.id;
@@ -538,36 +534,31 @@ export default function CheckoutPage() {
                         setSelectedMethod(method.id);
                         setErrorMessage('');
                       }}
-                      className={`flex flex-col sm:flex-row items-start gap-2.5 sm:gap-3.5 rounded-2xl border p-3 sm:p-4 text-left transition ${active
+                      className={`flex flex-col items-start gap-2 rounded-2xl border p-3 text-left transition ${active
                         ? 'border-[#D4AF37] bg-[#1E1913] shadow-[0_0_20px_rgba(212,175,55,0.2)]'
                         : 'border-white/10 bg-[#0A0A0A] hover:border-[#D4AF37]/40'
                         }`}
                     >
-                      <div className="flex w-full sm:w-auto items-center justify-between gap-2">
+                      <div className="flex w-full items-center justify-between gap-2">
                         <div
-                          className={`flex h-9 w-9 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl border ${active
+                          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${active
                             ? 'border-[#D4AF37] bg-[#D4AF37] text-[#0A0A0A]'
                             : 'border-white/15 bg-[#141210] text-[#D4AF37]'
                             }`}
                         >
-                          <Icon className="h-4 w-4 sm:h-5 sm:w-5" />
+                          <Icon className="h-4 w-4" />
                         </div>
-                        <span className="sm:hidden rounded-full bg-white/10 px-2 py-0.5 text-[9px] font-medium text-[#F3DA82]">
+                        <span className="rounded-full bg-white/10 px-2 py-0.5 text-[9px] font-medium text-[#F3DA82]">
                           {method.badge}
                         </span>
                       </div>
 
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center justify-between gap-2">
-                          <p className="text-xs sm:text-sm font-semibold text-white">
-                            <span className="sm:hidden">{method.shortTitle}</span>
-                            <span className="hidden sm:inline">{method.title}</span>
-                          </p>
-                          <span className="hidden sm:inline-block rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-medium text-[#F3DA82]">
-                            {method.badge}
-                          </span>
-                        </div>
-                        <p className="hidden sm:block mt-1 text-xs text-white/55">
+                      <div className="min-w-0 w-full">
+                        <p className="text-xs font-semibold text-white leading-snug">
+                          <span className="lg:hidden">{method.shortTitle}</span>
+                          <span className="hidden lg:inline">{method.shortTitle}</span>
+                        </p>
+                        <p className="hidden sm:block mt-0.5 text-[11px] text-white/50 line-clamp-1">
                           {method.subtitle}
                         </p>
                       </div>
@@ -957,16 +948,16 @@ export default function CheckoutPage() {
             </div>
           </div>
 
-          {/* Right Order Summary Sidebar (Desktop lg+ only — mobile uses top collapsible bar) */}
-          <aside className="hidden lg:block lg:col-span-4 lg:sticky lg:top-28 rounded-3xl border border-[#D4AF37]/35 bg-[#141210] p-6 shadow-2xl space-y-5">
-            <div className="flex items-center justify-between border-b border-white/10 pb-4">
-              <h3 className="text-lg font-semibold text-white">Order Summary</h3>
+          {/* Right Order Summary Sidebar (Compact Sticky on Laptop) */}
+          <aside className="hidden lg:block lg:col-span-4 lg:sticky lg:top-24 rounded-2xl border border-[#D4AF37]/35 bg-[#141210] p-5 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between border-b border-white/10 pb-3">
+              <h3 className="text-base font-semibold text-white">Order Summary</h3>
               <span className="inline-flex items-center gap-1 text-[11px] text-emerald-300">
                 <Lock className="h-3 w-3" /> Encrypted
               </span>
             </div>
 
-            <div className="space-y-2.5 text-sm">
+            <div className="space-y-2 text-sm">
               {totals.serviceLineItems.map((item) => (
                 <div key={item.id} className="flex justify-between gap-2">
                   <span className="text-white/80 text-xs">{item.name}</span>
@@ -983,7 +974,7 @@ export default function CheckoutPage() {
               ))}
             </div>
 
-            <div className="rounded-2xl bg-[#0A0A0A] p-4 space-y-2 text-xs text-white/70">
+            <div className="rounded-xl bg-[#0A0A0A] p-3.5 space-y-1.5 text-xs text-white/70">
               <div className="flex justify-between">
                 <span className="text-white/45">Client</span>
                 <span className="text-white font-medium">{effectiveDraft.clientName}</span>

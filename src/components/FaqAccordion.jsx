@@ -11,9 +11,9 @@ export default function FaqAccordion({ compact = false }) {
 
   return (
     <section
-      className={`${compact ? 'py-10 sm:py-16' : 'py-12 sm:py-20 lg:py-24'} bg-[#0D0B0A] relative`}
+      className={`${compact ? 'py-10 sm:py-12' : 'py-12 sm:py-14 lg:py-16'} bg-[#0D0B0A] relative`}
     >
-      <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <Reveal>
           <SectionHeading
             eyebrow="Good To Know"
@@ -23,7 +23,8 @@ export default function FaqAccordion({ compact = false }) {
           />
         </Reveal>
 
-        <div className="mt-7 sm:mt-12 space-y-2.5 sm:space-y-3">
+        {/* Single-column expandable on mobile -> 2-column compact grid on laptop */}
+        <div className="mt-7 sm:mt-10 grid grid-cols-1 lg:grid-cols-2 gap-2.5 sm:gap-3.5 items-start">
           {items.map((item, idx) => {
             const isOpen = openIdx === idx;
             const hideOnMobile = !showAllMobile && idx >= 3;
@@ -43,13 +44,13 @@ export default function FaqAccordion({ compact = false }) {
                     type="button"
                     aria-expanded={isOpen}
                     onClick={() => setOpenIdx(isOpen ? -1 : idx)}
-                    className="flex w-full items-center justify-between gap-3 px-4 py-3.5 sm:px-6 sm:py-5 text-left"
+                    className="flex w-full items-center justify-between gap-3 px-4 py-3.5 sm:px-5 sm:py-4 text-left"
                   >
-                    <span className="text-sm sm:text-lg font-medium text-white leading-snug">
+                    <span className="text-sm sm:text-[15px] font-medium text-white leading-snug">
                       {item.question}
                     </span>
                     <span
-                      className={`flex h-7 w-7 sm:h-8 sm:w-8 shrink-0 items-center justify-center rounded-full border transition-transform duration-300 ${
+                      className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border transition-transform duration-300 ${
                         isOpen
                           ? 'rotate-180 border-[#D4AF37] bg-[#D4AF37]/15 text-[#F3DA82]'
                           : 'border-white/15 text-white/60'
@@ -65,7 +66,7 @@ export default function FaqAccordion({ compact = false }) {
                     }`}
                   >
                     <div className="overflow-hidden">
-                      <p className="px-4 pb-4 sm:px-6 sm:pb-6 text-xs sm:text-base leading-relaxed text-white/70">
+                      <p className="px-4 pb-4 sm:px-5 sm:pb-4 text-xs sm:text-sm leading-relaxed text-white/70">
                         {item.answer}
                       </p>
                     </div>
@@ -76,7 +77,7 @@ export default function FaqAccordion({ compact = false }) {
           })}
         </div>
 
-        {/* Mobile-only expand toggle so Home stays compact */}
+        {/* Mobile-only expand toggle so Home stays compact on phones */}
         {items.length > 3 && (
           <div className="mt-4 text-center sm:hidden">
             <button
