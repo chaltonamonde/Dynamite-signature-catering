@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
@@ -54,9 +54,51 @@ export default function HomePage() {
   const navigate = useNavigate();
   const { preselectService } = useBooking();
   const [lightboxIdx, setLightboxIdx] = useState(null);
+  const backdropWrapperRef = useRef(null);
+  const parallaxLayerRef = useRef(null);
 
   const featuredServices = SITE_CONFIG.services.slice(0, 4);
   const featuredGallery = SITE_CONFIG.gallery.slice(0, 6);
+
+  useEffect(() => {
+    if (
+      typeof window === 'undefined' ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return undefined;
+    }
+
+    let rafId = 0;
+
+    const updateParallax = () => {
+      rafId = 0;
+      const wrapper = backdropWrapperRef.current;
+      const layer = parallaxLayerRef.current;
+      if (!wrapper || !layer) return;
+
+      const rect = wrapper.getBoundingClientRect();
+      const totalTravel = Math.max(rect.height, 1);
+      const progress = Math.min(Math.max(-rect.top / totalTravel, 0), 1);
+      const shiftY = (0.5 - progress) * 56;
+      layer.style.transform = `translate3d(0, ${shiftY.toFixed(1)}px, 0)`;
+    };
+
+    const onScroll = () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(updateParallax);
+      }
+    };
+
+    updateParallax();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, []);
 
   const handleBookService = (serviceId) => {
     preselectService(serviceId);
@@ -66,240 +108,251 @@ export default function HomePage() {
   return (
     <div className="bg-[#0A0A0A] text-white">
       {/* =====================================================================
-          1. FULL-SCREEN LUXURY HERO WITH SLOW ZOOM / VIDEO BACKGROUND
+          CONTINUOUS FULL-BLEED BACKDROP WRAPPER (HERO + OUR CULINARY HOUSE)
+          Layer 0 (z-0): Sticky viewport food photo + soft scroll parallax
+          Layer 1 (z-[1]): Continuous dark readability gradient (no dark band)
+          Layer 2 (z-10): Hero & transparent Our Culinary House content
          ===================================================================== */}
-      <section className="relative flex min-h-[88svh] sm:min-h-[84vh] lg:min-h-[82vh] lg:max-h-[760px] items-center justify-center overflow-hidden pt-24 pb-10 sm:pt-24 sm:pb-12 lg:pt-24 lg:pb-10">
-        {/* Background Media */}
-        <div className="absolute inset-0">
-          {SITE_CONFIG.images.hero.videoUrl ? (
-            <video
-              autoPlay
-              loop
-              muted
-              playsInline
-              poster={SITE_CONFIG.images.hero.primary}
-              className="h-full w-full object-cover"
-            >
-              <source src={SITE_CONFIG.images.hero.videoUrl} type="video/mp4" />
-            </video>
-          ) : (
-            <img
-              src={SITE_CONFIG.images.hero.primary}
-              alt="Flame-grilled steak and luxury catering experience by Dynamite Signature"
-              className="h-full w-full object-cover animate-hero-zoom"
-            />
-          )}
-
-          {/* Deep dark editorial overlay + subtle crimson/gold ember atmosphere */}
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                'linear-gradient(180deg, rgba(10,10,10,0.8) 0%, rgba(10,10,10,0.58) 45%, rgba(10,10,10,0.93) 95%, #0A0A0A 100%)',
-            }}
-          />
-          <div
-            className="pointer-events-none absolute -bottom-24 left-1/2 h-72 w-[780px] -translate-x-1/2 rounded-full opacity-35 blur-3xl"
-            style={{
-              background:
-                'radial-gradient(circle, rgba(200,16,46,0.45) 0%, rgba(212,175,55,0.28) 48%, transparent 78%)',
-            }}
-          />
-        </div>
-
-        {/* Floating Subtle Ember Shimmer Dots */}
-        <div className="pointer-events-none absolute inset-0 overflow-hidden">
-          <span className="animate-ember absolute left-[14%] top-[28%] h-1.5 w-1.5 rounded-full bg-[#D4AF37]" />
-          <span
-            className="animate-ember absolute right-[18%] top-[34%] h-2 w-2 rounded-full bg-[#C8102E]"
-            style={{ animationDelay: '1.5s' }}
-          />
-          <span
-            className="animate-ember absolute left-[24%] bottom-[24%] h-1 w-1 rounded-full bg-[#F3DA82]"
-            style={{ animationDelay: '2.8s' }}
-          />
-        </div>
-
-        {/* Hero Foreground Content */}
-        <div className="relative z-10 mx-auto max-w-6xl px-4 text-center sm:px-6 lg:px-8">
-          <div className="inline-flex items-center gap-2 rounded-full border border-[#D4AF37]/40 bg-[#0A0A0A]/75 px-3.5 py-1.5 sm:px-5 sm:py-2 backdrop-blur-md">
-            <Flame className="h-3.5 w-3.5 shrink-0 text-[#C8102E]" />
-            <span className="text-[10px] sm:text-xs font-semibold tracking-[0.16em] sm:tracking-[0.26em] text-[#F3DA82] uppercase">
-              Nairobi&rsquo;s Luxury Culinary House
-            </span>
-          </div>
-
-          <h1 className="mt-5 sm:mt-6 text-[34px] sm:text-5xl lg:text-[56px] xl:text-[64px] font-semibold leading-[1.08] tracking-tight text-white">
-            Exceptional Food.{' '}
-            <span className="block sm:inline text-gold-gradient italic">
-              Explosive Experiences.
-            </span>
-          </h1>
-
-          <p className="mx-auto mt-4 sm:mt-5 max-w-xl sm:max-w-2xl text-sm sm:text-base lg:text-lg leading-relaxed text-white/80 font-light">
-            Bespoke wedding banquets, executive corporate dining, live-fire BBQ, private chefs, and{' '}
-            <span className="text-white font-normal">custom event hosting tailored to your own needs</span>{' '}
-            — crafted by{' '}
-            <span className="text-[#F3DA82] font-medium">{SITE_CONFIG.brand.founderName}</span> in
-            Nairobi, Kenya.
-          </p>
-
-          {/* Primary Gold CTAs */}
-          <div className="mt-7 sm:mt-8 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
-            <Link
-              to="/booking"
-              className="btn-gold w-full sm:w-auto inline-flex items-center justify-center gap-2.5 rounded-full px-7 py-3.5 sm:px-7 sm:py-3.5 text-sm sm:text-base"
-            >
-              <CalendarCheck2 className="h-4 w-4" />
-              <span>Book Now</span>
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-            <Link
-              to="/services"
-              className="btn-outline-gold w-full sm:w-auto inline-flex items-center justify-center gap-2.5 rounded-full px-7 py-3.5 sm:px-7 sm:py-3.5 text-sm sm:text-base font-medium"
-            >
-              <UtensilsCrossed className="h-4 w-4 text-[#D4AF37]" />
-              <span>View Services</span>
-            </Link>
-          </div>
-
-          {/* Luxury Trust Strip */}
-          <div className="mt-9 sm:mt-10 lg:mt-11 grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-6 sm:border-t sm:border-[#D4AF37]/25 sm:pt-6 max-w-4xl mx-auto">
-            {[
-              { stat: '500+', label: 'Events Hosted' },
-              { stat: 'Any Event', label: 'Built To Your Needs' },
-              { stat: '50% / 100%', label: 'Flexible Pay' },
-              { stat: 'East Africa', label: 'Nairobi & Beyond' },
-            ].map((item) => (
-              <div
-                key={item.label}
-                className="rounded-2xl border border-white/10 bg-[#0A0A0A]/50 px-2 py-2.5 backdrop-blur-sm sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 text-center"
+      <div ref={backdropWrapperRef} className="relative isolate">
+        {/* Layer 0: Shared Full-Bleed Food Background (works on Desktop & iOS Safari) */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-0 overflow-clip"
+        >
+          <div className="sticky top-0 h-[100svh] w-full overflow-hidden">
+            {SITE_CONFIG.images.hero.videoUrl ? (
+              <video
+                autoPlay
+                loop
+                muted
+                playsInline
+                poster={SITE_CONFIG.images.hero.primary}
+                className="h-full w-full object-cover"
               >
-                <p
-                  className="text-lg sm:text-2xl font-semibold text-gold-gradient"
-                  style={{ fontFamily: 'var(--font-display)' }}
-                >
-                  {item.stat}
-                </p>
-                <p className="mt-0.5 sm:mt-1 text-[10px] sm:text-xs uppercase tracking-[0.14em] sm:tracking-[0.2em] text-white/60">
-                  {item.label}
-                </p>
-              </div>
-            ))}
+                <source src={SITE_CONFIG.images.hero.videoUrl} type="video/mp4" />
+              </video>
+            ) : (
+              <div
+                ref={parallaxLayerRef}
+                className="absolute -inset-y-12 inset-x-0 bg-cover bg-center will-change-transform"
+                style={{
+                  backgroundImage: `url(${SITE_CONFIG.images.hero.primary})`,
+                }}
+              />
+            )}
           </div>
         </div>
-      </section>
 
-      {/* =====================================================================
-          2. SHORT ABOUT — COMPACT EDITORIAL CHEF SPOTLIGHT
-         ===================================================================== */}
-      <section className="relative py-12 sm:py-14 lg:py-16 bg-[#0D0B0A]">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 sm:gap-10 lg:gap-12 items-center">
-            {/* Editorial Portrait with Overlaid Mobile Plaque */}
-            <Reveal className="lg:col-span-5 relative">
-              <div className="relative mx-auto max-w-lg lg:max-w-none">
-                <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl border border-[#D4AF37]/30 shadow-[0_24px_60px_rgba(0,0,0,0.75)]">
-                  <img
-                    src={SITE_CONFIG.images.about.chefPortrait}
-                    alt={`${SITE_CONFIG.brand.founderName} — ${SITE_CONFIG.brand.founderTitle}`}
-                    loading="lazy"
-                    className="h-[260px] sm:h-[360px] lg:h-[380px] w-full object-cover object-top transition duration-700 hover:scale-105"
-                  />
-                  {/* Mobile-only clean bottom gradient overlay + founder plaque */}
-                  <div className="sm:hidden absolute inset-0 bg-gradient-to-t from-[#0A0A0A] via-[#0A0A0A]/25 to-transparent" />
-                  <div className="sm:hidden absolute inset-x-3 bottom-3 rounded-xl border border-[#D4AF37]/40 bg-[#0A0A0A]/85 px-4 py-3 backdrop-blur-md">
-                    <p className="text-[10px] uppercase tracking-[0.2em] text-[#D4AF37]">
-                      {SITE_CONFIG.brand.founderTitle}
+        {/* Layer 1: Continuous Dark Gradient Overlay Across Both Sections */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-[1]"
+          style={{
+            background:
+              'linear-gradient(to bottom, rgba(10,12,20,0.35) 0%, rgba(10,12,20,0.65) 60%, rgba(10,12,20,0.85) 100%)',
+          }}
+        />
+
+        {/* ===================================================================
+            1. LUXURY HERO CONTENT (TRANSPARENT OVER SHARED BACKDROP)
+           =================================================================== */}
+        <section className="relative z-10 flex items-center justify-center pt-24 pb-8 sm:pt-28 sm:pb-10 lg:pt-28 lg:pb-10">
+          {/* Floating Subtle Ember Shimmer Dots */}
+          <div className="pointer-events-none absolute inset-0 overflow-hidden">
+            <span className="animate-ember absolute left-[14%] top-[28%] h-1.5 w-1.5 rounded-full bg-[#D4AF37]" />
+            <span
+              className="animate-ember absolute right-[18%] top-[34%] h-2 w-2 rounded-full bg-[#C8102E]"
+              style={{ animationDelay: '1.5s' }}
+            />
+            <span
+              className="animate-ember absolute left-[24%] bottom-[24%] h-1 w-1 rounded-full bg-[#F3DA82]"
+              style={{ animationDelay: '2.8s' }}
+            />
+          </div>
+
+          {/* Hero Foreground Content */}
+          <div className="relative z-10 mx-auto max-w-6xl px-4 text-center sm:px-6 lg:px-8">
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#D4AF37]/40 bg-[#0A0A0A]/75 px-3.5 py-1.5 sm:px-5 sm:py-2 backdrop-blur-md">
+              <Flame className="h-3.5 w-3.5 shrink-0 text-[#C8102E]" />
+              <span className="text-[10px] sm:text-xs font-semibold tracking-[0.16em] sm:tracking-[0.26em] text-[#F3DA82] uppercase">
+                Nairobi&rsquo;s Luxury Culinary House
+              </span>
+            </div>
+
+            <h1 className="mt-5 sm:mt-6 text-[34px] sm:text-5xl lg:text-[56px] xl:text-[64px] font-semibold leading-[1.08] tracking-tight text-white">
+              Exceptional Food.{' '}
+              <span className="block sm:inline text-gold-gradient italic">
+                Explosive Experiences.
+              </span>
+            </h1>
+
+            <p className="mx-auto mt-4 sm:mt-5 max-w-xl sm:max-w-2xl text-sm sm:text-base lg:text-lg leading-relaxed text-white/85 font-light">
+              Bespoke wedding banquets, executive corporate dining, live-fire BBQ, private chefs, and{' '}
+              <span className="text-white font-normal">
+                custom event hosting tailored to your own needs
+              </span>{' '}
+              — crafted by{' '}
+              <span className="text-[#F3DA82] font-medium">{SITE_CONFIG.brand.founderName}</span> in
+              Nairobi, Kenya.
+            </p>
+
+            {/* Primary Gold CTAs */}
+            <div className="mt-7 sm:mt-8 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
+              <Link
+                to="/booking"
+                className="btn-gold w-full sm:w-auto inline-flex items-center justify-center gap-2.5 rounded-full px-7 py-3.5 text-sm sm:text-base"
+              >
+                <CalendarCheck2 className="h-4 w-4" />
+                <span>Book Now</span>
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link
+                to="/services"
+                className="btn-outline-gold w-full sm:w-auto inline-flex items-center justify-center gap-2.5 rounded-full px-7 py-3.5 text-sm sm:text-base font-medium"
+              >
+                <UtensilsCrossed className="h-4 w-4 text-[#D4AF37]" />
+                <span>View Services</span>
+              </Link>
+            </div>
+
+            {/* Luxury Trust Strip */}
+            <div className="mt-8 sm:mt-9 lg:mt-10 grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-6 sm:border-t sm:border-[#D4AF37]/25 sm:pt-6 max-w-4xl mx-auto">
+              {[
+                { stat: '500+', label: 'Events Hosted' },
+                { stat: 'Any Event', label: 'Built To Your Needs' },
+                { stat: '50% / 100%', label: 'Flexible Pay' },
+                { stat: 'East Africa', label: 'Nairobi & Beyond' },
+              ].map((item) => (
+                <div
+                  key={item.label}
+                  className="rounded-2xl border border-white/10 bg-[#0A0A0A]/50 px-2 py-2.5 backdrop-blur-sm sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 text-center"
+                >
+                  <p
+                    className="text-lg sm:text-2xl font-semibold text-gold-gradient"
+                    style={{ fontFamily: 'var(--font-display)' }}
+                  >
+                    {item.stat}
+                  </p>
+                  <p className="mt-0.5 sm:mt-1 text-[10px] sm:text-xs uppercase tracking-[0.14em] sm:tracking-[0.2em] text-white/70">
+                    {item.label}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* ===================================================================
+            2. OUR CULINARY HOUSE — TRANSPARENT OVER CONTINUOUS BACKDROP
+           =================================================================== */}
+        <section className="relative z-10 bg-transparent py-12 md:py-20">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 sm:gap-10 lg:gap-12 items-center">
+              {/* Editorial Portrait with Clean Inset Founder Plaque */}
+              <div className="lg:col-span-5 relative">
+                <div className="relative mx-auto max-w-lg lg:max-w-none">
+                  <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl border border-[#D4AF37]/30 shadow-[0_24px_60px_rgba(0,0,0,0.65)]">
+                    <img
+                      src={SITE_CONFIG.images.about.chefPortrait}
+                      alt={`${SITE_CONFIG.brand.founderName} — ${SITE_CONFIG.brand.founderTitle}`}
+                      loading="lazy"
+                      className="h-[260px] sm:h-[360px] lg:h-[380px] w-full object-cover object-top transition duration-700 hover:scale-105"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#0A0C14]/85 via-[#0A0C14]/15 to-transparent" />
+                    {/* Mobile Founder Plaque */}
+                    <div className="sm:hidden absolute inset-x-3 bottom-3 rounded-xl border border-[#D4AF37]/40 bg-[#0A0A0A]/85 px-4 py-3 backdrop-blur-md">
+                      <p className="text-[10px] uppercase tracking-[0.2em] text-[#D4AF37]">
+                        {SITE_CONFIG.brand.founderTitle}
+                      </p>
+                      <p className="mt-0.5 text-base font-semibold text-white">
+                        {SITE_CONFIG.brand.founderName}
+                      </p>
+                    </div>
+                    {/* Desktop Inset Founder Plaque (zero negative margins) */}
+                    <div className="hidden sm:block sm:absolute sm:bottom-3 sm:right-3 rounded-2xl border border-[#D4AF37]/45 bg-[#0A0C14]/85 p-3.5 backdrop-blur-md shadow-2xl max-w-[250px]">
+                      <p className="text-[10px] uppercase tracking-[0.22em] text-[#D4AF37]">
+                        {SITE_CONFIG.brand.founderTitle}
+                      </p>
+                      <p className="mt-0.5 text-base font-semibold text-white">
+                        {SITE_CONFIG.brand.founderName}
+                      </p>
+                      <div className="mt-1.5 h-0.5 w-10 bg-gradient-to-r from-[#C8102E] to-[#D4AF37]" />
+                      <p className="mt-1.5 text-[11px] text-white/75 leading-relaxed">
+                        Elevating East African hospitality through culinary artistry, fire, and
+                        heart.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Story Copy */}
+              <div className="lg:col-span-7 space-y-4 sm:space-y-5">
+                <SectionHeading
+                  align="left"
+                  eyebrow="Our Culinary House"
+                  title="Where Fine Dining Meets"
+                  highlight="Unforgettable Flame"
+                />
+                <p className="text-sm sm:text-base leading-relaxed text-white/85">
+                  Born in Nairobi with an obsession for bold flavour and effortless elegance,{' '}
+                  <strong className="text-white">
+                    Dynamite Signature Catering &amp; Culinary Experiences
+                  </strong>{' '}
+                  transforms weddings, executive galas, private dinners, and custom celebrations into
+                  unforgettable sensory milestones.
+                </p>
+                <p className="hidden sm:block text-sm leading-relaxed text-white/75">
+                  Whether orchestrating a 400-guest garden wedding in Karen, sizzling prime cuts live
+                  under the Naivasha stars, plating an intimate private dinner in Muthaiga, or
+                  consulting for East Africa&rsquo;s leading hotels, Chef Daniel Evans brings
+                  unwavering discipline and warmth to every plate.
+                </p>
+
+                {/* Side-by-side translucent Promise & Ethos cards */}
+                <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5 pt-1">
+                  <div className="rounded-xl sm:rounded-2xl border border-white/15 bg-[#0A0C14]/55 p-3.5 backdrop-blur-md">
+                    <p className="text-[10px] sm:text-xs uppercase tracking-[0.18em] text-[#D4AF37]">
+                      Our Promise
                     </p>
-                    <p className="mt-0.5 text-base font-semibold text-white">
-                      {SITE_CONFIG.brand.founderName}
+                    <p className="mt-1 text-xs sm:text-sm text-white/85 leading-snug">
+                      Fresh Kenyan produce finished with five-star technique.
+                    </p>
+                  </div>
+                  <div className="rounded-xl sm:rounded-2xl border border-white/15 bg-[#0A0C14]/55 p-3.5 backdrop-blur-md">
+                    <p className="text-[10px] sm:text-xs uppercase tracking-[0.18em] text-[#C8102E]">
+                      Our Ethos
+                    </p>
+                    <p
+                      className="mt-1 text-sm sm:text-base italic text-[#F3DA82]"
+                      style={{ fontFamily: 'var(--font-display)' }}
+                    >
+                      &ldquo;{SITE_CONFIG.brand.footerSignOff}&rdquo;
                     </p>
                   </div>
                 </div>
 
-                {/* Desktop Floating Corner Plaque */}
-                <div className="hidden sm:block sm:absolute sm:-bottom-4 sm:-right-4 rounded-2xl border border-[#D4AF37]/45 bg-[#12100E]/95 p-4 backdrop-blur-md shadow-2xl max-w-[260px]">
-                  <p className="text-[10px] uppercase tracking-[0.22em] text-[#D4AF37]">
-                    {SITE_CONFIG.brand.founderTitle}
-                  </p>
-                  <p className="mt-0.5 text-lg font-semibold text-white">
-                    {SITE_CONFIG.brand.founderName}
-                  </p>
-                  <div className="mt-1.5 h-0.5 w-10 bg-gradient-to-r from-[#C8102E] to-[#D4AF37]" />
-                  <p className="mt-1.5 text-[11px] text-white/65 leading-relaxed">
-                    Elevating East African hospitality through culinary artistry, fire, and heart.
-                  </p>
-                </div>
-              </div>
-            </Reveal>
-
-            {/* Story Copy */}
-            <Reveal delay={100} className="lg:col-span-7 space-y-4 sm:space-y-5">
-              <SectionHeading
-                align="left"
-                eyebrow="Our Culinary House"
-                title="Where Fine Dining Meets"
-                highlight="Unforgettable Flame"
-              />
-              <p className="text-sm sm:text-base leading-relaxed text-white/75">
-                Born in Nairobi with an obsession for bold flavour and effortless elegance,{' '}
-                <strong className="text-white">
-                  Dynamite Signature Catering &amp; Culinary Experiences
-                </strong>{' '}
-                transforms weddings, executive galas, private dinners, and custom celebrations into
-                unforgettable sensory milestones.
-              </p>
-              <p className="hidden sm:block text-sm leading-relaxed text-white/65">
-                Whether orchestrating a 400-guest garden wedding in Karen, sizzling prime cuts live
-                under the Naivasha stars, plating an intimate private dinner in Muthaiga, or
-                consulting for East Africa&rsquo;s leading hotels, Chef Daniel Evans brings
-                unwavering discipline and warmth to every plate.
-              </p>
-
-              {/* Side-by-side compact Promise & Ethos cards */}
-              <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5 pt-1">
-                <div className="rounded-xl sm:rounded-2xl border border-white/10 bg-[#141210] p-3.5">
-                  <p className="text-[10px] sm:text-xs uppercase tracking-[0.18em] text-[#D4AF37]">
-                    Our Promise
-                  </p>
-                  <p className="mt-1 text-xs sm:text-sm text-white/80 leading-snug">
-                    Fresh Kenyan produce finished with five-star technique.
-                  </p>
-                </div>
-                <div className="rounded-xl sm:rounded-2xl border border-white/10 bg-[#141210] p-3.5">
-                  <p className="text-[10px] sm:text-xs uppercase tracking-[0.18em] text-[#C8102E]">
-                    Our Ethos
-                  </p>
-                  <p
-                    className="mt-1 text-sm sm:text-base italic text-[#F3DA82]"
-                    style={{ fontFamily: 'var(--font-display)' }}
+                <div className="pt-1 flex items-center gap-3">
+                  <Link
+                    to="/about"
+                    className="btn-outline-gold inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs sm:text-sm font-medium"
                   >
-                    &ldquo;{SITE_CONFIG.brand.footerSignOff}&rdquo;
-                  </p>
+                    <span>Our Story</span>
+                    <ArrowRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                  </Link>
+                  <Link
+                    to="/booking"
+                    className="inline-flex items-center gap-1.5 rounded-full px-3 py-2.5 text-xs sm:text-sm font-medium text-[#F3DA82] hover:text-white transition"
+                  >
+                    <span>Book Tasting</span>
+                    <ArrowRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                  </Link>
                 </div>
               </div>
-
-              <div className="pt-1 flex items-center gap-3">
-                <Link
-                  to="/about"
-                  className="btn-outline-gold inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs sm:text-sm font-medium"
-                >
-                  <span>Our Story</span>
-                  <ArrowRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                </Link>
-                <Link
-                  to="/booking"
-                  className="inline-flex items-center gap-1.5 rounded-full px-3 py-2.5 text-xs sm:text-sm font-medium text-[#F3DA82] hover:text-white transition"
-                >
-                  <span>Book Tasting</span>
-                  <ArrowRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                </Link>
-              </div>
-            </Reveal>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </div>
 
       {/* =====================================================================
           3. SERVICES PREVIEW — SWIPE ON MOBILE, TAILORED 4-COL ON LAPTOP

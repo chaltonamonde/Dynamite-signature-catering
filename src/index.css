@@ -26,7 +26,7 @@
   }
 
   body {
-    overflow-x: hidden;
+    overflow-x: clip;
     background-color: #0A0A0A;
   }
 
@@ -114,23 +114,6 @@
 
 .ember-glow {
   box-shadow: 0 0 36px -8px rgba(200, 16, 46, 0.42);
-}
-
-/* Subtle luxury hero Ken Burns slow zoom */
-@keyframes heroSlowZoom {
-  0% {
-    transform: scale(1) translate3d(0, 0, 0);
-  }
-  50% {
-    transform: scale(1.09) translate3d(-0.6%, -0.6%, 0);
-  }
-  100% {
-    transform: scale(1) translate3d(0, 0, 0);
-  }
-}
-
-.animate-hero-zoom {
-  animation: heroSlowZoom 28s ease-in-out infinite;
 }
 
 /* Subtle floating ember particle pulse */
