@@ -137,6 +137,138 @@
   animation: emberFloat 5.5s ease-in-out infinite;
 }
 
+/* ==========================================================================
+   LIVE CULINARY CINEMA SHOWCASE ANIMATIONS (GPU-ACCELERATED)
+   ========================================================================== */
+
+@property --cinema-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes cinemaBorderSpin {
+  to {
+    --cinema-angle: 360deg;
+  }
+}
+
+.cinema-gold-ring {
+  --cinema-angle: 135deg;
+  background: conic-gradient(
+    from var(--cinema-angle),
+    rgba(212, 175, 55, 0.14) 0deg,
+    rgba(243, 218, 130, 0.78) 65deg,
+    rgba(200, 16, 46, 0.55) 130deg,
+    rgba(212, 175, 55, 0.12) 210deg,
+    rgba(243, 218, 130, 0.52) 295deg,
+    rgba(212, 175, 55, 0.14) 360deg
+  );
+  animation: cinemaBorderSpin 9s linear infinite;
+}
+
+@keyframes auraBreath {
+  0%, 100% {
+    opacity: 0.55;
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  50% {
+    opacity: 0.92;
+    transform: scale(1.06) translate3d(0, -6px, 0);
+  }
+}
+
+.animate-aura-breath {
+  animation: auraBreath 7.5s ease-in-out infinite;
+}
+
+@keyframes emberRise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) scale(0.75);
+  }
+  20% {
+    opacity: 0.85;
+  }
+  80% {
+    opacity: 0.45;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(8px, -42px, 0) scale(1.15);
+  }
+}
+
+.animate-ember-rise {
+  animation: emberRise 6.5s ease-in-out infinite;
+}
+
+@keyframes floatGentle {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -6px, 0);
+  }
+}
+
+.animate-float-gentle {
+  animation: floatGentle 5.5s ease-in-out infinite;
+}
+
+@keyframes eqDance {
+  0%, 100% {
+    transform: scaleY(0.32);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.animate-eq-bar {
+  transform-origin: bottom;
+  animation: eqDance 0.85s ease-in-out infinite;
+}
+
+@keyframes cinemaFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes cinemaZoomIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.animate-cinema-fade {
+  animation: cinemaFadeIn 0.25s ease-out forwards;
+}
+
+.animate-cinema-zoom {
+  animation: cinemaZoomIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cinema-gold-ring,
+  .animate-aura-breath,
+  .animate-ember-rise,
+  .animate-float-gentle,
+  .animate-eq-bar,
+  .animate-ember {
+    animation: none !important;
+  }
+}
+
 /* Scroll reveal transition */
 .reveal-hidden {
   opacity: 0;

@@ -7,6 +7,7 @@ import {
   ChefHat,
   Flame,
   MessageCircle,
+  Play,
   ShieldCheck,
   Sparkles,
   UtensilsCrossed,
@@ -20,6 +21,7 @@ import FaqAccordion from '../components/FaqAccordion';
 import LightboxModal from '../components/LightboxModal';
 import SafeImage from '../components/SafeImage';
 import FounderCrestCard from '../components/FounderCrestCard';
+import ChefLiveShowcase from '../components/ChefLiveShowcase';
 import PackageEstimator from '../components/PackageEstimator';
 
 const WHY_CHOOSE_US = [
@@ -218,6 +220,23 @@ export default function HomePage() {
               </Link>
             </div>
 
+            {/* Subtle Jump Pill to Dedicated Live Chef Cinema Section Below */}
+            {SITE_CONFIG.images.about.chefActionVideo && (
+              <div className="mt-4 sm:mt-5 flex justify-center">
+                <a
+                  href="#live-kitchen-cinema"
+                  className="group inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#0A0A0A]/60 px-4 py-1.5 text-xs font-medium text-white/85 backdrop-blur-md transition hover:border-[#D4AF37]/60 hover:bg-[#0A0A0A]/80 hover:text-[#F3DA82]"
+                >
+                  <span className="relative flex h-2 w-2">
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#C8102E] opacity-75" />
+                    <span className="relative inline-flex h-2 w-2 rounded-full bg-[#C8102E]" />
+                  </span>
+                  <Play className="h-3 w-3 fill-current text-[#D4AF37] transition-transform group-hover:scale-110" />
+                  <span>Watch Chef Daniel Cook Live</span>
+                </a>
+              </div>
+            )}
+
             {/* Luxury Trust Strip */}
             <div className="mt-8 sm:mt-9 lg:mt-10 grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-6 sm:border-t sm:border-[#D4AF37]/25 sm:pt-6 max-w-4xl mx-auto">
               {[
@@ -254,7 +273,12 @@ export default function HomePage() {
               {/* Editorial Founder Crest / Portrait */}
               <div className="lg:col-span-5 relative">
                 <div className="relative mx-auto max-w-lg lg:max-w-none">
-                  <FounderCrestCard variant="home" loading="lazy" />
+                  <FounderCrestCard
+                    variant="home"
+                    loading="lazy"
+                    disableVideo
+                    watchLiveHref="#live-kitchen-cinema"
+                  />
                 </div>
               </div>
 
@@ -327,10 +351,14 @@ export default function HomePage() {
       </div>
 
       {/* =====================================================================
+          2B. LIVE CULINARY CINEMA — DEDICATED HYBRID VIDEO SHOWCASE
+         ===================================================================== */}
+      <ChefLiveShowcase />
+
+      {/* =====================================================================
           3. SERVICES PREVIEW — SWIPE ON MOBILE, TAILORED 4-COL ON LAPTOP
          ===================================================================== */}
       <section className="relative py-12 sm:py-14 lg:py-16 bg-[#0A0A0A]">
-        <div className="gold-hairline mb-10 sm:mb-12" />
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Reveal>
             <SectionHeading

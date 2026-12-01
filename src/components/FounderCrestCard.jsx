@@ -7,7 +7,12 @@ import SafeImage from './SafeImage';
  * Displays Chef Daniel Evans' studio portrait (when set), real live-cooking
  * action video reel, or the dark-gold Culinary House Founder Crest fallback.
  */
-export default function FounderCrestCard({ variant = 'home', loading = 'lazy' }) {
+export default function FounderCrestCard({
+  variant = 'home',
+  loading = 'lazy',
+  disableVideo = false,
+  watchLiveHref = '',
+}) {
   const { brand, images } = SITE_CONFIG;
   const videoRef = useRef(null);
   const [muted, setMuted] = useState(true);
@@ -72,7 +77,7 @@ export default function FounderCrestCard({ variant = 'home', loading = 'lazy' })
     );
   }
 
-  if (videoSrc) {
+  if (!disableVideo && videoSrc) {
     return (
       <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl border border-[#D4AF37]/40 bg-[#0D0B09] shadow-[0_24px_60px_rgba(0,0,0,0.65)]">
         <video
@@ -196,6 +201,17 @@ export default function FounderCrestCard({ variant = 'home', loading = 'lazy' })
           &ldquo;{brand.tagline}&rdquo;
         </p>
         <p className="mt-2 text-[11px] text-white/60 tracking-wide">{brand.regionServed}</p>
+
+        {watchLiveHref && videoSrc && (
+          <a
+            href={watchLiveHref}
+            className="mt-4 inline-flex items-center gap-2 rounded-full border border-[#D4AF37]/50 bg-[#0A0A0A]/80 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#F3DA82] backdrop-blur-md transition hover:border-[#D4AF37] hover:bg-[#D4AF37]/15 hover:text-white"
+          >
+            <span className="h-1.5 w-1.5 rounded-full bg-[#C8102E] animate-pulse" />
+            <Play className="h-3 w-3 fill-current" />
+            <span>Watch Live Reel</span>
+          </a>
+        )}
       </div>
     </div>
   );
