@@ -5,15 +5,21 @@ import {
   Award,
   CalendarCheck2,
   ChefHat,
+  Clock,
   Flame,
   MessageCircle,
+  Minus,
   Play,
+  Plus,
   ShieldCheck,
+  ShoppingBag,
   Sparkles,
   UtensilsCrossed,
 } from 'lucide-react';
+import { MENU_ITEMS } from '../../shared/menuCatalog.js';
 import { SITE_CONFIG, formatKES, getWhatsAppUrl } from '../config/config';
 import { useBooking } from '../context/bookingHelpers';
+import { useCart } from '../context/cartHelpers';
 import SectionHeading from '../components/SectionHeading';
 import Reveal from '../components/Reveal';
 import TestimonialsSlider from '../components/TestimonialsSlider';
@@ -58,12 +64,14 @@ const WHY_CHOOSE_US = [
 export default function HomePage() {
   const navigate = useNavigate();
   const { preselectService } = useBooking();
+  const { addItem, quickDecrementDish, getDishCount, openDrawer, totals: cartTotals } = useCart();
   const [lightboxIdx, setLightboxIdx] = useState(null);
   const backdropWrapperRef = useRef(null);
   const parallaxLayerRef = useRef(null);
 
   const featuredServices = SITE_CONFIG.services.slice(0, 4);
   const featuredGallery = SITE_CONFIG.gallery.slice(0, 6);
+  const featuredDishes = MENU_ITEMS.filter((dish) => dish.featured).slice(0, 4);
 
   useEffect(() => {
     if (
@@ -212,11 +220,11 @@ export default function HomePage() {
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
-                to="/services"
+                to="/order"
                 className="btn-outline-gold w-full sm:w-auto inline-flex items-center justify-center gap-2.5 rounded-full px-7 py-3.5 text-sm sm:text-base font-medium"
               >
                 <UtensilsCrossed className="h-4 w-4 text-[#D4AF37]" />
-                <span>View Services</span>
+                <span>Order Food Online</span>
               </Link>
             </div>
 
@@ -354,6 +362,133 @@ export default function HomePage() {
           2B. LIVE CULINARY CINEMA — DEDICATED HYBRID VIDEO SHOWCASE
          ===================================================================== */}
       <ChefLiveShowcase />
+
+      {/* =====================================================================
+          2C. ORDER FROM OUR RESTAURANT — COMPACT SWIPE STRIP (MOBILE) / 4-COL
+         ===================================================================== */}
+      <section className="relative py-10 sm:py-14 lg:py-16 bg-[#0D0B09]">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <Reveal>
+              <SectionHeading
+                align="left"
+                eyebrow="Order Online • Nairobi Delivery & Pickup"
+                title="Fresh From"
+                highlight="Our Kitchen Now"
+                subtitle="Order signature plates, open-flame grills, and artisanal platters cooked to order and delivered hot to your door."
+              />
+            </Reveal>
+            <div className="flex items-center gap-2.5 self-start md:self-auto">
+              {cartTotals.totalItemCount > 0 && (
+                <button
+                  type="button"
+                  onClick={openDrawer}
+                  className="btn-gold inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-xs font-semibold"
+                >
+                  <ShoppingBag className="h-3.5 w-3.5" />
+                  <span>
+                    Bag ({cartTotals.totalItemCount}) &bull; {formatKES(cartTotals.totalAmount)}
+                  </span>
+                </button>
+              )}
+              <Link
+                to="/order"
+                className="btn-outline-gold inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs sm:text-sm font-medium shrink-0"
+              >
+                <span>Full Menu</span>
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
+          </div>
+
+          <div className="mt-5 mb-2.5 flex items-center justify-between text-[11px] uppercase tracking-[0.18em] text-[#D4AF37]/85 md:hidden">
+            <span>Chef&rsquo;s Bestsellers</span>
+            <span className="inline-flex items-center gap-1 text-[#F3DA82]">
+              Swipe <ArrowRight className="h-3 w-3" />
+            </span>
+          </div>
+
+          <div className="flex overflow-x-auto snap-x snap-mandatory no-scrollbar -mx-4 px-4 gap-3.5 pb-2 md:mt-8 md:mx-0 md:px-0 md:pb-0 md:grid md:grid-cols-2 lg:grid-cols-4 md:gap-4 lg:gap-5">
+            {featuredDishes.map((dish) => {
+              const count = getDishCount(dish.id);
+              return (
+                <article
+                  key={dish.id}
+                  className="group w-[74vw] max-w-[280px] shrink-0 snap-center md:w-auto md:max-w-none flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#141210] transition duration-300 hover:-translate-y-1 hover:border-[#D4AF37]/50 hover:shadow-[0_18px_45px_rgba(0,0,0,0.7)]"
+                >
+                  <Link to="/order" className="relative h-36 sm:h-40 overflow-hidden block">
+                    <SafeImage
+                      src={dish.image}
+                      alt={dish.name}
+                      loading="lazy"
+                      className="h-full w-full object-cover transition duration-700 group-hover:scale-108"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#141210] via-[#141210]/20 to-transparent" />
+                    {dish.badge && (
+                      <span className="absolute left-3 top-3 rounded-full border border-[#D4AF37]/45 bg-[#0A0A0A]/80 px-2.5 py-0.5 text-[10px] font-medium tracking-wider text-[#F3DA82] backdrop-blur-md">
+                        {dish.badge}
+                      </span>
+                    )}
+                    <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full border border-white/15 bg-black/70 px-2 py-0.5 text-[10px] text-white/80 backdrop-blur-md">
+                      <Clock className="h-2.5 w-2.5 text-[#D4AF37]" />
+                      {dish.prepTime}
+                    </span>
+                  </Link>
+
+                  <div className="flex flex-1 flex-col p-4">
+                    <h3 className="text-sm sm:text-base font-semibold text-white group-hover:text-[#F3DA82] transition leading-snug line-clamp-2">
+                      {dish.name}
+                    </h3>
+                    <p className="mt-1 flex-1 text-xs leading-relaxed text-white/60 line-clamp-2">
+                      {dish.description}
+                    </p>
+
+                    <div className="mt-3 border-t border-white/10 pt-3 flex items-center justify-between gap-2">
+                      <p className="text-sm sm:text-base font-bold text-[#F3DA82] tabular-nums">
+                        {formatKES(dish.price)}
+                      </p>
+
+                      {count > 0 ? (
+                        <div className="inline-flex items-center gap-1.5 rounded-full bg-gold-gradient px-2 py-1 text-[#0A0A0A]">
+                          <button
+                            type="button"
+                            onClick={() => quickDecrementDish(dish.id)}
+                            aria-label={`Remove one ${dish.name}`}
+                            className="flex h-5 w-5 items-center justify-center rounded-full bg-black/15"
+                          >
+                            <Minus className="h-3 w-3" />
+                          </button>
+                          <span className="min-w-[14px] text-center text-xs font-bold tabular-nums">
+                            {count}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => addItem({ itemId: dish.id, quantity: 1 })}
+                            aria-label={`Add one more ${dish.name}`}
+                            className="flex h-5 w-5 items-center justify-center rounded-full bg-black/15"
+                          >
+                            <Plus className="h-3 w-3" />
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => addItem({ itemId: dish.id, quantity: 1 })}
+                          className="btn-gold inline-flex items-center gap-1 rounded-full px-3.5 py-1.5 text-xs font-semibold"
+                        >
+                          <Plus className="h-3.5 w-3.5" />
+                          <span>Add</span>
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+        <div className="gold-hairline absolute inset-x-0 bottom-0" />
+      </section>
 
       {/* =====================================================================
           3. SERVICES PREVIEW — SWIPE ON MOBILE, TAILORED 4-COL ON LAPTOP

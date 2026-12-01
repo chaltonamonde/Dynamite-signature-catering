@@ -118,6 +118,36 @@ async function getReadySql() {
       await sql`create index if not exists idx_bookings_created_at on bookings (created_at desc)`;
       await sql`create index if not exists idx_bookings_status on bookings (status)`;
       await sql`create index if not exists idx_inquiries_created_at on inquiries (created_at desc)`;
+
+      await sql`create sequence if not exists order_ref_seq start with 1 increment by 1`;
+
+      await sql`
+        create table if not exists food_orders (
+          id bigserial primary key,
+          ref text not null unique,
+          created_at timestamptz not null default now(),
+          updated_at timestamptz not null default now(),
+          customer_name text not null,
+          phone text not null,
+          email text not null default '',
+          fulfillment_type text not null check (fulfillment_type in ('delivery', 'pickup')),
+          delivery_zone text not null default '',
+          delivery_address text not null default '',
+          delivery_notes text not null default '',
+          items jsonb not null default '[]'::jsonb,
+          subtotal integer not null check (subtotal >= 0),
+          delivery_fee integer not null default 0 check (delivery_fee >= 0),
+          total_amount integer not null check (total_amount >= 0),
+          payment_method text not null default 'Pay on Delivery',
+          payment_status text not null default 'Pending Verification',
+          transaction_ref text not null default '',
+          checkout_request_id text not null default '',
+          order_status text not null default 'Received'
+        )
+      `;
+
+      await sql`create index if not exists idx_food_orders_created_at on food_orders (created_at desc)`;
+      await sql`create index if not exists idx_food_orders_status on food_orders (order_status)`;
     })().catch((err) => {
       schemaReadyPromise = null;
       throw err;
@@ -349,5 +379,113 @@ export async function getPaymentProofByRef(bookingRef) {
     limit 1
   `;
   return rows[0] || null;
+}
+
+export function rowToFoodOrder(row) {
+  if (!row) return null;
+  return {
+    id: row.id,
+    ref: row.ref,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+    customerName: row.customer_name,
+    phone: row.phone,
+    email: row.email || '',
+    fulfillmentType: row.fulfillment_type,
+    deliveryZone: row.delivery_zone || '',
+    deliveryAddress: row.delivery_address || '',
+    deliveryNotes: row.delivery_notes || '',
+    items: Array.isArray(row.items) ? row.items : [],
+    subtotal: Number(row.subtotal) || 0,
+    deliveryFee: Number(row.delivery_fee) || 0,
+    totalAmount: Number(row.total_amount) || 0,
+    paymentMethod: row.payment_method || '',
+    paymentStatus: row.payment_status || '',
+    transactionRef: row.transaction_ref || '',
+    checkoutRequestId: row.checkout_request_id || '',
+    orderStatus: row.order_status || 'Received',
+  };
+}
+
+export async function generateServerOrderRef() {
+  const sql = await getReadySql();
+  const rows = await sql`select nextval('order_ref_seq') as seq_num`;
+  const seq = Number(rows[0]?.seq_num) || 1;
+  const nairobiYear = new Date(Date.now() + 3 * 3600 * 1000).getUTCFullYear();
+  return `DSO-${nairobiYear}-${String(seq).padStart(4, '0')}`;
+}
+
+export async function insertFoodOrder(record) {
+  const sql = await getReadySql();
+  const rows = await sql`
+    insert into food_orders (
+      ref, customer_name, phone, email, fulfillment_type, delivery_zone,
+      delivery_address, delivery_notes, items, subtotal, delivery_fee,
+      total_amount, payment_method, payment_status, transaction_ref,
+      checkout_request_id, order_status
+    ) values (
+      ${record.ref},
+      ${record.customer_name},
+      ${record.phone},
+      ${record.email || ''},
+      ${record.fulfillment_type},
+      ${record.delivery_zone || ''},
+      ${record.delivery_address || ''},
+      ${record.delivery_notes || ''},
+      ${JSON.stringify(record.items || [])}::jsonb,
+      ${record.subtotal},
+      ${record.delivery_fee || 0},
+      ${record.total_amount},
+      ${record.payment_method},
+      ${record.payment_status},
+      ${record.transaction_ref || ''},
+      ${record.checkout_request_id || ''},
+      ${record.order_status || 'Received'}
+    )
+    returning *
+  `;
+  return rowToFoodOrder(rows[0]);
+}
+
+export async function getFoodOrderByRef(ref) {
+  const sql = await getReadySql();
+  const rows = await sql`
+    select * from food_orders
+    where ref = ${String(ref || '').trim()}
+    limit 1
+  `;
+  return rows[0] ? rowToFoodOrder(rows[0]) : null;
+}
+
+export async function updateFoodOrderByRef(ref, patch) {
+  const sql = await getReadySql();
+  const existingRows = await sql`
+    select * from food_orders
+    where ref = ${String(ref || '').trim()}
+    limit 1
+  `;
+  if (!existingRows[0]) return null;
+  const cur = existingRows[0];
+
+  const rows = await sql`
+    update food_orders
+    set
+      updated_at = now(),
+      payment_method = ${patch.payment_method ?? cur.payment_method},
+      payment_status = ${patch.payment_status ?? cur.payment_status},
+      transaction_ref = ${patch.transaction_ref ?? cur.transaction_ref},
+      checkout_request_id = ${patch.checkout_request_id ?? cur.checkout_request_id},
+      order_status = ${patch.order_status ?? cur.order_status}
+    where ref = ${cur.ref}
+    returning *
+  `;
+  return rows[0] ? rowToFoodOrder(rows[0]) : null;
+}
+
+export async function listAllFoodOrders(limit = 200) {
+  const sql = await getReadySql();
+  const safeLimit = Math.min(400, Math.max(1, Number(limit) || 200));
+  const rows = await sql`select * from food_orders order by created_at desc limit ${safeLimit}`;
+  return rows.map(rowToFoodOrder);
 }
 

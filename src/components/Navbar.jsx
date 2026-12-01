@@ -1,16 +1,17 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { CalendarCheck2, Menu, MessageCircle, X } from 'lucide-react';
+import { CalendarCheck2, Menu, MessageCircle, ShoppingBag, UtensilsCrossed, X } from 'lucide-react';
 import BrandLogo from './BrandLogo';
 import { getWhatsAppUrl } from '../config/config';
+import { useCart } from '../context/cartHelpers';
 
 const NAV_LINKS = [
   { to: '/', label: 'Home' },
-  { to: '/about', label: 'About' },
+  { to: '/order', label: 'Order Food', highlight: true },
   { to: '/services', label: 'Services' },
   { to: '/gallery', label: 'Gallery' },
+  { to: '/about', label: 'About' },
   { to: '/booking', label: 'Booking' },
-  { to: '/checkout', label: 'Payment' },
   { to: '/contact', label: 'Contact' },
 ];
 
@@ -18,6 +19,7 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpenPath, setMobileOpenPath] = useState(null);
   const location = useLocation();
+  const { totals, openDrawer } = useCart();
   const isHome = location.pathname === '/';
   const mobileOpen = mobileOpenPath === location.pathname;
 
@@ -94,24 +96,54 @@ export default function Navbar() {
         </nav>
 
         {/* Desktop Right Actions */}
-        <div className="hidden lg:flex shrink-0 items-center gap-2 xl:gap-3">
+        <div className="hidden lg:flex shrink-0 items-center gap-2 xl:gap-2.5">
+          <button
+            type="button"
+            onClick={openDrawer}
+            aria-label={`Open food order bag (${totals.totalItemCount} items)`}
+            className="relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#D4AF37]/40 bg-[#141210]/85 text-[#F3DA82] backdrop-blur-md transition hover:border-[#D4AF37] hover:bg-[#D4AF37]/15 hover:text-white"
+          >
+            <ShoppingBag className="h-4 w-4" />
+            {totals.totalItemCount > 0 && (
+              <span className="absolute -right-1 -top-1 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#C8102E] px-1 text-[10px] font-bold text-white shadow-md tabular-nums">
+                {totals.totalItemCount}
+              </span>
+            )}
+          </button>
+
           <Link
             to="/booking"
             className="btn-gold inline-flex items-center gap-1.5 xl:gap-2 rounded-full px-4 py-2 xl:px-5 text-xs xl:text-sm whitespace-nowrap"
           >
             <CalendarCheck2 className="h-3.5 w-3.5 xl:h-4 xl:w-4" />
-            <span>Book Now</span>
+            <span>Book Event</span>
           </Link>
         </div>
 
         {/* Mobile Right Actions (Compact & Breathable on 320px–430px) */}
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2 lg:hidden">
+          <button
+            type="button"
+            onClick={() => {
+              closeMobile();
+              openDrawer();
+            }}
+            aria-label={`Open food order bag (${totals.totalItemCount} items)`}
+            className="relative inline-flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-xl border border-[#D4AF37]/35 bg-[#141210] text-[#F3DA82]"
+          >
+            <ShoppingBag className="h-4 w-4" />
+            {totals.totalItemCount > 0 && (
+              <span className="absolute -right-1 -top-1 flex h-4.5 min-w-[18px] items-center justify-center rounded-full bg-[#C8102E] px-1 text-[10px] font-bold text-white tabular-nums">
+                {totals.totalItemCount}
+              </span>
+            )}
+          </button>
           <Link
-            to="/booking"
+            to="/order"
             onClick={closeMobile}
             className="btn-gold rounded-full px-3.5 py-2 text-[11px] sm:px-4 sm:text-xs whitespace-nowrap"
           >
-            Book Now
+            Order Food
           </Link>
           <button
             type="button"
@@ -152,9 +184,17 @@ export default function Navbar() {
 
             <div className="mt-2 grid grid-cols-2 gap-2.5 pt-3 border-t border-white/10">
               <Link
-                to="/booking"
+                to="/order"
                 onClick={closeMobile}
                 className="btn-gold inline-flex items-center justify-center gap-1.5 rounded-full py-2.5 text-xs"
+              >
+                <UtensilsCrossed className="h-3.5 w-3.5" />
+                <span>Order Food</span>
+              </Link>
+              <Link
+                to="/booking"
+                onClick={closeMobile}
+                className="btn-outline-gold inline-flex items-center justify-center gap-1.5 rounded-full py-2.5 text-xs font-semibold"
               >
                 <CalendarCheck2 className="h-3.5 w-3.5" />
                 <span>Book Event</span>
@@ -164,10 +204,10 @@ export default function Navbar() {
                 target="_blank"
                 rel="noreferrer"
                 onClick={closeMobile}
-                className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#25D366]/45 bg-[#0F1E15] py-2.5 text-xs font-semibold text-[#25D366]"
+                className="col-span-2 inline-flex items-center justify-center gap-1.5 rounded-full border border-[#25D366]/45 bg-[#0F1E15] py-2.5 text-xs font-semibold text-[#25D366]"
               >
                 <MessageCircle className="h-3.5 w-3.5" />
-                <span>WhatsApp</span>
+                <span>WhatsApp Concierge</span>
               </a>
             </div>
           </nav>

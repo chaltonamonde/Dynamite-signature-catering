@@ -394,3 +394,39 @@ export function buildConfirmationTemplates(booking) {
 
   return { whatsappMessage, emailSubject, emailBody };
 }
+
+/**
+ * 10. RESTAURANT FOOD ORDERING API (PUBLIC + LIVE TRACKER + ADMIN KITCHEN)
+ */
+export async function createFoodOrder(payload) {
+  return apiRequest('/api/orders', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function lookupPublicFoodOrder(ref, phone) {
+  const cleanRef = String(ref || '').trim().toUpperCase();
+  const cleanPhone = String(phone || '').trim();
+  if (!cleanRef || !cleanPhone) {
+    return {
+      ok: false,
+      error: 'Please enter both your Food Order Reference (DSO-...) and Phone number.',
+    };
+  }
+  return apiRequest(
+    `/api/orders?ref=${encodeURIComponent(cleanRef)}&phone=${encodeURIComponent(cleanPhone)}`,
+    { method: 'GET' }
+  );
+}
+
+export async function fetchAdminFoodOrders() {
+  return apiRequest('/api/orders?scope=admin', { method: 'GET' });
+}
+
+export async function updateAdminFoodOrder(ref, patch) {
+  return apiRequest('/api/orders', {
+    method: 'PATCH',
+    body: JSON.stringify({ ref, ...patch }),
+  });
+}

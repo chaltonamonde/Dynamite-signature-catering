@@ -75,3 +75,31 @@ create index if not exists idx_bookings_created_at on bookings (created_at desc)
 create index if not exists idx_bookings_status on bookings (status);
 create index if not exists idx_inquiries_created_at on inquiries (created_at desc);
 
+create sequence if not exists order_ref_seq start with 1 increment by 1;
+
+create table if not exists food_orders (
+  id bigserial primary key,
+  ref text not null unique,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  customer_name text not null,
+  phone text not null,
+  email text not null default '',
+  fulfillment_type text not null check (fulfillment_type in ('delivery', 'pickup')),
+  delivery_zone text not null default '',
+  delivery_address text not null default '',
+  delivery_notes text not null default '',
+  items jsonb not null default '[]'::jsonb,
+  subtotal integer not null check (subtotal >= 0),
+  delivery_fee integer not null default 0 check (delivery_fee >= 0),
+  total_amount integer not null check (total_amount >= 0),
+  payment_method text not null default 'Pay on Delivery',
+  payment_status text not null default 'Pending Verification',
+  transaction_ref text not null default '',
+  checkout_request_id text not null default '',
+  order_status text not null default 'Received'
+);
+
+create index if not exists idx_food_orders_created_at on food_orders (created_at desc);
+create index if not exists idx_food_orders_status on food_orders (order_status);
+

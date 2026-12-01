@@ -5,11 +5,13 @@ import RouteSeo from './components/RouteSeo';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import FloatingWhatsApp from './components/FloatingWhatsApp';
+import CartDrawer from './components/CartDrawer';
 import HomePage from './pages/HomePage';
 
 // Route-level code splitting for faster initial homepage load
 const AboutPage = lazy(() => import('./pages/AboutPage'));
 const ServicesPage = lazy(() => import('./pages/ServicesPage'));
+const OrderFoodPage = lazy(() => import('./pages/OrderFoodPage'));
 const GalleryPage = lazy(() => import('./pages/GalleryPage'));
 const BookingPage = lazy(() => import('./pages/BookingPage'));
 const CheckoutPage = lazy(() => import('./pages/CheckoutPage'));
@@ -57,6 +59,7 @@ export default function App() {
               <Route path="/" element={<HomePage />} />
               <Route path="/about" element={<AboutPage />} />
               <Route path="/services" element={<ServicesPage />} />
+              <Route path="/order" element={<OrderFoodPage />} />
               <Route path="/gallery" element={<GalleryPage />} />
               <Route path="/booking" element={<BookingPage />} />
               <Route path="/checkout" element={<CheckoutPage />} />
@@ -71,6 +74,7 @@ export default function App() {
         </main>
 
         <Footer />
+        <CartDrawer />
         <FloatingWhatsApp />
       </div>
     </ErrorBoundary>

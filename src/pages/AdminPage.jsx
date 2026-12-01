@@ -5,6 +5,7 @@ import {
   Calendar,
   CalendarDays,
   CheckCircle2,
+  ChefHat,
   Clock,
   Eye,
   FileText,
@@ -15,11 +16,14 @@ import {
   Mail,
   MapPin,
   MessageCircle,
+  Phone,
   RefreshCw,
   Search,
   Shield,
   ShieldCheck,
+  Truck,
   Users,
+  UtensilsCrossed,
   Wallet,
   X,
 } from 'lucide-react';
@@ -29,8 +33,10 @@ import {
   adminLogout,
   checkAdminSession,
   fetchAdminBookings,
+  fetchAdminFoodOrders,
   fetchAdminInquiries,
   updateAdminBookingStatus,
+  updateAdminFoodOrder,
   updateAdminInquiryStatus,
 } from '../services/paymentHandlers';
 import StatusBadge from '../components/StatusBadge';
@@ -50,8 +56,9 @@ export default function AdminPage() {
   const [loginError, setLoginError] = useState('');
 
   // Live operations state
-  const [activeTab, setActiveTab] = useState('bookings'); // 'bookings' | 'inquiries' | 'schedule'
+  const [activeTab, setActiveTab] = useState('bookings'); // 'bookings' | 'orders' | 'inquiries' | 'schedule'
   const [bookings, setBookings] = useState([]);
+  const [foodOrders, setFoodOrders] = useState([]);
   const [inquiries, setInquiries] = useState([]);
   const [dataLoading, setDataLoading] = useState(false);
   const [actionError, setActionError] = useState('');
@@ -64,13 +71,18 @@ export default function AdminPage() {
   const loadAllOperations = useCallback(async () => {
     setDataLoading(true);
     setActionError('');
-    const [bRes, iRes] = await Promise.all([fetchAdminBookings(), fetchAdminInquiries()]);
+    const [bRes, iRes, oRes] = await Promise.all([
+      fetchAdminBookings(),
+      fetchAdminInquiries(),
+      fetchAdminFoodOrders(),
+    ]);
     setDataLoading(false);
 
-    if (bRes.status === 401 || iRes.status === 401) {
+    if (bRes.status === 401 || iRes.status === 401 || oRes.status === 401) {
       setAuthenticated(false);
       setBookings([]);
       setInquiries([]);
+      setFoodOrders([]);
       return;
     }
 
@@ -82,6 +94,10 @@ export default function AdminPage() {
 
     if (iRes.ok) {
       setInquiries(Array.isArray(iRes.inquiries) ? iRes.inquiries : []);
+    }
+
+    if (oRes.ok) {
+      setFoodOrders(Array.isArray(oRes.orders) ? oRes.orders : []);
     }
   }, []);
 
@@ -135,7 +151,26 @@ export default function AdminPage() {
     setAuthenticated(false);
     setAdminEmail('');
     setBookings([]);
+    setFoodOrders([]);
     setInquiries([]);
+  };
+
+  const handleFoodOrderUpdate = async (ref, patch) => {
+    setActionError('');
+    setBusyRef(ref);
+    const res = await updateAdminFoodOrder(ref, patch);
+    setBusyRef('');
+
+    if (res.status === 401) {
+      setAuthenticated(false);
+      return;
+    }
+    if (!res.ok || !res.order) {
+      setActionError(res.error || 'Could not update kitchen order status.');
+      return;
+    }
+
+    setFoodOrders((prev) => prev.map((ord) => (ord.ref === ref ? res.order : ord)));
   };
 
   const handleStatusUpdate = async (ref, action) => {
@@ -434,10 +469,20 @@ export default function AdminPage() {
           </div>
         </div>
 
-        {/* 3-Tab Executive Operations Switcher */}
+        {/* 4-Tab Executive Operations Switcher */}
         <div className="mt-5 flex overflow-x-auto no-scrollbar gap-2 border-b border-white/10 pb-3">
           {[
             { id: 'bookings', label: 'Bookings & Payments', count: bookings.length, icon: FileText },
+            {
+              id: 'orders',
+              label: 'Kitchen Orders',
+              count: foodOrders.filter((o) => !['Delivered', 'Cancelled'].includes(o.orderStatus))
+                .length,
+              badgeHighlight:
+                foodOrders.filter((o) => !['Delivered', 'Cancelled'].includes(o.orderStatus))
+                  .length > 0,
+              icon: UtensilsCrossed,
+            },
             {
               id: 'inquiries',
               label: 'Inquiries Inbox',
@@ -952,6 +997,213 @@ export default function AdminPage() {
                           </div>
                         </div>
                       ))}
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+        )}
+
+        {/* ===================================================================
+            TAB 4: LIVE RESTAURANT KITCHEN ORDERS (DSO)
+           =================================================================== */}
+        {activeTab === 'orders' && (
+          <div className="mt-5 space-y-3.5">
+            {foodOrders.length === 0 ? (
+              <div className="rounded-3xl border border-white/10 bg-[#141210] p-10 text-center">
+                <UtensilsCrossed className="mx-auto h-8 w-8 text-[#D4AF37]" />
+                <p className="mt-3 text-base font-semibold text-white">No Kitchen Orders Yet</p>
+                <p className="mt-1 text-xs text-white/60">
+                  Incoming restaurant delivery &amp; pickup orders from /order will appear here live.
+                </p>
+              </div>
+            ) : (
+              foodOrders.map((order) => {
+                const isBusy = busyRef === order.ref;
+                const isPickup = order.fulfillmentType === 'pickup';
+                const nextDispatchStatus = isPickup ? 'Ready for Pickup' : 'Out for Delivery';
+                const isClosed = ['Delivered', 'Cancelled'].includes(order.orderStatus);
+
+                return (
+                  <div
+                    key={order.ref}
+                    className="rounded-2xl border border-white/10 bg-[#141210] p-4 sm:p-5 space-y-3.5 hover:border-[#D4AF37]/35 transition"
+                  >
+                    <div className="flex flex-wrap items-start justify-between gap-3 border-b border-white/10 pb-3">
+                      <div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-mono text-sm font-bold text-[#F3DA82]">
+                            {order.ref}
+                          </span>
+                          <StatusBadge status={order.orderStatus} size="sm" />
+                          <StatusBadge status={order.paymentStatus} size="sm" />
+                        </div>
+                        <p className="mt-1.5 text-sm font-semibold text-white">
+                          {order.customerName}{' '}
+                          <span className="font-normal text-xs text-white/60">
+                            &bull; {order.phone}
+                          </span>
+                        </p>
+                        <p className="mt-0.5 text-xs text-white/65">
+                          <span className="text-[#D4AF37]">
+                            {isPickup ? 'Self Pickup' : `Delivery (${order.deliveryZone})`}
+                          </span>
+                          {!isPickup && order.deliveryAddress ? ` — ${order.deliveryAddress}` : ''}
+                        </p>
+                        {order.deliveryNotes && (
+                          <p className="mt-0.5 text-[11px] italic text-white/55">
+                            Note: {order.deliveryNotes}
+                          </p>
+                        )}
+                      </div>
+
+                      <div className="text-left sm:text-right">
+                        <p className="text-base sm:text-lg font-bold text-[#F3DA82] tabular-nums">
+                          {formatKES(order.totalAmount)}
+                        </p>
+                        <p className="text-[11px] text-white/60">
+                          {order.paymentMethod}
+                          {order.transactionRef ? ` (${order.transactionRef})` : ''}
+                        </p>
+                        {order.createdAt && (
+                          <p className="text-[10px] text-white/45 mt-0.5">
+                            {new Date(order.createdAt).toLocaleString('en-KE', {
+                              dateStyle: 'medium',
+                              timeStyle: 'short',
+                            })}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Dish Items */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      {(order.items || []).map((item, idx) => (
+                        <div
+                          key={`${order.ref}-${item.itemId || idx}-${idx}`}
+                          className="rounded-xl border border-white/10 bg-[#0A0A0A] px-3 py-2 text-xs"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-medium text-white">
+                              <strong className="text-[#F3DA82]">{item.quantity}x</strong>{' '}
+                              {item.name}
+                            </span>
+                            <span className="font-semibold text-white/80 tabular-nums shrink-0">
+                              {formatKES(item.lineTotal)}
+                            </span>
+                          </div>
+                          <div className="mt-1 flex flex-wrap gap-1 text-[10px] text-white/55">
+                            {item.spiceLevel && <span>[{item.spiceLevel}]</span>}
+                            {(item.addons || []).map((a) => (
+                              <span key={a.id || a.name} className="text-[#D4AF37]">
+                                + {a.name}
+                              </span>
+                            ))}
+                            {item.notes && <span className="italic">&ldquo;{item.notes}&rdquo;</span>}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    {/* Kitchen Progression Controls */}
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-white/10">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {!isClosed && order.orderStatus === 'Received' && (
+                          <button
+                            type="button"
+                            disabled={isBusy}
+                            onClick={() =>
+                              handleFoodOrderUpdate(order.ref, { orderStatus: 'Preparing' })
+                            }
+                            className="btn-gold inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs disabled:opacity-50"
+                          >
+                            <ChefHat className="h-3.5 w-3.5" />
+                            <span>Start Preparing</span>
+                          </button>
+                        )}
+
+                        {!isClosed &&
+                          ['Received', 'Preparing'].includes(order.orderStatus) && (
+                            <button
+                              type="button"
+                              disabled={isBusy}
+                              onClick={() =>
+                                handleFoodOrderUpdate(order.ref, {
+                                  orderStatus: nextDispatchStatus,
+                                })
+                              }
+                              className="inline-flex items-center gap-1.5 rounded-full border border-[#D4AF37]/50 bg-[#D4AF37]/15 px-3.5 py-1.5 text-xs font-semibold text-[#F3DA82] hover:bg-[#D4AF37] hover:text-[#0A0A0A] transition disabled:opacity-50"
+                            >
+                              <Truck className="h-3.5 w-3.5" />
+                              <span>{nextDispatchStatus}</span>
+                            </button>
+                          )}
+
+                        {!isClosed && (
+                          <button
+                            type="button"
+                            disabled={isBusy}
+                            onClick={() =>
+                              handleFoodOrderUpdate(order.ref, {
+                                orderStatus: 'Delivered',
+                                paymentStatus: 'Paid',
+                              })
+                            }
+                            className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/50 bg-emerald-500/15 px-3.5 py-1.5 text-xs font-semibold text-emerald-300 hover:bg-emerald-500 hover:text-[#0A0A0A] transition disabled:opacity-50"
+                          >
+                            <CheckCircle2 className="h-3.5 w-3.5" />
+                            <span>Mark Delivered &amp; Paid</span>
+                          </button>
+                        )}
+
+                        {order.paymentStatus !== 'Paid' && !isClosed && (
+                          <button
+                            type="button"
+                            disabled={isBusy}
+                            onClick={() =>
+                              handleFoodOrderUpdate(order.ref, { paymentStatus: 'Paid' })
+                            }
+                            className="rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-xs text-white/80 hover:border-[#D4AF37] hover:text-[#F3DA82] transition disabled:opacity-50"
+                          >
+                            Verify Paid
+                          </button>
+                        )}
+
+                        {!isClosed && (
+                          <button
+                            type="button"
+                            disabled={isBusy}
+                            onClick={() =>
+                              handleFoodOrderUpdate(order.ref, { orderStatus: 'Cancelled' })
+                            }
+                            className="rounded-full border border-rose-500/35 bg-rose-500/10 px-3 py-1.5 text-xs text-rose-200 hover:bg-rose-500 hover:text-white transition disabled:opacity-50"
+                          >
+                            Cancel
+                          </button>
+                        )}
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        <a
+                          href={`tel:${String(order.phone || '').replace(/\s+/g, '')}`}
+                          className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-[#0A0A0A] px-3 py-1.5 text-xs text-white/80 hover:border-[#D4AF37] hover:text-[#F3DA82] transition"
+                        >
+                          <Phone className="h-3 w-3" />
+                          <span>Call</span>
+                        </a>
+                        <a
+                          href={getWhatsAppUrl(
+                            `Hello ${order.customerName}! Update on your Dynamite Signature food order ${order.ref}: Status is now ${order.orderStatus}.`
+                          )}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-1 rounded-full bg-[#25D366]/15 border border-[#25D366]/45 px-3 py-1.5 text-xs font-medium text-[#25D366] hover:bg-[#25D366] hover:text-[#0A0A0A] transition"
+                        >
+                          <MessageCircle className="h-3 w-3" />
+                          <span>WhatsApp</span>
+                        </a>
+                      </div>
                     </div>
                   </div>
                 );

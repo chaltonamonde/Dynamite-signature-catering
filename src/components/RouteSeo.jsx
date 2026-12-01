@@ -18,6 +18,11 @@ const ROUTE_META = {
     description:
       'Explore all 9 signature culinary services: corporate catering, weddings, live BBQ, private chef, meal production, custom event hosting, consultancy, menu costing & training.',
   },
+  '/order': {
+    title: 'Order Restaurant Food Online | Dynamite Signature Kitchen Nairobi',
+    description:
+      'Order chef-crafted signature plates, acacia live-fire grills, artisanal brunch, and gourmet platters cooked fresh to order with Nairobi delivery & self pickup.',
+  },
   '/gallery': {
     title: 'Signature Event & Food Gallery | Dynamite Signature Catering',
     description:

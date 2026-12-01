@@ -7,23 +7,50 @@ import {
   MessageCircle,
   Search,
   ShieldCheck,
+  UtensilsCrossed,
 } from 'lucide-react';
 import { SITE_CONFIG, formatKES, getWhatsAppUrl } from '../config/config';
-import { lookupPublicBooking } from '../services/paymentHandlers';
+import { lookupPublicBooking, lookupPublicFoodOrder } from '../services/paymentHandlers';
 import ReceiptView from '../components/ReceiptView';
+import FoodOrderTrackerCard from '../components/FoodOrderTrackerCard';
 import SectionHeading from '../components/SectionHeading';
 
 export default function TrackBookingPage() {
+  const [mode, setMode] = useState('booking'); // 'booking' | 'order'
   const [refInput, setRefInput] = useState('');
   const [emailInput, setEmailInput] = useState('');
+  const [phoneInput, setPhoneInput] = useState('');
   const [loading, setLoading] = useState(false);
+  const [refreshingOrder, setRefreshingOrder] = useState(false);
   const [error, setError] = useState('');
   const [foundBooking, setFoundBooking] = useState(null);
+  const [foundOrder, setFoundOrder] = useState(null);
+  const [orderWhatsAppUrl, setOrderWhatsAppUrl] = useState('');
 
   const handleLookup = async (e) => {
     e.preventDefault();
     setError('');
     setLoading(true);
+
+    if (mode === 'order') {
+      const res = await lookupPublicFoodOrder(refInput, phoneInput);
+      setLoading(false);
+
+      if (!res.ok || !res.order) {
+        setFoundOrder(null);
+        setError(
+          res.error ||
+            'We could not find a food order matching that reference and phone number. Please verify both fields or message us on WhatsApp.'
+        );
+        return;
+      }
+
+      setFoundOrder(res.order);
+      setOrderWhatsAppUrl(res.whatsappUrl || '');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+
     const res = await lookupPublicBooking(refInput, emailInput);
     setLoading(false);
 
@@ -38,6 +65,23 @@ export default function TrackBookingPage() {
 
     setFoundBooking(res.booking);
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleRefreshFoodOrder = async () => {
+    if (!foundOrder) return;
+    setRefreshingOrder(true);
+    const res = await lookupPublicFoodOrder(foundOrder.ref, phoneInput || foundOrder.phone);
+    setRefreshingOrder(false);
+    if (res.ok && res.order) {
+      setFoundOrder(res.order);
+      if (res.whatsappUrl) setOrderWhatsAppUrl(res.whatsappUrl);
+    }
+  };
+
+  const resetResults = () => {
+    setFoundBooking(null);
+    setFoundOrder(null);
+    setError('');
   };
 
   return (
@@ -66,7 +110,7 @@ export default function TrackBookingPage() {
                 )}
                 <button
                   type="button"
-                  onClick={() => setFoundBooking(null)}
+                  onClick={resetResults}
                   className="rounded-full border border-white/20 px-3.5 py-1.5 text-white/80 hover:border-[#D4AF37] hover:text-[#F3DA82] transition"
                 >
                   Look Up Another
@@ -76,16 +120,73 @@ export default function TrackBookingPage() {
 
             <ReceiptView booking={foundBooking} />
           </div>
+        ) : foundOrder ? (
+          <div className="mx-auto max-w-2xl space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/10 bg-[#141210] px-4 py-3 text-xs">
+              <span className="inline-flex items-center gap-2 text-emerald-300 font-medium">
+                <ShieldCheck className="h-4 w-4" />
+                <span>Live Kitchen Order — {foundOrder.ref}</span>
+              </span>
+              <button
+                type="button"
+                onClick={resetResults}
+                className="rounded-full border border-white/20 px-3.5 py-1.5 text-white/80 hover:border-[#D4AF37] hover:text-[#F3DA82] transition"
+              >
+                Track Another
+              </button>
+            </div>
+
+            <FoodOrderTrackerCard
+              order={foundOrder}
+              whatsappUrl={orderWhatsAppUrl}
+              onRefresh={handleRefreshFoodOrder}
+              refreshing={refreshingOrder}
+            />
+          </div>
         ) : (
           <div className="py-6 sm:py-8">
             <SectionHeading
               eyebrow="Client Self-Service Portal"
               title="Track Your"
-              highlight="Booking & Receipt"
-              subtitle="Check your live confirmation status, view remaining balance due dates, or re-download your official PDF receipt anytime."
+              highlight="Booking or Food Order"
+              subtitle="Check live kitchen progress for restaurant orders (DSO) or view event catering confirmations and PDF receipts (DSC)."
             />
 
             <div className="mx-auto mt-8 max-w-xl rounded-3xl border border-[#D4AF37]/30 bg-[#141210] p-6 sm:p-8 shadow-2xl">
+              {/* Dual Mode Switcher */}
+              <div className="mb-6 grid grid-cols-2 gap-1.5 rounded-2xl border border-white/10 bg-[#0A0A0A] p-1.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMode('order');
+                    setError('');
+                  }}
+                  className={`inline-flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-xs font-semibold transition ${
+                    mode === 'order'
+                      ? 'bg-gold-gradient text-[#0A0A0A]'
+                      : 'text-white/70 hover:text-white'
+                  }`}
+                >
+                  <UtensilsCrossed className="h-3.5 w-3.5" />
+                  <span>Food Order (DSO)</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMode('booking');
+                    setError('');
+                  }}
+                  className={`inline-flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-xs font-semibold transition ${
+                    mode === 'booking'
+                      ? 'bg-gold-gradient text-[#0A0A0A]'
+                      : 'text-white/70 hover:text-white'
+                  }`}
+                >
+                  <CalendarCheck2 className="h-3.5 w-3.5" />
+                  <span>Event Booking (DSC)</span>
+                </button>
+              </div>
+
               {error && (
                 <div
                   role="alert"
@@ -102,36 +203,61 @@ export default function TrackBookingPage() {
                     htmlFor="track-ref"
                     className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.16em] text-[#D4AF37]"
                   >
-                    Booking Reference *
+                    {mode === 'order' ? 'Food Order Reference *' : 'Booking Reference *'}
                   </label>
                   <input
                     id="track-ref"
                     type="text"
                     required
-                    placeholder="e.g., DSC-2026-0001"
+                    placeholder={mode === 'order' ? 'e.g., DSO-2026-0001' : 'e.g., DSC-2026-0001'}
                     value={refInput}
-                    onChange={(e) => setRefInput(e.target.value.toUpperCase())}
+                    onChange={(e) => {
+                      const val = e.target.value.toUpperCase();
+                      setRefInput(val);
+                      if (val.startsWith('DSO')) setMode('order');
+                      else if (val.startsWith('DSC')) setMode('booking');
+                    }}
                     className="w-full rounded-xl border border-white/15 bg-[#0A0A0A] px-4 py-3 text-sm font-mono uppercase tracking-wider text-white placeholder:text-white/35 focus:border-[#D4AF37] focus:outline-none"
                   />
                 </div>
 
-                <div>
-                  <label
-                    htmlFor="track-email"
-                    className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.16em] text-[#D4AF37]"
-                  >
-                    Email Used During Booking *
-                  </label>
-                  <input
-                    id="track-email"
-                    type="email"
-                    required
-                    placeholder="you@example.com"
-                    value={emailInput}
-                    onChange={(e) => setEmailInput(e.target.value)}
-                    className="w-full rounded-xl border border-white/15 bg-[#0A0A0A] px-4 py-3 text-sm text-white placeholder:text-white/35 focus:border-[#D4AF37] focus:outline-none"
-                  />
-                </div>
+                {mode === 'order' ? (
+                  <div>
+                    <label
+                      htmlFor="track-phone"
+                      className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.16em] text-[#D4AF37]"
+                    >
+                      Phone Number Used On Order *
+                    </label>
+                    <input
+                      id="track-phone"
+                      type="tel"
+                      required
+                      placeholder="0712 345 678"
+                      value={phoneInput}
+                      onChange={(e) => setPhoneInput(e.target.value)}
+                      className="w-full rounded-xl border border-white/15 bg-[#0A0A0A] px-4 py-3 text-sm text-white placeholder:text-white/35 focus:border-[#D4AF37] focus:outline-none"
+                    />
+                  </div>
+                ) : (
+                  <div>
+                    <label
+                      htmlFor="track-email"
+                      className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.16em] text-[#D4AF37]"
+                    >
+                      Email Used During Booking *
+                    </label>
+                    <input
+                      id="track-email"
+                      type="email"
+                      required
+                      placeholder="you@example.com"
+                      value={emailInput}
+                      onChange={(e) => setEmailInput(e.target.value)}
+                      className="w-full rounded-xl border border-white/15 bg-[#0A0A0A] px-4 py-3 text-sm text-white placeholder:text-white/35 focus:border-[#D4AF37] focus:outline-none"
+                    />
+                  </div>
+                )}
 
                 <button
                   type="submit"
@@ -143,16 +269,22 @@ export default function TrackBookingPage() {
                   ) : (
                     <Search className="h-4 w-4" />
                   )}
-                  <span>{loading ? 'Searching Verified Records...' : 'Find My Booking'}</span>
+                  <span>
+                    {loading
+                      ? 'Searching Live Records...'
+                      : mode === 'order'
+                        ? 'Track My Food Order'
+                        : 'Find My Booking'}
+                  </span>
                 </button>
               </form>
 
               <div className="mt-6 border-t border-white/10 pt-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-white/60">
-                <span>Need help locating your reference?</span>
+                <span>Need quick assistance?</span>
                 <div className="flex items-center gap-3">
                   <a
                     href={getWhatsAppUrl(
-                      `Hello ${SITE_CONFIG.brand.founderName}! Could you help me check my booking status?`
+                      `Hello ${SITE_CONFIG.brand.founderName}! Could you help me check my booking or food order status?`
                     )}
                     target="_blank"
                     rel="noreferrer"
@@ -163,11 +295,11 @@ export default function TrackBookingPage() {
                   </a>
                   <span>&bull;</span>
                   <Link
-                    to="/booking"
+                    to="/order"
                     className="inline-flex items-center gap-1 text-[#F3DA82] hover:underline"
                   >
-                    <CalendarCheck2 className="h-3.5 w-3.5" />
-                    <span>New Booking</span>
+                    <UtensilsCrossed className="h-3.5 w-3.5" />
+                    <span>Order Food</span>
                   </Link>
                 </div>
               </div>
@@ -178,4 +310,3 @@ export default function TrackBookingPage() {
     </div>
   );
 }
-
