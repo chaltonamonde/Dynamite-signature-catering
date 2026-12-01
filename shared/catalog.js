@@ -29,8 +29,7 @@ export const SERVICES_CATALOG = [
     minGuests: 20,
     quoteEligible: false,
     featured: true,
-    image:
-      'https://images.unsplash.com/photo-1530062845289-9109b2c9c868?auto=format&fit=crop&w=1200&q=82&fm=webp',
+    image: '/images/banquet-spiced-braised-meat.jpg',
     highlights: [
       'Executive buffets & individually plated boardroom menus',
       'Artisanal breakfast spreads & barista coffee breaks',
@@ -51,8 +50,7 @@ export const SERVICES_CATALOG = [
     minGuests: 50,
     quoteEligible: false,
     featured: true,
-    image:
-      'https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=1200&q=82&fm=webp',
+    image: '/images/banquet-seared-fish-chafing.jpg',
     highlights: [
       'Complimentary menu tasting for confirmed bookings',
       'Custom Swahili, Continental, Pan-African & Fusion courses',
@@ -73,8 +71,7 @@ export const SERVICES_CATALOG = [
     minGuests: 25,
     quoteEligible: false,
     featured: true,
-    image:
-      'https://images.unsplash.com/photo-1529193591184-b1d58069ecdd?auto=format&fit=crop&w=1200&q=82&fm=webp',
+    image: '/images/banquet-spiced-braised-meat.jpg',
     highlights: [
       'Live charcoal, wood-fire & smoker grill stations',
       'Chef-curated signature rubs, chimichurri & smoked glazes',
@@ -95,8 +92,7 @@ export const SERVICES_CATALOG = [
     minGuests: 2,
     quoteEligible: false,
     featured: true,
-    image:
-      'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=1200&q=82&fm=webp',
+    image: '/images/signature-arancini-hero.jpg',
     highlights: [
       '5 to 7-course personalized chef’s tasting menus',
       'Optional wine & craft cocktail pairing curation',
@@ -117,8 +113,7 @@ export const SERVICES_CATALOG = [
     minGuests: 15,
     quoteEligible: false,
     featured: false,
-    image:
-      'https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=1200&q=82&fm=webp',
+    image: '/images/gourmet-avocado-poached-eggs.jpg',
     highlights: [
       'Temperature-controlled, punctual Nairobi fleet delivery',
       'Weekly rotating chef menus & macro-balanced options',
@@ -139,8 +134,7 @@ export const SERVICES_CATALOG = [
     minGuests: 1,
     quoteEligible: true,
     featured: false,
-    image:
-      'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1200&q=82&fm=webp',
+    image: '/images/banquet-seared-fish-chafing.jpg',
     highlights: [
       'Restaurant & hotel pre-opening operational blueprints',
       'Kitchen workflow, HACCP compliance & waste reduction',
@@ -161,8 +155,7 @@ export const SERVICES_CATALOG = [
     minGuests: 1,
     quoteEligible: true,
     featured: false,
-    image:
-      'https://images.unsplash.com/photo-1495195134817-aeb325a55b65?auto=format&fit=crop&w=1200&q=82&fm=webp',
+    image: '/images/plated-croquettes-greens.jpg',
     highlights: [
       'Standardized recipe manuals with exact gram yields',
       'Target food-cost & GP margin engineering spreadsheets',
@@ -183,8 +176,7 @@ export const SERVICES_CATALOG = [
     minGuests: 1,
     quoteEligible: true,
     featured: false,
-    image:
-      'https://images.unsplash.com/photo-1581299894007-aaa50297cf16?auto=format&fit=crop&w=1200&q=82&fm=webp',
+    image: '/images/signature-arancini-hero.jpg',
     highlights: [
       'Bespoke kitchen brigade upskilling & plating masterclasses',
       'Front-of-house luxury hospitality & wine service coaching',
@@ -205,8 +197,7 @@ export const SERVICES_CATALOG = [
     minGuests: 15,
     quoteEligible: true,
     featured: false,
-    image:
-      'https://images.unsplash.com/photo-1528605248644-14dd04022da1?auto=format&fit=crop&w=1200&q=82&fm=webp',
+    image: '/images/gourmet-arancini-cone.jpg',
     highlights: [
       'Host birthdays, graduations, ruracio, showers, launches & private parties',
       '100% custom menus, live cooking stations & setups built to your own needs',

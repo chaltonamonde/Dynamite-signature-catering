@@ -19,6 +19,7 @@ import TestimonialsSlider from '../components/TestimonialsSlider';
 import FaqAccordion from '../components/FaqAccordion';
 import LightboxModal from '../components/LightboxModal';
 import SafeImage from '../components/SafeImage';
+import FounderCrestCard from '../components/FounderCrestCard';
 import PackageEstimator from '../components/PackageEstimator';
 
 const WHY_CHOOSE_US = [
@@ -250,41 +251,10 @@ export default function HomePage() {
         <section className="relative z-10 bg-transparent py-12 md:py-20">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 sm:gap-10 lg:gap-12 items-center">
-              {/* Editorial Portrait with Clean Inset Founder Plaque */}
+              {/* Editorial Founder Crest / Portrait */}
               <div className="lg:col-span-5 relative">
                 <div className="relative mx-auto max-w-lg lg:max-w-none">
-                  <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl border border-[#D4AF37]/30 shadow-[0_24px_60px_rgba(0,0,0,0.65)]">
-                    <SafeImage
-                      src={SITE_CONFIG.images.about.chefPortrait}
-                      alt={`${SITE_CONFIG.brand.founderName} — ${SITE_CONFIG.brand.founderTitle}`}
-                      loading="lazy"
-                      className="h-[260px] sm:h-[360px] lg:h-[380px] w-full object-cover object-top transition duration-700 hover:scale-105"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#0A0C14]/85 via-[#0A0C14]/15 to-transparent" />
-                    {/* Mobile Founder Plaque */}
-                    <div className="sm:hidden absolute inset-x-3 bottom-3 rounded-xl border border-[#D4AF37]/40 bg-[#0A0A0A]/85 px-4 py-3 backdrop-blur-md">
-                      <p className="text-[10px] uppercase tracking-[0.2em] text-[#D4AF37]">
-                        {SITE_CONFIG.brand.founderTitle}
-                      </p>
-                      <p className="mt-0.5 text-base font-semibold text-white">
-                        {SITE_CONFIG.brand.founderName}
-                      </p>
-                    </div>
-                    {/* Desktop Inset Founder Plaque (zero negative margins) */}
-                    <div className="hidden sm:block sm:absolute sm:bottom-3 sm:right-3 rounded-2xl border border-[#D4AF37]/45 bg-[#0A0C14]/85 p-3.5 backdrop-blur-md shadow-2xl max-w-[250px]">
-                      <p className="text-[10px] uppercase tracking-[0.22em] text-[#D4AF37]">
-                        {SITE_CONFIG.brand.founderTitle}
-                      </p>
-                      <p className="mt-0.5 text-base font-semibold text-white">
-                        {SITE_CONFIG.brand.founderName}
-                      </p>
-                      <div className="mt-1.5 h-0.5 w-10 bg-gradient-to-r from-[#C8102E] to-[#D4AF37]" />
-                      <p className="mt-1.5 text-[11px] text-white/75 leading-relaxed">
-                        Elevating East African hospitality through culinary artistry, fire, and
-                        heart.
-                      </p>
-                    </div>
-                  </div>
+                  <FounderCrestCard variant="home" loading="lazy" />
                 </div>
               </div>
 
@@ -600,7 +570,7 @@ export default function HomePage() {
         <div className="absolute inset-0">
           <SafeImage
             src={SITE_CONFIG.images.about.ctaBanner}
-            alt="Luxury candlelit dining hall setup"
+            alt="Dynamite Signature pan-seared fish banquet chafing presentation"
             loading="lazy"
             className="h-full w-full object-cover opacity-30"
           />
@@ -620,8 +590,8 @@ export default function HomePage() {
                 <span className="text-gold-gradient italic">Next Event?</span>
               </h2>
               <p className="mx-auto mt-3 max-w-2xl text-sm sm:text-base text-white/75">
-                Lock in your event date online with live KES pricing, 50% deposit or full payment
-                via M-Pesa, PayPal, or Bank Transfer.
+                Lock in your event date online with live KES pricing and 50% deposit or full
+                settlement via M-Pesa or PayPal.
               </p>
 
               <div className="mt-6 sm:mt-7 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">

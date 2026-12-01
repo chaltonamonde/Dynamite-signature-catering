@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import { PRICING_POLICY } from '../../shared/catalog.js';
 import { cleanText, getSiteOrigin, readJsonBody, requireMethod, sendJson } from '../_lib/http.js';
 import {
@@ -6,6 +7,7 @@ import {
   logPaymentEvent,
   updateBookingByRef,
 } from '../_lib/db.js';
+import { sendBookingNotifications } from '../_lib/email.js';
 
 function getPayPalConfig() {
   const clientId = (process.env.PAYPAL_CLIENT_ID || '').trim();
@@ -14,9 +16,7 @@ function getPayPalConfig() {
   const fxRate = Number(process.env.KES_TO_USD_RATE) || PRICING_POLICY.defaultKesToUsdRate;
 
   if (!clientId || !clientSecret) {
-    throw new ConfigError(
-      'PayPal checkout is awaiting live PayPal API credentials in Vercel Environment Variables. Please choose M-Pesa, Bank Transfer, or WhatsApp concierge.'
-    );
+    return { configured: false, fxRate };
   }
 
   const baseUrl =
@@ -24,7 +24,7 @@ function getPayPalConfig() {
       ? 'https://api-m.paypal.com'
       : 'https://api-m.sandbox.paypal.com';
 
-  return { clientId, clientSecret, baseUrl, fxRate };
+  return { configured: true, clientId, clientSecret, baseUrl, fxRate };
 }
 
 async function fetchPayPalToken({ clientId, clientSecret, baseUrl }) {
@@ -69,6 +69,53 @@ export default async function handler(req, res) {
         ? booking.totalAmount
         : Math.round(booking.totalAmount * PRICING_POLICY.depositPercentage);
     const amountUSD = Math.max(1, amountKES / cfg.fxRate).toFixed(2);
+
+    // Virtual Payment Testing Mode: runs cleanly when live PayPal API keys are not yet configured
+    if (!cfg.configured) {
+      const suffix = crypto.randomBytes(3).toString('hex').toUpperCase();
+      const virtualRef = `VTESTPP${suffix}`;
+      const newStatus = paymentPlan === 'full' ? 'Paid' : 'Deposit Paid';
+      const remainingBalance = Math.max(0, booking.totalAmount - amountKES);
+
+      const updated = await updateBookingByRef(bookingRef, {
+        payment_plan: paymentPlan,
+        payment_method: 'PayPal USD (Virtual Test)',
+        amount_paid: amountKES,
+        remaining_balance: remainingBalance,
+        status: newStatus,
+        transaction_ref: virtualRef,
+        paypal_order_id: virtualRef,
+      });
+
+      await logPaymentEvent({
+        bookingRef,
+        channel: 'paypal_virtual',
+        eventType: 'virtual_test_captured',
+        externalRef: virtualRef,
+        amountKes: amountKES,
+        status: newStatus,
+        rawPayload: {
+          virtualTest: true,
+          paymentPlan,
+          amountKES,
+          amountUSD,
+        },
+      });
+
+      await sendBookingNotifications(updated, `PayPal USD Virtual Test (${newStatus})`);
+
+      sendJson(res, 200, {
+        ok: true,
+        virtualTest: true,
+        bookingRef,
+        booking: updated,
+        orderId: virtualRef,
+        amountUSD,
+        amountKES,
+        message: 'Virtual test PayPal payment confirmed (no real funds charged).',
+      });
+      return;
+    }
 
     const accessToken = await fetchPayPalToken(cfg);
     const origin = getSiteOrigin(req);

@@ -27,6 +27,11 @@ export default function ReceiptView({ booking, onStartNew }) {
 
   if (!booking) return null;
 
+  const isVirtualTest = Boolean(
+    booking.transactionRef?.startsWith('VTEST') ||
+      booking.paymentMethod?.toLowerCase().includes('virtual test')
+  );
+
   const { whatsappMessage, emailSubject, emailBody } = buildConfirmationTemplates(booking);
   const issuedDate = new Date(booking.createdAt || fallbackIssuedAt).toLocaleDateString('en-KE', {
     day: 'numeric',
@@ -62,6 +67,15 @@ export default function ReceiptView({ booking, onStartNew }) {
     <div className="space-y-5 sm:space-y-6">
       {/* Confirmation Hero Banner (Hidden on print) */}
       <div className="no-print rounded-2xl border border-[#D4AF37]/45 bg-gradient-to-br from-[#1B1712] via-[#12100E] to-[#1A0D10] p-5 sm:p-6 shadow-2xl">
+        {isVirtualTest && (
+          <div className="mb-4 flex items-center gap-2 rounded-xl border border-amber-400/40 bg-amber-500/12 px-3.5 py-2 text-xs text-amber-200">
+            <span className="inline-block h-2 w-2 rounded-full bg-amber-400 shrink-0" />
+            <span>
+              <strong>Virtual Test Transaction:</strong> Simulated checkout for testing only — no
+              real money was charged.
+            </span>
+          </div>
+        )}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <div className="inline-flex items-center gap-2 text-[11px] sm:text-xs font-semibold tracking-[0.2em] text-[#D4AF37] uppercase">
@@ -111,6 +125,11 @@ export default function ReceiptView({ booking, onStartNew }) {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start print:block">
       {/* Printable High-Contrast Luxury Receipt Document */}
       <div className="lg:col-span-7 printable-receipt rounded-2xl border border-[#D4AF37]/50 bg-[#FAF7F2] text-[#111111] p-4 sm:p-7 shadow-[0_24px_70px_rgba(0,0,0,0.55)]">
+        {isVirtualTest && (
+          <div className="mb-4 rounded-xl border border-amber-600/35 bg-amber-100 px-3.5 py-2 text-center text-[11px] font-bold uppercase tracking-[0.18em] text-amber-900">
+            Virtual Test Receipt &bull; No Real Funds Charged
+          </div>
+        )}
         {/* Receipt Header */}
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 sm:gap-6 border-b-2 border-[#D4AF37]/50 pb-5 sm:pb-6">
           <div>

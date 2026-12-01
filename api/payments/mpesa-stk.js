@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import { PRICING_POLICY, normalizeKenyanPhone } from '../../shared/catalog.js';
 import { cleanText, readJsonBody, requireMethod, sendJson } from '../_lib/http.js';
 import {
@@ -6,6 +7,7 @@ import {
   logPaymentEvent,
   updateBookingByRef,
 } from '../_lib/db.js';
+import { sendBookingNotifications } from '../_lib/email.js';
 
 function getDarajaConfig() {
   const consumerKey = (process.env.MPESA_CONSUMER_KEY || '').trim();
@@ -17,9 +19,7 @@ function getDarajaConfig() {
   const env = (process.env.MPESA_ENV || 'sandbox').trim().toLowerCase();
 
   if (!consumerKey || !consumerSecret || !shortcode || !passkey || !callbackBase || !callbackSecret) {
-    throw new ConfigError(
-      'M-Pesa STK Push is awaiting live Safaricom Daraja credentials in Vercel Environment Variables. Please use M-Pesa Till, Bank Transfer, or WhatsApp concierge in the meantime.'
-    );
+    return null;
   }
 
   const baseUrl =
@@ -81,6 +81,52 @@ export default async function handler(req, res) {
 
     if (amountKES < 1) {
       sendJson(res, 400, { ok: false, error: 'Invalid payment amount calculated.' });
+      return;
+    }
+
+    // Virtual Payment Testing Mode: runs cleanly when live Daraja keys are not yet configured
+    if (!cfg) {
+      const suffix = crypto.randomBytes(3).toString('hex').toUpperCase();
+      const virtualRef = `VTESTSTK${suffix}`;
+      const newStatus = paymentPlan === 'full' ? 'Paid' : 'Deposit Paid';
+      const remainingBalance = Math.max(0, booking.totalAmount - amountKES);
+
+      const updated = await updateBookingByRef(bookingRef, {
+        payment_plan: paymentPlan,
+        payment_method: 'M-Pesa STK Push (Virtual Test)',
+        amount_paid: amountKES,
+        remaining_balance: remainingBalance,
+        status: newStatus,
+        transaction_ref: virtualRef,
+        checkout_request_id: `VIRTUAL-${virtualRef}`,
+      });
+
+      await logPaymentEvent({
+        bookingRef,
+        channel: 'mpesa_stk_virtual',
+        eventType: 'virtual_test_confirmed',
+        externalRef: virtualRef,
+        amountKes: amountKES,
+        status: newStatus,
+        rawPayload: {
+          virtualTest: true,
+          phone: normalizedPhone,
+          paymentPlan,
+          amountKES,
+        },
+      });
+
+      await sendBookingNotifications(updated, `M-Pesa STK Virtual Test (${newStatus})`);
+
+      sendJson(res, 200, {
+        ok: true,
+        virtualTest: true,
+        pending: false,
+        bookingRef,
+        booking: updated,
+        amountKES,
+        message: 'Virtual test M-Pesa STK payment confirmed (no real funds charged).',
+      });
       return;
     }
 

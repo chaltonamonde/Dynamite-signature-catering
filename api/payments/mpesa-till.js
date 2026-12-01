@@ -40,31 +40,41 @@ export default async function handler(req, res) {
         ? booking.totalAmount
         : Math.round(booking.totalAmount * PRICING_POLICY.depositPercentage);
 
+    const isVirtualTest = Boolean(body.virtualTest) || transactionCode.startsWith('VTEST');
+
     // Keep amount_paid at 0 until finance verifies the Till SMS code in Admin Portal
     const updated = await updateBookingByRef(bookingRef, {
       payment_plan: paymentPlan,
-      payment_method: 'M-Pesa Till Number',
+      payment_method: isVirtualTest ? 'M-Pesa Till (Virtual Test)' : 'M-Pesa Till Number',
       transaction_ref: transactionCode,
       status: 'Pending Verification',
     });
 
     await logPaymentEvent({
       bookingRef,
-      channel: 'mpesa_till',
-      eventType: 'till_code_submitted',
+      channel: isVirtualTest ? 'mpesa_till_virtual' : 'mpesa_till',
+      eventType: isVirtualTest ? 'virtual_till_code_submitted' : 'till_code_submitted',
       externalRef: transactionCode,
       amountKes: submittedAmount,
       status: 'Pending Verification',
-      rawPayload: { paymentPlan, submittedAmount },
+      rawPayload: { paymentPlan, submittedAmount, virtualTest: isVirtualTest },
     });
 
-    await sendBookingNotifications(updated, 'M-Pesa Till Code Submitted (Pending Verification)');
+    await sendBookingNotifications(
+      updated,
+      isVirtualTest
+        ? 'M-Pesa Till Virtual Test Submitted (Pending Verification)'
+        : 'M-Pesa Till Code Submitted (Pending Verification)'
+    );
 
     sendJson(res, 200, {
       ok: true,
+      virtualTest: isVirtualTest,
       booking: updated,
       submittedAmount,
-      message: `M-Pesa code ${transactionCode} recorded for verification.`,
+      message: isVirtualTest
+        ? `Virtual test M-Pesa code ${transactionCode} recorded (no real funds charged).`
+        : `M-Pesa code ${transactionCode} recorded for verification.`,
     });
   } catch (err) {
     if (err instanceof ConfigError) {

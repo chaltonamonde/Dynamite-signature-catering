@@ -92,45 +92,34 @@ export const SITE_CONFIG = {
   },
 
   /**
-   * SINGLE EASY-TO-REPLACE PHOTOGRAPHY REGISTRY (UNSPLASH PLACEHOLDERS)
-   * Swap any URL here to update imagery across the entire site instantly.
+   * SINGLE EASY-TO-REPLACE PHOTOGRAPHY REGISTRY (AUTHENTIC HOUSE PHOTOGRAPHY)
+   * Stored in public/images/ — swap or add any path here to update imagery site-wide.
    */
   images: {
     hero: {
       // Optional hosted MP4/WebM clip URL for live flame video hero mode
       videoUrl: '',
-      primary:
-        'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=1600&q=82&fm=webp',
-      secondary:
-        'https://images.unsplash.com/photo-1555244162-803834f70033?auto=format&fit=crop&w=1800&q=82&fm=webp',
+      primary: '/images/signature-arancini-hero.jpg',
+      secondary: '/images/banquet-seared-fish-chafing.jpg',
     },
     about: {
-      chefPortrait:
-        'https://images.unsplash.com/photo-1577219491135-ce391730fb2c?auto=format&fit=crop&w=1200&q=82&fm=webp',
-      kitchenAction:
-        'https://images.unsplash.com/photo-1600565193348-f74bd3c7ccdf?auto=format&fit=crop&w=1200&q=82&fm=webp',
-      platingDetail:
-        'https://images.unsplash.com/photo-1556910103-1c02745aae4d?auto=format&fit=crop&w=1200&q=82&fm=webp',
-      ctaBanner:
-        'https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=1800&q=82&fm=webp',
+      // Add '/images/chef-daniel.jpg' once a studio portrait is ready; currently plays real live action video
+      chefPortrait: '',
+      chefActionVideo: '/videos/chef-daniel-live-cooking.mp4',
+      chefActionPoster: '/images/chef-daniel-live-poster.jpg',
+      kitchenAction: '/images/banquet-spiced-braised-meat.jpg',
+      platingDetail: '/images/plated-croquettes-greens.jpg',
+      ctaBanner: '/images/banquet-seared-fish-chafing.jpg',
     },
     services: {
-      corporate:
-        'https://images.unsplash.com/photo-1530062845289-9109b2c9c868?auto=format&fit=crop&w=1200&q=82&fm=webp',
-      wedding:
-        'https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=1200&q=82&fm=webp',
-      bbq:
-        'https://images.unsplash.com/photo-1529193591184-b1d58069ecdd?auto=format&fit=crop&w=1200&q=82&fm=webp',
-      privateChef:
-        'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=1200&q=82&fm=webp',
-      mealDelivery:
-        'https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=1200&q=82&fm=webp',
-      consultancy:
-        'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1200&q=82&fm=webp',
-      menuDevelopment:
-        'https://images.unsplash.com/photo-1495195134817-aeb325a55b65?auto=format&fit=crop&w=1200&q=82&fm=webp',
-      culinaryTraining:
-        'https://images.unsplash.com/photo-1581299894007-aaa50297cf16?auto=format&fit=crop&w=1200&q=82&fm=webp',
+      corporate: '/images/banquet-spiced-braised-meat.jpg',
+      wedding: '/images/banquet-seared-fish-chafing.jpg',
+      bbq: '/images/banquet-spiced-braised-meat.jpg',
+      privateChef: '/images/signature-arancini-hero.jpg',
+      mealDelivery: '/images/gourmet-avocado-poached-eggs.jpg',
+      consultancy: '/images/banquet-seared-fish-chafing.jpg',
+      menuDevelopment: '/images/plated-croquettes-greens.jpg',
+      culinaryTraining: '/images/signature-arancini-hero.jpg',
     },
   },
 
@@ -161,169 +150,68 @@ export const SITE_CONFIG = {
   extras: EXTRAS_CATALOG,
 
   /**
-   * MASONRY GALLERY ITEMS
-   * Categories must include: 'Weddings', 'Corporate', 'BBQ', 'Private Dining'
+   * AUTHENTIC HOUSE GALLERY ITEMS (100% REAL DYNAMITE SIGNATURE PHOTOGRAPHY)
    */
   gallery: [
     {
       id: 'gal-1',
-      title: 'Karen Estate Candlelit Wedding Banquet',
-      category: 'Weddings',
-      location: 'Karen, Nairobi',
-      aspect: 'tall',
-      image:
-        'https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=1200&q=82&fm=webp',
-      description: '240-guest gold-and-ivory floral wedding reception with 4-course plated dining.',
+      title: 'Golden Artisan Croquettes & Whipped Purée',
+      category: 'Private Dining',
+      location: 'Muthaiga Residence, Nairobi',
+      aspect: 'wide',
+      image: '/images/signature-arancini-hero.jpg',
+      description:
+        'Crisp golden herb croquettes stacked over velvety whipped purée, infused oil, toasted crumbs, and fresh microgreens.',
     },
     {
       id: 'gal-2',
-      title: 'Flame-Seared Tomahawk & Herb Butter',
-      category: 'BBQ',
-      location: 'Runda Garden Grill',
-      aspect: 'wide',
-      image:
-        'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=1200&q=82&fm=webp',
-      description: 'Prime Kenyan beef seared over live acacia embers with smoked rosemary jus.',
+      title: 'Pan-Seared Herb Fish in Lemon-Saffron Cream',
+      category: 'Weddings',
+      location: 'Karen Estate Banquet, Nairobi',
+      aspect: 'tall',
+      image: '/images/banquet-seared-fish-chafing.jpg',
+      description:
+        'Golden-seared fillets nestled in rich citrus-saffron butter sauce, finished with fresh lemon wheels and bell pepper julienne in gold-trim chafing service.',
     },
     {
       id: 'gal-3',
-      title: 'Executive Summit Culinary Spread',
+      title: 'Spiced Braised Meat & Bell Pepper Chafing Spread',
       category: 'Corporate',
-      location: 'Westlands, Nairobi',
-      aspect: 'square',
-      image:
-        'https://images.unsplash.com/photo-1555244162-803834f70033?auto=format&fit=crop&w=1200&q=82&fm=webp',
-      description: 'Multi-station international buffet crafted for 180 regional banking executives.',
+      location: 'Westlands Executive Summit, Nairobi',
+      aspect: 'tall',
+      image: '/images/banquet-spiced-braised-meat.jpg',
+      description:
+        'Slow-braised signature cuts coated in bold spiced tomato-herb reduction, served piping hot from our polished banquet chafers.',
     },
     {
       id: 'gal-4',
-      title: 'Seven-Course Chef’s Tasting Table',
+      title: 'Crispy Golden Bites Over Wild Greens & Chili-Aioli',
       category: 'Private Dining',
-      location: 'Muthaiga Residence',
-      aspect: 'tall',
-      image:
-        'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=1200&q=82&fm=webp',
-      description: 'Intimate private anniversary dinner plated live by Chef Daniel Evans.',
+      location: 'Lavington Tasting Table, Nairobi',
+      aspect: 'square',
+      image: '/images/plated-croquettes-greens.jpg',
+      description:
+        'Fine-dining stoneware starter pairing crispy golden bites with peppery rocket, baby greens, and smoked chili-aioli swoosh.',
     },
     {
       id: 'gal-5',
-      title: 'Open-Fire Live Grilling Theatre',
-      category: 'BBQ',
-      location: 'Great Rift Valley Retreat, Naivasha',
-      aspect: 'wide',
-      image:
-        'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=1200&q=82&fm=webp',
-      description: 'Charcoal-smoked skewers, glazed ribs, and live chef flames under the stars.',
+      title: 'Parmesan-Herb Arancini Cone & Saffron Dip',
+      category: 'Events & Canapés',
+      location: 'Runda Cocktail Reception, Nairobi',
+      aspect: 'tall',
+      image: '/images/gourmet-arancini-cone.jpg',
+      description:
+        'Crunchy parmesan-dusted arancini served cocktail-style with bright saffron-herb dipping sauce for vibrant celebrations.',
     },
     {
       id: 'gal-6',
-      title: 'Champagne Toast & Celebration Service',
-      category: 'Weddings',
-      location: 'Windsor Golf & Country Club',
-      aspect: 'square',
-      image:
-        'https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=1200&q=82&fm=webp',
-      description: 'Cocktail hour canapés and chilled bubbly service for 300 jubilant guests.',
-    },
-    {
-      id: 'gal-7',
-      title: 'Seared Prime Ribeye Plated to Order',
-      category: 'BBQ',
-      location: 'Kitisuru Private Soirée',
-      aspect: 'tall',
-      image:
-        'https://images.unsplash.com/photo-1558030006-450675393462?auto=format&fit=crop&w=1200&q=82&fm=webp',
-      description: 'Medium-rare flame-kissed cuts finished with smoked Maldon sea salt.',
-    },
-    {
-      id: 'gal-8',
-      title: 'Diplomatic Gala Reception & Dining',
+      title: 'Artisanal Avocado & Poached Egg Sourdough Brunch',
       category: 'Corporate',
-      location: 'Gigiri, Nairobi',
-      aspect: 'wide',
-      image:
-        'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=1200&q=82&fm=webp',
-      description: 'High-protocol hospitality and bespoke dietary dining for international delegates.',
-    },
-    {
-      id: 'gal-9',
-      title: 'Candlelit Botanical Bridal Setting',
-      category: 'Weddings',
-      location: 'Limuru Tea Estates',
-      aspect: 'tall',
-      image:
-        'https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=1200&q=82&fm=webp',
-      description: 'Romantic table curation with warm candlelight, crystal stemware & linen.',
-    },
-    {
-      id: 'gal-10',
-      title: 'Artisanal Seafood & Citrus Gastronomy',
-      category: 'Private Dining',
-      location: 'Lavington Penthouse',
+      location: 'Upper Hill Executive Breakfast, Nairobi',
       aspect: 'square',
-      image:
-        'https://images.unsplash.com/photo-1559847844-5315695dadae?auto=format&fit=crop&w=1200&q=82&fm=webp',
-      description: 'Coastal Kenyan prawns and saffron reduction served course-by-course.',
-    },
-    {
-      id: 'gal-11',
-      title: 'Gourmet Platter & Grazing Experience',
-      category: 'Corporate',
-      location: 'Upper Hill Executive Lounge',
-      aspect: 'wide',
-      image:
-        'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=1200&q=82&fm=webp',
-      description: 'Vibrant chef-crafted sharing boards for corporate product launches.',
-    },
-    {
-      id: 'gal-12',
-      title: 'Joyful Guests & Signature Hospitality',
-      category: 'Private Dining',
-      location: 'Kilimani Courtyard',
-      aspect: 'wide',
-      image:
-        'https://images.unsplash.com/photo-1528605248644-14dd04022da1?auto=format&fit=crop&w=1200&q=82&fm=webp',
-      description: 'Warm laughter, clinking glasses, and memorable plates shared late into the night.',
-    },
-    {
-      id: 'gal-13',
-      title: 'Evening Mixology & Ember Cocktails',
-      category: 'Corporate',
-      location: 'Riverside Drive, Nairobi',
-      aspect: 'tall',
-      image:
-        'https://images.unsplash.com/photo-1470337458703-46ad1756a187?auto=format&fit=crop&w=1200&q=82&fm=webp',
-      description: 'Smoked passionfruit old fashioneds and gold-dusted signature mocktails.',
-    },
-    {
-      id: 'gal-14',
-      title: 'Live Kitchen Flames & Chef Brigade',
-      category: 'BBQ',
-      location: 'Karen Country Club',
-      aspect: 'square',
-      image:
-        'https://images.unsplash.com/photo-1600565193348-f74bd3c7ccdf?auto=format&fit=crop&w=1200&q=82&fm=webp',
-      description: 'High-heat culinary precision bringing energy and aroma to every event.',
-    },
-    {
-      id: 'gal-15',
-      title: 'Golden Hour Garden Celebration',
-      category: 'Weddings',
-      location: 'Ridgeways Gardens',
-      aspect: 'wide',
-      image:
-        'https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?auto=format&fit=crop&w=1200&q=82&fm=webp',
-      description: 'Chandeliers, warm gold drapery, and three hundred delighted wedding guests.',
-    },
-    {
-      id: 'gal-16',
-      title: 'Decadent Artisanal Dessert Finale',
-      category: 'Private Dining',
-      location: 'Nyari Estate, Nairobi',
-      aspect: 'square',
-      image:
-        'https://images.unsplash.com/photo-1551024601-bec78aea704b?auto=format&fit=crop&w=1200&q=82&fm=webp',
-      description: 'Hand-crafted patisserie paired with single-origin Kenyan AA espresso.',
+      image: '/images/gourmet-avocado-poached-eggs.jpg',
+      description:
+        'Chargrilled sourdough topped with smashed Kenyan avocado, sautéed greens, soft-poached eggs, chili oil swoosh, and freshly brewed Kenyan tea.',
     },
   ],
 
@@ -372,7 +260,7 @@ export const SITE_CONFIG = {
     {
       question: 'What are your deposit and payment terms?',
       answer:
-        'To lock in your event date and brigade, we require either a 50% deposit upon booking or 100% full payment upfront. For half-payment bookings, the remaining 50% balance is due no later than 3 days before the event date. We accept M-Pesa STK Push, M-Pesa Buy Goods Till, PayPal (USD equivalent), and local Bank Transfer.',
+        'To lock in your event date and brigade, we require either a 50% deposit upon booking or 100% full payment upfront. For half-payment bookings, the remaining 50% balance is due no later than 3 days before the event date. We support M-Pesa STK Push, M-Pesa Buy Goods Till, and PayPal (USD equivalent), with direct online Bank Transfer coming soon.',
     },
     {
       question: 'What is your cancellation and rescheduling policy?',
@@ -542,9 +430,8 @@ export const SITE_CONFIG = {
       occasion: 'Wedding Reception',
       guests: 280,
       location: 'Karen, Nairobi',
-      highlight: '4-course Swahili-Continental banquet, bridal VIP service & gold tableware',
-      image:
-        'https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=1200&q=82&fm=webp',
+      highlight: 'Pan-seared lemon-saffron fish, gold chafing service & bridal VIP dining',
+      image: '/images/banquet-seared-fish-chafing.jpg',
     },
     {
       id: 'spot-westlands-summit',
@@ -553,20 +440,18 @@ export const SITE_CONFIG = {
       occasion: 'Corporate Gala / Retreat',
       guests: 180,
       location: 'Westlands, Nairobi',
-      highlight: 'Multi-station international spread, Halal/Vegan segregation & live barista bar',
-      image:
-        'https://images.unsplash.com/photo-1555244162-803834f70033?auto=format&fit=crop&w=1200&q=82&fm=webp',
+      highlight: 'Spiced braised meat spread, Halal/Vegan segregation & punctual buffet setup',
+      image: '/images/banquet-spiced-braised-meat.jpg',
     },
     {
-      id: 'spot-runda-bbq',
-      title: 'Runda Acacia Live-Fire Garden Soirée',
-      serviceId: 'outdoor-bbq',
+      id: 'spot-runda-cocktail',
+      title: 'Runda Private Garden Tasting & Canapés',
+      serviceId: 'custom-event-hosting',
       occasion: 'Birthday Celebration',
       guests: 65,
       location: 'Runda Estate, Nairobi',
-      highlight: 'Live tomahawk carving station, signature nyama choma & smoked craft mocktails',
-      image:
-        'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=1200&q=82&fm=webp',
+      highlight: 'Parmesan-herb arancini cones, plated starters & bespoke cocktail pairing',
+      image: '/images/gourmet-arancini-cone.jpg',
     },
   ],
 

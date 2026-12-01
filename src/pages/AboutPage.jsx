@@ -13,6 +13,7 @@ import { SITE_CONFIG } from '../config/config';
 import SectionHeading from '../components/SectionHeading';
 import Reveal from '../components/Reveal';
 import SafeImage from '../components/SafeImage';
+import FounderCrestCard from '../components/FounderCrestCard';
 
 const PILLARS = [
   {
@@ -83,27 +84,9 @@ export default function AboutPage() {
               <div className="relative">
                 {/* Outer gold frame only on sm+ so it never bleeds past mobile edges */}
                 <div className="hidden sm:block absolute -inset-2.5 rounded-[1.75rem] border border-[#D4AF37]/30 pointer-events-none" />
-                <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl border border-[#D4AF37]/45 bg-[#141210] shadow-2xl">
-                  <SafeImage
-                    src={images.about.chefPortrait}
-                    alt={`${brand.founderName}, ${brand.founderTitle}`}
-                    loading="eager"
-                    className="h-[260px] sm:h-[360px] lg:h-[390px] w-full object-cover object-top"
-                  />
-                  {/* Mobile overlaid founder plaque inside image frame */}
-                  <div className="sm:hidden absolute inset-0 bg-gradient-to-t from-[#0A0A0A] via-[#0A0A0A]/25 to-transparent" />
-                  <div className="sm:hidden absolute inset-x-3 bottom-3 flex items-center justify-between rounded-xl border border-[#D4AF37]/40 bg-[#0A0A0A]/85 px-4 py-2.5 backdrop-blur-md">
-                    <div>
-                      <p className="text-base font-semibold text-[#F3DA82]">{brand.founderName}</p>
-                      <p className="text-[10px] uppercase tracking-[0.18em] text-white/65">
-                        {brand.founderTitle}
-                      </p>
-                    </div>
-                    <Flame className="h-5 w-5 shrink-0 text-[#C8102E]" />
-                  </div>
-                </div>
+                <FounderCrestCard variant="about" loading="eager" />
 
-                {/* Desktop nameplate below portrait */}
+                {/* Desktop nameplate below founder showcase */}
                 <div className="hidden sm:flex mt-3 items-center justify-between rounded-2xl border border-white/10 bg-[#141210] px-4 py-3">
                   <div>
                     <p className="text-base font-semibold text-[#F3DA82]">{brand.founderName}</p>
@@ -267,7 +250,7 @@ export default function AboutPage() {
               <div className="overflow-hidden rounded-2xl border border-white/10">
                 <SafeImage
                   src={images.about.kitchenAction}
-                  alt="Live flames in Dynamite Signature kitchen"
+                  alt="Spiced braised meat chafing spread by Dynamite Signature"
                   loading="lazy"
                   className="h-36 sm:h-52 lg:h-56 w-full object-cover"
                 />

@@ -8,8 +8,6 @@ import LightboxModal from '../components/LightboxModal';
 import SafeImage from '../components/SafeImage';
 import EventHighlightsStrip from '../components/EventHighlightsStrip';
 
-const CATEGORIES = ['All', 'Weddings', 'Corporate', 'BBQ', 'Private Dining'];
-
 const ASPECT_HEIGHTS = {
   tall: 'h-48 sm:h-60',
   wide: 'h-32 sm:h-40',
@@ -22,6 +20,16 @@ export default function GalleryPage() {
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [lightboxIdx, setLightboxIdx] = useState(null);
   const [showAllMobile, setShowAllMobile] = useState(false);
+
+  const categories = useMemo(() => {
+    const unique = [];
+    SITE_CONFIG.gallery.forEach((item) => {
+      if (item.category && !unique.includes(item.category)) {
+        unique.push(item.category);
+      }
+    });
+    return ['All', ...unique];
+  }, []);
 
   const filteredItems = useMemo(() => {
     if (selectedCategory === 'All') return SITE_CONFIG.gallery;
@@ -37,6 +45,7 @@ export default function GalleryPage() {
   }, []);
 
   const remainingMobileCount = Math.max(0, filteredItems.length - MOBILE_INITIAL_COUNT);
+  const useBalancedGrid = filteredItems.length <= 6;
 
   return (
     <div className="bg-[#0A0A0A] pt-20 sm:pt-24 pb-16 text-white">
@@ -48,7 +57,7 @@ export default function GalleryPage() {
               eyebrow="Culinary Showcase"
               title="The Dynamite"
               highlight="Signature Gallery"
-              subtitle="Candlelit Karen weddings, executive corporate spreads, live acacia-fire BBQ, and intimate private dining across Nairobi."
+              subtitle="Authentic plates, gold-trim chafing banquets, artisan canapés, and signature catering craft from our Nairobi kitchen."
             />
           </Reveal>
 
@@ -58,7 +67,7 @@ export default function GalleryPage() {
             role="tablist"
             aria-label="Gallery categories"
           >
-            {CATEGORIES.map((category) => {
+            {categories.map((category) => {
               const active = selectedCategory === category;
               return (
                 <button
@@ -94,15 +103,65 @@ export default function GalleryPage() {
         {/* Signature Past Events Spotlight */}
         <EventHighlightsStrip />
 
-        {/* 2-Col Masonry on Mobile -> 3-Col Tablet -> 4-Col Editorial Masonry on Laptop */}
+        {/* Live Cooking Reel Feature */}
+        {SITE_CONFIG.images.about.chefActionVideo && (
+          <section aria-label="Chef Daniel Evans live cooking reel" className="mb-10 sm:mb-12">
+            <div className="overflow-hidden rounded-3xl border border-[#D4AF37]/35 bg-[#141210] shadow-2xl grid grid-cols-1 md:grid-cols-12 items-center">
+              <div className="md:col-span-5 bg-black">
+                <video
+                  src={SITE_CONFIG.images.about.chefActionVideo}
+                  poster={SITE_CONFIG.images.about.chefActionPoster || undefined}
+                  controls
+                  playsInline
+                  preload="metadata"
+                  className="w-full max-h-[420px] object-cover object-top"
+                />
+              </div>
+              <div className="md:col-span-7 p-6 sm:p-8 lg:p-10 space-y-3.5">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#C8102E]/45 bg-[#C8102E]/15 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-rose-200">
+                  <Flame className="h-3.5 w-3.5 text-[#D4AF37]" />
+                  <span>Live Culinary Theatre</span>
+                </span>
+                <h2 className="text-2xl sm:text-3xl font-semibold text-white leading-tight">
+                  Watch {SITE_CONFIG.brand.founderName}{' '}
+                  <span className="text-gold-gradient italic">Cook Live On Site</span>
+                </h2>
+                <p className="text-xs sm:text-sm text-white/70 leading-relaxed">
+                  From live outdoor pasta and sauté stations to open-fire roasting and bespoke
+                  plating, our uniformed culinary brigade brings five-star aroma, energy, and
+                  precision straight to your garden, residence, or corporate venue across Nairobi.
+                </p>
+                <div className="pt-2">
+                  <Link
+                    to="/booking"
+                    className="btn-gold inline-flex items-center gap-2 rounded-full px-6 py-3 text-xs sm:text-sm font-semibold"
+                  >
+                    <span>Book a Live Cooking Station</span>
+                    <ArrowRight className="h-4 w-4" />
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* Balanced Editorial Grid for Curated Collections (<=6) -> 4-Col Masonry for Larger Galleries */}
         <section aria-label="Photography gallery">
-          <div className="columns-2 gap-2.5 space-y-2.5 sm:gap-4 sm:space-y-4 md:columns-3 lg:columns-4">
+          <div
+            className={
+              useBalancedGrid
+                ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5'
+                : 'columns-2 gap-2.5 space-y-2.5 sm:gap-4 sm:space-y-4 md:columns-3 lg:columns-4'
+            }
+          >
             {filteredItems.map((item, idx) => {
               const hideOnMobile = !showAllMobile && idx >= MOBILE_INITIAL_COUNT;
               return (
                 <div
                   key={item.id}
-                  className={`break-inside-avoid ${hideOnMobile ? 'hidden sm:block' : 'block'}`}
+                  className={`${useBalancedGrid ? '' : 'break-inside-avoid'} ${
+                    hideOnMobile ? 'hidden sm:block' : 'block'
+                  }`}
                 >
                   <button
                     type="button"
@@ -114,7 +173,9 @@ export default function GalleryPage() {
                       alt={item.title}
                       loading="lazy"
                       className={`w-full object-cover transition duration-700 group-hover:scale-108 ${
-                        ASPECT_HEIGHTS[item.aspect] || 'h-40 sm:h-48'
+                        useBalancedGrid
+                          ? 'h-60 sm:h-72 lg:h-76'
+                          : ASPECT_HEIGHTS[item.aspect] || 'h-40 sm:h-48'
                       }`}
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/25 to-transparent opacity-85 transition duration-300 group-hover:opacity-95" />

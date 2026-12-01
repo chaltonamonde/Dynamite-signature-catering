@@ -59,6 +59,13 @@ async function apiRequest(url, options = {}) {
 }
 
 /**
+ * 0. LIVE GATEWAY STATUS CHECK (Determines Live vs Virtual Test Mode)
+ */
+export async function fetchGatewayStatus() {
+  return apiRequest('/api/health', { method: 'GET' });
+}
+
+/**
  * 1. CREATE AUTHORITATIVE SERVER-PRICED BOOKING OR QUOTE REQUEST
  */
 export async function createServerBooking(draft, paymentPlan = 'half') {
@@ -156,7 +163,12 @@ export async function pollMpesaStkStatus({
 /**
  * 3. M-PESA BUY GOODS TILL CODE SUBMISSION
  */
-export async function submitMpesaTillCode({ bookingRef, transactionCode, paymentPlan }) {
+export async function submitMpesaTillCode({
+  bookingRef,
+  transactionCode,
+  paymentPlan,
+  virtualTest = false,
+}) {
   const cleaned = String(transactionCode || '').trim().toUpperCase();
   if (!/^[A-Z0-9]{8,14}$/.test(cleaned)) {
     return {
@@ -172,6 +184,7 @@ export async function submitMpesaTillCode({ bookingRef, transactionCode, payment
       bookingRef,
       transactionCode: cleaned,
       paymentPlan,
+      virtualTest,
     }),
   });
 }
