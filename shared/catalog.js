@@ -29,7 +29,7 @@ export const SERVICES_CATALOG = [
     minGuests: 20,
     quoteEligible: false,
     featured: true,
-    image: '/images/banquet-spiced-braised-meat.jpg',
+    image: '/images/services/service-corporate.jpg',
     highlights: [
       'Executive buffets & individually plated boardroom menus',
       'Artisanal breakfast spreads & barista coffee breaks',
@@ -50,7 +50,7 @@ export const SERVICES_CATALOG = [
     minGuests: 50,
     quoteEligible: false,
     featured: true,
-    image: '/images/banquet-seared-fish-chafing.jpg',
+    image: '/images/services/service-wedding.jpg',
     highlights: [
       'Complimentary menu tasting for confirmed bookings',
       'Custom Swahili, Continental, Pan-African & Fusion courses',
@@ -71,7 +71,7 @@ export const SERVICES_CATALOG = [
     minGuests: 25,
     quoteEligible: false,
     featured: true,
-    image: '/images/banquet-spiced-braised-meat.jpg',
+    image: '/images/services/service-bbq.jpg',
     highlights: [
       'Live charcoal, wood-fire & smoker grill stations',
       'Chef-curated signature rubs, chimichurri & smoked glazes',
@@ -92,7 +92,7 @@ export const SERVICES_CATALOG = [
     minGuests: 2,
     quoteEligible: false,
     featured: true,
-    image: '/images/signature-arancini-hero.jpg',
+    image: '/images/services/service-private-chef.jpg',
     highlights: [
       '5 to 7-course personalized chef’s tasting menus',
       'Optional wine & craft cocktail pairing curation',
@@ -113,7 +113,7 @@ export const SERVICES_CATALOG = [
     minGuests: 15,
     quoteEligible: false,
     featured: false,
-    image: '/images/gourmet-avocado-poached-eggs.jpg',
+    image: '/images/services/service-meal-production.jpg',
     highlights: [
       'Temperature-controlled, punctual Nairobi fleet delivery',
       'Weekly rotating chef menus & macro-balanced options',
@@ -134,7 +134,7 @@ export const SERVICES_CATALOG = [
     minGuests: 1,
     quoteEligible: true,
     featured: false,
-    image: '/images/banquet-seared-fish-chafing.jpg',
+    image: '/images/services/service-consultancy.svg',
     highlights: [
       'Restaurant & hotel pre-opening operational blueprints',
       'Kitchen workflow, HACCP compliance & waste reduction',
@@ -155,7 +155,7 @@ export const SERVICES_CATALOG = [
     minGuests: 1,
     quoteEligible: true,
     featured: false,
-    image: '/images/plated-croquettes-greens.jpg',
+    image: '/images/services/service-menu-development.jpg',
     highlights: [
       'Standardized recipe manuals with exact gram yields',
       'Target food-cost & GP margin engineering spreadsheets',
@@ -176,7 +176,7 @@ export const SERVICES_CATALOG = [
     minGuests: 1,
     quoteEligible: true,
     featured: false,
-    image: '/images/signature-arancini-hero.jpg',
+    image: '/images/services/service-culinary-training.jpg',
     highlights: [
       'Bespoke kitchen brigade upskilling & plating masterclasses',
       'Front-of-house luxury hospitality & wine service coaching',
@@ -197,7 +197,7 @@ export const SERVICES_CATALOG = [
     minGuests: 15,
     quoteEligible: true,
     featured: false,
-    image: '/images/gourmet-arancini-cone.jpg',
+    image: '/images/services/service-custom-events.jpg',
     highlights: [
       'Host birthdays, graduations, ruracio, showers, launches & private parties',
       '100% custom menus, live cooking stations & setups built to your own needs',

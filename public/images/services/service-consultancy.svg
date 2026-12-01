@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900">
+  <defs>
+    <radialGradient id="bgGlow" cx="50%" cy="46%" r="62%">
+      <stop offset="0%" stop-color="#271E12" />
+      <stop offset="50%" stop-color="#120E0B" />
+      <stop offset="100%" stop-color="#070606" />
+    </radialGradient>
+    <radialGradient id="emberGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#D4AF37" stop-opacity="0.28" />
+      <stop offset="55%" stop-color="#C8102E" stop-opacity="0.10" />
+      <stop offset="100%" stop-color="#0A0A0A" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="goldLine" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F8E6A0" />
+      <stop offset="50%" stop-color="#D4AF37" />
+      <stop offset="100%" stop-color="#9A7218" />
+    </linearGradient>
+    <linearGradient id="fadeH" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#D4AF37" stop-opacity="0" />
+      <stop offset="50%" stop-color="#D4AF37" stop-opacity="0.55" />
+      <stop offset="100%" stop-color="#D4AF37" stop-opacity="0" />
+    </linearGradient>
+    <pattern id="blueprintGrid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#D4AF37" stroke-opacity="0.06" stroke-width="1" />
+    </pattern>
+  </defs>
+
+  <!-- Deep Obsidian Luxury Studio Backdrop -->
+  <rect width="1200" height="900" fill="url(#bgGlow)" />
+  <rect width="1200" height="900" fill="url(#blueprintGrid)" />
+  <circle cx="600" cy="420" r="360" fill="url(#emberGlow)" />
+
+  <!-- Architectural Outer Luxury Frame -->
+  <rect x="44" y="44" width="1112" height="812" rx="24" fill="none" stroke="url(#goldLine)" stroke-opacity="0.32" stroke-width="1.5" />
+  <rect x="60" y="60" width="1080" height="780" rx="18" fill="none" stroke="#D4AF37" stroke-opacity="0.14" stroke-width="1" />
+
+  <!-- Subtle Architectural Dining & Kitchen Floorplan Wireframe -->
+  <g stroke="#D4AF37" stroke-opacity="0.16" fill="none" stroke-width="1.2">
+    <rect x="130" y="150" width="260" height="190" rx="8" />
+    <line x1="130" y1="215" x2="390" y2="215" stroke-dasharray="6 6" />
+    <circle cx="215" cy="278" r="28" />
+    <circle cx="305" cy="278" r="28" />
+
+    <rect x="810" y="150" width="260" height="190" rx="8" />
+    <rect x="845" y="185" width="190" height="50" rx="4" />
+    <line x1="845" y1="270" x2="1035" y2="270" stroke-dasharray="5 5" />
+    <line x1="845" y1="305" x2="985" y2="305" stroke-dasharray="5 5" />
+
+    <rect x="130" y="565" width="230" height="170" rx="8" />
+    <path d="M 160 695 L 210 645 L 260 665 L 325 600" stroke="#F3DA82" stroke-opacity="0.35" stroke-width="2" />
+    <circle cx="325" cy="600" r="5" fill="#F3DA82" fill-opacity="0.6" />
+
+    <rect x="840" y="565" width="230" height="170" rx="8" />
+    <circle cx="955" cy="650" r="46" />
+    <circle cx="955" cy="650" r="26" stroke-dasharray="4 4" />
+  </g>
+
+  <!-- Central Luxury Hospitality Compass Emblem -->
+  <g transform="translate(600, 415)">
+    <circle r="196" fill="none" stroke="url(#goldLine)" stroke-opacity="0.22" stroke-width="1" stroke-dasharray="4 8" />
+    <circle r="158" fill="#0C0A08" fill-opacity="0.72" stroke="url(#goldLine)" stroke-opacity="0.58" stroke-width="1.8" />
+    <circle r="142" fill="none" stroke="#D4AF37" stroke-opacity="0.22" stroke-width="1" />
+
+    <!-- Compass Cardinal Points -->
+    <polygon points="0,-116 14,-24 0,-36 -14,-24" fill="url(#goldLine)" />
+    <polygon points="0,116 14,24 0,36 -14,24" fill="url(#goldLine)" fill-opacity="0.55" />
+    <polygon points="116,0 24,14 36,0 24,-14" fill="url(#goldLine)" fill-opacity="0.65" />
+    <polygon points="-116,0 -24,14 -36,0 -24,-14" fill="url(#goldLine)" fill-opacity="0.65" />
+
+    <!-- Diagonal Filigree Needles -->
+    <line x1="-68" y1="-68" x2="68" y2="68" stroke="#D4AF37" stroke-opacity="0.35" stroke-width="1.2" />
+    <line x1="68" y1="-68" x2="-68" y2="68" stroke="#D4AF37" stroke-opacity="0.35" stroke-width="1.2" />
+
+    <!-- Center Ember Jewel -->
+    <circle r="24" fill="#14100C" stroke="url(#goldLine)" stroke-width="2" />
+    <polygon points="0,-11 11,0 0,11 -11,0" fill="#C8102E" />
+    <circle r="3.5" fill="#F8E6A0" />
+  </g>
+
+  <!-- Five-Star Luxury Rating Arc Above Emblem -->
+  <g fill="url(#goldLine)" transform="translate(600, 178)">
+    <polygon points="0,-12 3.2,-3.6 12,-3.6 4.8,1.6 7.4,10 0,5 -7.4,10 -4.8,1.6 -12,-3.6 -3.2,-3.6" transform="translate(-84, 14) scale(0.75)" />
+    <polygon points="0,-12 3.2,-3.6 12,-3.6 4.8,1.6 7.4,10 0,5 -7.4,10 -4.8,1.6 -12,-3.6 -3.2,-3.6" transform="translate(-42, 4) scale(0.85)" />
+    <polygon points="0,-12 3.2,-3.6 12,-3.6 4.8,1.6 7.4,10 0,5 -7.4,10 -4.8,1.6 -12,-3.6 -3.2,-3.6" transform="translate(0, 0) scale(1.05)" />
+    <polygon points="0,-12 3.2,-3.6 12,-3.6 4.8,1.6 7.4,10 0,5 -7.4,10 -4.8,1.6 -12,-3.6 -3.2,-3.6" transform="translate(42, 4) scale(0.85)" />
+    <polygon points="0,-12 3.2,-3.6 12,-3.6 4.8,1.6 7.4,10 0,5 -7.4,10 -4.8,1.6 -12,-3.6 -3.2,-3.6" transform="translate(84, 14) scale(0.75)" />
+  </g>
+
+  <!-- Bottom Decorative Editorial Hairlines -->
+  <rect x="260" y="688" width="680" height="1.5" fill="url(#fadeH)" />
+  <rect x="380" y="718" width="440" height="1" fill="url(#fadeH)" opacity="0.6" />
+</svg>
