@@ -1,4 +1,5 @@
 import { requireMethod, sendJson } from './_lib/http.js';
+import { hasDatabaseConfig } from './_lib/db.js';
 
 /**
  * Public uptime & readiness probe (returns strictly booleans — never secret values).
@@ -13,7 +14,7 @@ export default async function handler(req, res) {
     service: 'dynamite-signature-catering',
     timestamp: new Date().toISOString(),
     configured: {
-      database: has('SUPABASE_URL') && has('SUPABASE_SERVICE_ROLE_KEY'),
+      database: hasDatabaseConfig(),
       email: has('RESEND_API_KEY'),
       adminAuth:
         has('ADMIN_EMAIL') && has('ADMIN_PASSWORD_HASH') && has('ADMIN_SESSION_SECRET'),

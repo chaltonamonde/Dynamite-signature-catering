@@ -6,7 +6,7 @@ import {
   logPaymentEvent,
   updateBookingByRef,
   uploadPaymentProof,
-} from '../_lib/supabase.js';
+} from '../_lib/db.js';
 import { sendBookingNotifications } from '../_lib/email.js';
 
 const ALLOWED_MIME_TYPES = new Set([

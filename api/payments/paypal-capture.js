@@ -5,7 +5,7 @@ import {
   getBookingByRef,
   logPaymentEvent,
   updateBookingByRef,
-} from '../_lib/supabase.js';
+} from '../_lib/db.js';
 import { sendBookingNotifications } from '../_lib/email.js';
 
 function getPayPalConfig() {

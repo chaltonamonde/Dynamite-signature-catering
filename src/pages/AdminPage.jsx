@@ -693,9 +693,14 @@ export default function AdminPage() {
                               </p>
                             )}
                             {booking.proofFileName && (
-                              <p className="text-[11px] text-emerald-300 truncate max-w-[160px]">
-                                Proof: {booking.proofFileName}
-                              </p>
+                              <a
+                                href={`/api/admin/proof?ref=${encodeURIComponent(booking.ref)}`}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="block text-[11px] text-emerald-300 underline hover:text-emerald-200 truncate max-w-[160px]"
+                              >
+                                View Proof: {booking.proofFileName}
+                              </a>
                             )}
                           </td>
 

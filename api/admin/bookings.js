@@ -7,7 +7,7 @@ import {
   listAllBookings,
   logPaymentEvent,
   updateBookingByRef,
-} from '../_lib/supabase.js';
+} from '../_lib/db.js';
 import { sendBookingNotifications } from '../_lib/email.js';
 
 export default async function handler(req, res) {

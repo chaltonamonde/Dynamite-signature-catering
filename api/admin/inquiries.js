@@ -1,6 +1,6 @@
 import { cleanText, readJsonBody, requireMethod, sendJson } from '../_lib/http.js';
 import { requireAdmin } from '../_lib/auth.js';
-import { ConfigError, listAllInquiries, updateInquiryStatus } from '../_lib/supabase.js';
+import { ConfigError, listAllInquiries, updateInquiryStatus } from '../_lib/db.js';
 
 const VALID_STATUSES = new Set(['New', 'Replied', 'Closed']);
 

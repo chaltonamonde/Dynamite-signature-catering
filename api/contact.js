@@ -6,7 +6,7 @@ import {
   requireMethod,
   sendJson,
 } from './_lib/http.js';
-import { ConfigError, insertInquiry } from './_lib/supabase.js';
+import { ConfigError, insertInquiry } from './_lib/db.js';
 import { sendContactNotifications } from './_lib/email.js';
 import { enforceRateLimit } from './_lib/rateLimit.js';
 

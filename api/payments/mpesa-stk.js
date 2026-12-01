@@ -5,7 +5,7 @@ import {
   getBookingByRef,
   logPaymentEvent,
   updateBookingByRef,
-} from '../_lib/supabase.js';
+} from '../_lib/db.js';
 
 function getDarajaConfig() {
   const consumerKey = (process.env.MPESA_CONSUMER_KEY || '').trim();

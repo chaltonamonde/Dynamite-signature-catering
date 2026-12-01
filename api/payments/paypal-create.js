@@ -5,7 +5,7 @@ import {
   getBookingByRef,
   logPaymentEvent,
   updateBookingByRef,
-} from '../_lib/supabase.js';
+} from '../_lib/db.js';
 
 function getPayPalConfig() {
   const clientId = (process.env.PAYPAL_CLIENT_ID || '').trim();

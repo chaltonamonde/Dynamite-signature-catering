@@ -13,7 +13,7 @@ import {
   generateServerBookingRef,
   getBookingByRef,
   insertBooking,
-} from './_lib/supabase.js';
+} from './_lib/db.js';
 import { sendBookingNotifications } from './_lib/email.js';
 import { enforceRateLimit } from './_lib/rateLimit.js';
 

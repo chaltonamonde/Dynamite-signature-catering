@@ -4,7 +4,7 @@
 > Led by **Chef Daniel Evans** (Founder & Managing Director) — Nairobi, Kenya.  
 > *"Eat Well. Live Well."*
 
-A luxury, responsive React 19 + Tailwind CSS v4 web application with Vercel Serverless Functions (`/api/*`), Supabase PostgreSQL & Storage, and Resend transactional email for Nairobi's premier catering, live BBQ, private chef, custom event hosting, and hospitality consultancy brand.
+A luxury, responsive React 19 + Tailwind CSS v4 web application with Vercel Serverless Functions (`/api/*`), Neon Serverless PostgreSQL (`$0/mo` via Vercel Storage), and Resend transactional email for Nairobi's premier catering, live BBQ, private chef, custom event hosting, and hospitality consultancy brand.
 
 ---
 
@@ -43,13 +43,13 @@ npm run build
 
 ---
 
-## Production Setup Checklist (Vercel + Supabase + Resend)
+## Production Setup Checklist (Vercel + Neon Postgres + Resend)
 
-1. **Supabase Database & Storage:**
-   - Run `supabase/schema.sql` once in **Supabase → SQL Editor** to create `bookings`, `payment_events`, `inquiries`, atomic `next_booking_ref()`, and strict RLS policies.
-   - Create a **Private** Storage bucket named `payment-proofs` in **Supabase → Storage**.
+1. **Free Neon Postgres Database (`$0/mo`, inside Vercel):**
+   - Open **Vercel Dashboard → Storage → Create Database → Neon (Free)** and connect it to `dynamite-signature-catering`.
+   - Vercel automatically injects `DATABASE_URL`, and `api/_lib/db.js` automatically creates all tables (`bookings`, `payment_events`, `inquiries`, `payment_proofs`) on first request! (Reference schema also available in `db/schema.sql`.)
 2. **Vercel Environment Variables:**
-   - Configure all server & public `VITE_*` variables listed in `.env.example` inside **Vercel Project Settings → Environment Variables** (`SUPABASE_*`, `ADMIN_*`, `RESEND_API_KEY`, `MPESA_*`, `PAYPAL_*`, `VITE_MPESA_TILL_NUMBER`, `VITE_BANK_*`, `VITE_SOCIAL_*`).
+   - Configure all server & public `VITE_*` variables listed in `.env.example` inside **Vercel Project Settings → Environment Variables** (`ADMIN_*`, `RESEND_API_KEY`, `MPESA_*`, `PAYPAL_*`, `VITE_MPESA_TILL_NUMBER`, `VITE_BANK_*`, `VITE_SOCIAL_*`).
 3. **Brand Photography & Custom Domain:**
    - Replace the Unsplash photography URLs in `src/config/config.js` and `shared/catalog.js` with official Dynamite Signature photos.
    - Connect your custom domain in Vercel and update `VITE_SITE_URL`, `public/robots.txt`, `public/sitemap.xml`, and `index.html`.
