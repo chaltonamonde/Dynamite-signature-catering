@@ -1,5 +1,7 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
+  AlertCircle,
   CheckCircle2,
   Clock,
   Loader2,
@@ -34,25 +36,50 @@ export default function ContactPage() {
     phone: '',
     topic: INQUIRY_TYPES[0],
     message: '',
+    website: '',
   });
   const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
   const [submittedTicket, setSubmittedTicket] = useState(null);
+  const [privacyAccepted, setPrivacyAccepted] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setSubmitError('');
+
+    const phoneDigits = String(form.phone || '').replace(/\D/g, '');
+    if (phoneDigits.length < 9 || phoneDigits.length > 15) {
+      setSubmitError('Please enter a valid phone / WhatsApp number (9–15 digits).');
+      return;
+    }
+    if (form.message.trim().length < 10) {
+      setSubmitError('Please share at least 10 characters about your event or inquiry.');
+      return;
+    }
+    if (!privacyAccepted) {
+      setSubmitError('Please confirm that you agree to our Privacy Policy before submitting.');
+      return;
+    }
+
     setSubmitting(true);
-    // TODO: Wire submitContactInquiry in src/services/paymentHandlers.js to Resend / Backend API
     const result = await submitContactInquiry(form);
     setSubmitting(false);
     if (result.ok) {
       setSubmittedTicket(result.ticketId);
+      setPrivacyAccepted(false);
       setForm({
         name: '',
         email: '',
         phone: '',
         topic: INQUIRY_TYPES[0],
         message: '',
+        website: '',
       });
+    } else {
+      setSubmitError(
+        result.error ||
+          'We could not send your inquiry right now. Please reach us directly on WhatsApp.'
+      );
     }
   };
 
@@ -93,7 +120,9 @@ export default function ContactPage() {
                   <Phone className="h-4 w-4" />
                 </span>
                 <span className="text-xs font-semibold text-white">Call Desk</span>
-                <span className="text-[10px] text-white/55">0763 645 179</span>
+                <span className="text-[10px] text-white/60">
+                  {brand.phoneDisplay.replace(/^\+254\s?/, '0')}
+                </span>
               </a>
 
               <a
@@ -249,6 +278,26 @@ export default function ContactPage() {
                   </div>
                 ) : (
                   <form onSubmit={handleSubmit} className="mt-5 space-y-4 sm:space-y-3.5">
+                    {submitError && (
+                      <div
+                        role="alert"
+                        className="flex items-start gap-2.5 rounded-xl border border-[#C8102E]/60 bg-[#C8102E]/15 p-3.5 text-xs text-rose-100"
+                      >
+                        <AlertCircle className="h-4 w-4 shrink-0 text-[#C8102E] mt-0.5" />
+                        <span>{submitError}</span>
+                      </div>
+                    )}
+                    {/* Silent bot honeypot field */}
+                    <input
+                      type="text"
+                      name="website"
+                      tabIndex={-1}
+                      autoComplete="off"
+                      aria-hidden="true"
+                      value={form.website}
+                      onChange={(e) => setForm({ ...form, website: e.target.value })}
+                      className="hidden"
+                    />
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                       <div>
                         <label
@@ -343,6 +392,23 @@ export default function ContactPage() {
                         className="w-full lg:h-24 rounded-xl border border-white/15 bg-[#0A0A0A] px-3.5 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#D4AF37] focus:outline-none"
                       />
                     </div>
+
+                    <label className="flex items-start gap-2.5 text-[11px] sm:text-xs text-white/70 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={privacyAccepted}
+                        onChange={(e) => setPrivacyAccepted(e.target.checked)}
+                        className="mt-0.5 rounded accent-[#D4AF37]"
+                      />
+                      <span>
+                        I consent to {brand.shortName} using my details to respond to this inquiry
+                        in accordance with the{' '}
+                        <Link to="/privacy" className="text-[#F3DA82] underline hover:text-white">
+                          Privacy Policy
+                        </Link>
+                        .
+                      </span>
+                    </label>
 
                     <button
                       type="submit"

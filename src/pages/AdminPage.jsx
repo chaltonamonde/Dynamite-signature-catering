@@ -1,12 +1,16 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
+  AlertCircle,
   Calendar,
   CheckCircle2,
   Clock,
   Eye,
   FileText,
+  Loader2,
+  Lock,
+  LogOut,
   MapPin,
-  RotateCcw,
+  RefreshCw,
   Search,
   Shield,
   ShieldCheck,
@@ -14,26 +18,125 @@ import {
   X,
 } from 'lucide-react';
 import { formatKES, getBalanceDueDate } from '../config/config';
-import { useBooking } from '../context/bookingHelpers';
+import {
+  adminLogin,
+  adminLogout,
+  checkAdminSession,
+  fetchAdminBookings,
+  updateAdminBookingStatus,
+} from '../services/paymentHandlers';
 import StatusBadge from '../components/StatusBadge';
 import ReceiptView from '../components/ReceiptView';
 
 const STATUS_FILTERS = ['All', 'Paid', 'Deposit Paid', 'Pending Verification', 'Quote Requested'];
 
-/**
- * MOCK ADMIN DASHBOARD
- * ----------------------------------------------------------------------------
- * TODO: Protect this route with real authentication (JWT / Supabase Auth / NextAuth)
- *       and replace localStorage reads/writes with REST/GraphQL endpoints:
- *       GET /api/admin/bookings
- *       PATCH /api/admin/bookings/:ref/status
- */
 export default function AdminPage() {
-  const { bookings, markBookingAsPaid, verifyDepositPaid, resetDemoBookings } = useBooking();
+  const [authLoading, setAuthLoading] = useState(true);
+  const [authenticated, setAuthenticated] = useState(false);
+  const [adminEmail, setAdminEmail] = useState('');
 
+  // Sign-in form state
+  const [loginEmail, setLoginEmail] = useState('');
+  const [loginPassword, setLoginPassword] = useState('');
+  const [loginSubmitting, setLoginSubmitting] = useState(false);
+  const [loginError, setLoginError] = useState('');
+
+  // Live operations state
+  const [bookings, setBookings] = useState([]);
+  const [dataLoading, setDataLoading] = useState(false);
+  const [actionError, setActionError] = useState('');
+  const [busyRef, setBusyRef] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
   const [search, setSearch] = useState('');
   const [inspectBooking, setInspectBooking] = useState(null);
+
+  const loadBookings = useCallback(async () => {
+    setDataLoading(true);
+    setActionError('');
+    const res = await fetchAdminBookings();
+    setDataLoading(false);
+    if (res.status === 401) {
+      setAuthenticated(false);
+      setBookings([]);
+      return;
+    }
+    if (!res.ok) {
+      setActionError(res.error || 'Could not load bookings from server.');
+      return;
+    }
+    setBookings(Array.isArray(res.bookings) ? res.bookings : []);
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    async function init() {
+      const session = await checkAdminSession();
+      if (!active) return;
+      setAuthLoading(false);
+      if (session.ok && session.authenticated) {
+        setAuthenticated(true);
+        setAdminEmail(session.email || '');
+        loadBookings();
+      }
+    }
+    init();
+    return () => {
+      active = false;
+    };
+  }, [loadBookings]);
+
+  // Escape key closes receipt preview modal cleanly
+  useEffect(() => {
+    if (!inspectBooking) return undefined;
+    const onKey = (e) => {
+      if (e.key === 'Escape') setInspectBooking(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [inspectBooking]);
+
+  const handleLogin = async (e) => {
+    e.preventDefault();
+    setLoginError('');
+    setLoginSubmitting(true);
+    const res = await adminLogin(loginEmail, loginPassword);
+    setLoginSubmitting(false);
+
+    if (!res.ok) {
+      setLoginError(res.error || 'Invalid credentials.');
+      return;
+    }
+
+    setAuthenticated(true);
+    setAdminEmail(res.email || loginEmail);
+    setLoginPassword('');
+    loadBookings();
+  };
+
+  const handleLogout = async () => {
+    await adminLogout();
+    setAuthenticated(false);
+    setAdminEmail('');
+    setBookings([]);
+  };
+
+  const handleStatusUpdate = async (ref, action) => {
+    setActionError('');
+    setBusyRef(ref);
+    const res = await updateAdminBookingStatus(ref, action);
+    setBusyRef('');
+
+    if (res.status === 401) {
+      setAuthenticated(false);
+      return;
+    }
+    if (!res.ok || !res.booking) {
+      setActionError(res.error || 'Could not update booking status.');
+      return;
+    }
+
+    setBookings((prev) => prev.map((b) => (b.ref === ref ? res.booking : b)));
+  };
 
   const stats = useMemo(() => {
     const totalBookings = bookings.length;
@@ -77,10 +180,106 @@ export default function AdminPage() {
         b.ref.toLowerCase().includes(q) ||
         b.clientName.toLowerCase().includes(q) ||
         (b.venue || '').toLowerCase().includes(q) ||
-        b.services.some((s) => s.name.toLowerCase().includes(q));
+        (b.services || []).some((s) => s.name.toLowerCase().includes(q));
       return matchesStatus && matchesQuery;
     });
   }, [bookings, statusFilter, search]);
+
+  if (authLoading) {
+    return (
+      <div className="min-h-screen bg-[#0A0A0A] pt-28 flex items-center justify-center text-white">
+        <div className="inline-flex items-center gap-2.5 text-sm text-[#F3DA82]">
+          <Loader2 className="h-5 w-5 animate-spin" />
+          <span>Verifying admin session...</span>
+        </div>
+      </div>
+    );
+  }
+
+  // Server-Enforced Admin Sign-In Gate
+  if (!authenticated) {
+    return (
+      <div className="min-h-screen bg-[#0A0A0A] pt-28 pb-20 px-4 text-white flex items-start justify-center">
+        <div className="w-full max-w-md rounded-3xl border border-[#D4AF37]/35 bg-[#141210] p-6 sm:p-8 shadow-2xl">
+          <div className="text-center">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-[#D4AF37]/40 bg-[#D4AF37]/10 text-[#F3DA82]">
+              <Lock className="h-5 w-5" />
+            </div>
+            <p className="mt-3 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#D4AF37]">
+              Restricted Operations Portal
+            </p>
+            <h1 className="mt-1 text-2xl font-semibold text-white">Admin Sign In</h1>
+            <p className="mt-1 text-xs text-white/60">
+              Authorized Dynamite Signature hospitality staff only.
+            </p>
+          </div>
+
+          {loginError && (
+            <div
+              role="alert"
+              className="mt-5 flex items-start gap-2.5 rounded-xl border border-[#C8102E]/60 bg-[#C8102E]/15 p-3.5 text-xs text-rose-100"
+            >
+              <AlertCircle className="h-4 w-4 shrink-0 text-[#C8102E] mt-0.5" />
+              <span>{loginError}</span>
+            </div>
+          )}
+
+          <form onSubmit={handleLogin} className="mt-5 space-y-4">
+            <div>
+              <label
+                htmlFor="admin-email"
+                className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.16em] text-[#D4AF37]"
+              >
+                Staff Email
+              </label>
+              <input
+                id="admin-email"
+                type="email"
+                required
+                autoComplete="username"
+                placeholder="chef-danielevans@hotmail.com"
+                value={loginEmail}
+                onChange={(e) => setLoginEmail(e.target.value)}
+                className="w-full rounded-xl border border-white/15 bg-[#0A0A0A] px-3.5 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#D4AF37] focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="admin-password"
+                className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.16em] text-[#D4AF37]"
+              >
+                Password
+              </label>
+              <input
+                id="admin-password"
+                type="password"
+                required
+                autoComplete="current-password"
+                placeholder="Enter admin password"
+                value={loginPassword}
+                onChange={(e) => setLoginPassword(e.target.value)}
+                className="w-full rounded-xl border border-white/15 bg-[#0A0A0A] px-3.5 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#D4AF37] focus:outline-none"
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={loginSubmitting}
+              className="btn-gold w-full inline-flex items-center justify-center gap-2 rounded-full py-3 text-sm disabled:opacity-60"
+            >
+              {loginSubmitting ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Shield className="h-4 w-4" />
+              )}
+              <span>{loginSubmitting ? 'Signing In...' : 'Sign In to Admin Portal'}</span>
+            </button>
+          </form>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-[#0A0A0A] pt-20 sm:pt-24 pb-24 sm:pb-16 text-white">
@@ -91,17 +290,8 @@ export default function AdminPage() {
             <div className="flex items-center justify-between gap-2 md:justify-start">
               <div className="inline-flex items-center gap-1.5 rounded-full border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-3 py-1 text-[10px] sm:text-[11px] font-semibold tracking-widest text-[#F3DA82] uppercase">
                 <Shield className="h-3 w-3" />
-                <span>Admin Portal &bull; Live Sync</span>
+                <span>Admin Portal &bull; {adminEmail}</span>
               </div>
-
-              <button
-                type="button"
-                onClick={resetDemoBookings}
-                className="md:hidden inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#141210] px-3 py-1 text-[11px] font-medium text-white/75 hover:border-[#D4AF37] hover:text-[#F3DA82] transition"
-              >
-                <RotateCcw className="h-3 w-3" />
-                <span>Reset</span>
-              </button>
             </div>
 
             <h1 className="mt-2.5 sm:mt-2 text-2xl sm:text-3xl font-semibold text-white leading-tight">
@@ -113,15 +303,36 @@ export default function AdminPage() {
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={resetDemoBookings}
-            className="hidden md:inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#141210] px-3.5 py-2 text-xs font-medium text-white/75 hover:border-[#D4AF37] hover:text-[#F3DA82] transition self-end"
-          >
-            <RotateCcw className="h-3.5 w-3.5" />
-            <span>Reset Demo Data</span>
-          </button>
+          <div className="flex items-center gap-2 self-start md:self-end">
+            <button
+              type="button"
+              onClick={loadBookings}
+              disabled={dataLoading}
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#141210] px-3.5 py-2 text-xs font-medium text-white/80 hover:border-[#D4AF37] hover:text-[#F3DA82] transition disabled:opacity-50"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${dataLoading ? 'animate-spin' : ''}`} />
+              <span>Refresh</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#C8102E]/45 bg-[#C8102E]/15 px-3.5 py-2 text-xs font-medium text-rose-200 hover:bg-[#C8102E] hover:text-white transition"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+              <span>Sign Out</span>
+            </button>
+          </div>
         </div>
+
+        {actionError && (
+          <div
+            role="alert"
+            className="mt-4 flex items-start gap-2.5 rounded-xl border border-[#C8102E]/60 bg-[#C8102E]/15 p-3.5 text-xs text-rose-100"
+          >
+            <AlertCircle className="h-4 w-4 shrink-0 text-[#C8102E] mt-0.5" />
+            <span>{actionError}</span>
+          </div>
+        )}
 
         {/* 2x2 Compact Luxury KPI Grid on Mobile -> Sleek 4-Col Executive Tiles on Laptop */}
         <div className="mt-5 grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5">
@@ -204,11 +415,13 @@ export default function AdminPage() {
           </div>
         </div>
 
-        {/* MOBILE TOUCH-FIRST BOOKING CARDS (Zero Horizontal Scroll below lg:) */}
+        {/* MOBILE TOUCH-FIRST BOOKING CARDS */}
         <div className="mt-5 lg:hidden space-y-3">
           {filteredBookings.length === 0 ? (
             <div className="rounded-2xl border border-white/10 bg-[#141210] py-10 px-4 text-center text-xs text-white/50">
-              No bookings match the current search or status filter.
+              {dataLoading
+                ? 'Loading live bookings...'
+                : 'No bookings match the current search or status filter.'}
             </div>
           ) : (
             filteredBookings.map((booking) => (
@@ -216,20 +429,18 @@ export default function AdminPage() {
                 key={booking.ref}
                 className="rounded-2xl border border-white/10 bg-[#141210] p-4 shadow-xl space-y-3"
               >
-                {/* Header: Ref + Status */}
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-mono text-xs font-bold text-[#F3DA82]">{booking.ref}</span>
                   <StatusBadge status={booking.status} size="sm" />
                 </div>
 
-                {/* Client & Services */}
                 <div>
                   <h2 className="text-base font-semibold text-white leading-snug">
                     {booking.clientName}
                   </h2>
                   <p className="text-xs text-white/55">{booking.phone}</p>
                   <p className="mt-1.5 text-xs font-medium text-white/85">
-                    {booking.services.map((s) => s.name).join(', ')}
+                    {(booking.services || []).map((s) => s.name).join(', ')}
                   </p>
                   {booking.eventOccasion && (
                     <p className="mt-0.5 text-[11px] text-[#F3DA82]">
@@ -248,7 +459,6 @@ export default function AdminPage() {
                   </div>
                 </div>
 
-                {/* Financial 3-Column Mini-Strip */}
                 <div className="grid grid-cols-3 gap-2 rounded-xl border border-white/10 bg-[#0A0A0A] p-2.5 text-center">
                   <div>
                     <p className="text-[9px] uppercase tracking-wider text-white/45">Total</p>
@@ -274,7 +484,6 @@ export default function AdminPage() {
                   </div>
                 </div>
 
-                {/* Payment Metadata */}
                 <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-white/60">
                   <span>
                     Via <strong className="text-white/90">{booking.paymentMethod}</strong>
@@ -290,7 +499,6 @@ export default function AdminPage() {
                   </p>
                 )}
 
-                {/* Touch-Friendly Action Buttons */}
                 <div className="flex flex-wrap items-center gap-2 border-t border-white/10 pt-3">
                   <button
                     type="button"
@@ -305,8 +513,9 @@ export default function AdminPage() {
                     booking.paymentPlan === 'half' && (
                       <button
                         type="button"
-                        onClick={() => verifyDepositPaid(booking.ref)}
-                        className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-full border border-[#D4AF37]/50 bg-[#D4AF37]/15 px-3 py-2 text-xs font-semibold text-[#F3DA82] hover:bg-[#D4AF37] hover:text-black transition"
+                        disabled={busyRef === booking.ref}
+                        onClick={() => handleStatusUpdate(booking.ref, 'verify_deposit')}
+                        className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-full border border-[#D4AF37]/50 bg-[#D4AF37]/15 px-3 py-2 text-xs font-semibold text-[#F3DA82] hover:bg-[#D4AF37] hover:text-black transition disabled:opacity-50"
                       >
                         <ShieldCheck className="h-3.5 w-3.5" />
                         <span>Verify 50%</span>
@@ -316,8 +525,9 @@ export default function AdminPage() {
                   {booking.status !== 'Paid' && (
                     <button
                       type="button"
-                      onClick={() => markBookingAsPaid(booking.ref)}
-                      className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-full bg-emerald-500/20 border border-emerald-400/45 px-3 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-500 hover:text-black transition"
+                      disabled={busyRef === booking.ref}
+                      onClick={() => handleStatusUpdate(booking.ref, 'mark_paid')}
+                      className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-full bg-emerald-500/20 border border-emerald-400/45 px-3 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-500 hover:text-black transition disabled:opacity-50"
                     >
                       <CheckCircle2 className="h-3.5 w-3.5" />
                       <span>Mark Paid</span>
@@ -347,7 +557,9 @@ export default function AdminPage() {
                 {filteredBookings.length === 0 ? (
                   <tr>
                     <td colSpan={6} className="py-10 text-center text-xs text-white/50">
-                      No bookings match the current search or status filter.
+                      {dataLoading
+                        ? 'Loading live bookings...'
+                        : 'No bookings match the current search or status filter.'}
                     </td>
                   </tr>
                 ) : (
@@ -365,7 +577,7 @@ export default function AdminPage() {
 
                       <td className="py-3 px-3.5 align-top max-w-[260px]">
                         <p className="text-xs font-medium text-white/90 leading-snug">
-                          {booking.services.map((s) => s.name).join(', ')}
+                          {(booking.services || []).map((s) => s.name).join(', ')}
                         </p>
                         {booking.eventOccasion && (
                           <p className="mt-0.5 text-[11px] text-[#F3DA82]">
@@ -426,8 +638,9 @@ export default function AdminPage() {
                             booking.paymentPlan === 'half' && (
                               <button
                                 type="button"
-                                onClick={() => verifyDepositPaid(booking.ref)}
-                                className="inline-flex items-center gap-1 rounded-full border border-[#D4AF37]/50 bg-[#D4AF37]/15 px-2.5 py-1 text-[11px] font-semibold text-[#F3DA82] hover:bg-[#D4AF37] hover:text-black transition"
+                                disabled={busyRef === booking.ref}
+                                onClick={() => handleStatusUpdate(booking.ref, 'verify_deposit')}
+                                className="inline-flex items-center gap-1 rounded-full border border-[#D4AF37]/50 bg-[#D4AF37]/15 px-2.5 py-1 text-[11px] font-semibold text-[#F3DA82] hover:bg-[#D4AF37] hover:text-black transition disabled:opacity-50"
                               >
                                 <ShieldCheck className="h-3 w-3" />
                                 <span>Verify 50%</span>
@@ -437,8 +650,9 @@ export default function AdminPage() {
                           {booking.status !== 'Paid' && (
                             <button
                               type="button"
-                              onClick={() => markBookingAsPaid(booking.ref)}
-                              className="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 px-2.5 py-1 text-[11px] font-semibold text-emerald-300 hover:bg-emerald-500 hover:text-black transition"
+                              disabled={busyRef === booking.ref}
+                              onClick={() => handleStatusUpdate(booking.ref, 'mark_paid')}
+                              className="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 px-2.5 py-1 text-[11px] font-semibold text-emerald-300 hover:bg-emerald-500 hover:text-black transition disabled:opacity-50"
                             >
                               <CheckCircle2 className="h-3 w-3" />
                               <span>Mark Paid</span>
@@ -455,11 +669,12 @@ export default function AdminPage() {
         </div>
       </div>
 
-      {/* Receipt Preview Modal inside Admin (Wide Layout for Side-by-Side Receipt + Templates) */}
+      {/* Receipt Preview Modal inside Admin */}
       {inspectBooking && (
         <div
           role="dialog"
           aria-modal="true"
+          aria-label={`Receipt preview for ${inspectBooking.ref}`}
           className="fixed inset-0 z-50 overflow-y-auto bg-black/88 backdrop-blur-md p-3 sm:p-6"
           onClick={() => setInspectBooking(null)}
         >

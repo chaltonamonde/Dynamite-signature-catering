@@ -5,6 +5,7 @@ import { SITE_CONFIG } from '../config/config';
 import SectionHeading from '../components/SectionHeading';
 import Reveal from '../components/Reveal';
 import LightboxModal from '../components/LightboxModal';
+import SafeImage from '../components/SafeImage';
 
 const CATEGORIES = ['All', 'Weddings', 'Corporate', 'BBQ', 'Private Dining'];
 
@@ -104,7 +105,7 @@ export default function GalleryPage() {
                     onClick={() => setLightboxIdx(idx)}
                     className="group relative block w-full overflow-hidden rounded-2xl border border-white/10 bg-[#141210] text-left shadow-xl transition duration-500 hover:border-[#D4AF37]/60 focus:outline-none focus:ring-2 focus:ring-[#D4AF37]"
                   >
-                    <img
+                    <SafeImage
                       src={item.image}
                       alt={item.title}
                       loading="lazy"

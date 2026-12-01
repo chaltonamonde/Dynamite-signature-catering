@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   ArrowRight,
   CalendarCheck2,
@@ -13,6 +13,7 @@ import { SITE_CONFIG, formatKES } from '../config/config';
 import { useBooking } from '../context/bookingHelpers';
 import SectionHeading from '../components/SectionHeading';
 import Reveal from '../components/Reveal';
+import SafeImage from '../components/SafeImage';
 
 const FILTER_GROUPS = [
   {
@@ -42,17 +43,27 @@ const FILTER_GROUPS = [
 
 export default function ServicesPage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const highlightedServiceId = searchParams.get('service') || '';
   const { preselectService } = useBooking();
   const [activeGroup, setActiveGroup] = useState('all');
   const [expandedCards, setExpandedCards] = useState({});
+
+  useEffect(() => {
+    if (!highlightedServiceId) return;
+    const target = document.getElementById(`service-${highlightedServiceId}`);
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }, [highlightedServiceId]);
 
   const filteredServices =
     activeGroup === 'all'
       ? SITE_CONFIG.services
       : SITE_CONFIG.services.filter((svc) => {
-          const group = FILTER_GROUPS.find((g) => g.id === activeGroup);
-          return group?.categories?.includes(svc.category);
-        });
+        const group = FILTER_GROUPS.find((g) => g.id === activeGroup);
+        return group?.categories?.includes(svc.category);
+      });
 
   const handleBookThisService = (serviceId) => {
     preselectService(serviceId);
@@ -91,11 +102,10 @@ export default function ServicesPage() {
                 key={group.id}
                 type="button"
                 onClick={() => setActiveGroup(group.id)}
-                className={`shrink-0 rounded-full px-4 py-2 sm:px-5 sm:py-2 text-xs sm:text-sm font-medium transition ${
-                  activeGroup === group.id
+                className={`shrink-0 rounded-full px-4 py-2 sm:px-5 sm:py-2 text-xs sm:text-sm font-medium transition ${activeGroup === group.id
                     ? 'bg-gold-gradient text-[#0A0A0A] font-semibold shadow-[0_0_20px_rgba(212,175,55,0.4)]'
                     : 'border border-white/15 bg-[#141210] text-white/75 hover:border-[#D4AF37]/50 hover:text-[#F3DA82]'
-                }`}
+                  }`}
               >
                 <span className="sm:hidden">{group.shortLabel}</span>
                 <span className="hidden sm:inline">{group.label}</span>
@@ -113,10 +123,16 @@ export default function ServicesPage() {
               const isExpanded = Boolean(expandedCards[service.id]);
               return (
                 <Reveal key={service.id} delay={(idx % 3) * 55}>
-                  <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#141210] shadow-[0_16px_44px_rgba(0,0,0,0.55)] transition duration-500 hover:-translate-y-1 hover:border-[#D4AF37]/50">
+                  <article
+                    id={`service-${service.id}`}
+                    className={`group flex h-full flex-col overflow-hidden rounded-2xl border bg-[#141210] shadow-[0_16px_44px_rgba(0,0,0,0.55)] transition duration-500 hover:-translate-y-1 hover:border-[#D4AF37]/50 ${highlightedServiceId === service.id
+                        ? 'border-[#D4AF37] ring-1 ring-[#D4AF37]/60'
+                        : 'border-white/10'
+                      }`}
+                  >
                     {/* DESKTOP / TABLET TAILORED HEADER IMAGE (md+) */}
                     <div className="hidden md:block relative h-44 overflow-hidden">
-                      <img
+                      <SafeImage
                         src={service.image}
                         alt={service.name}
                         loading="lazy"
@@ -149,7 +165,7 @@ export default function ServicesPage() {
                       {/* MOBILE COMPACT HORIZONTAL CARD HEADER (Untouched) */}
                       <div className="flex md:hidden items-start gap-3.5">
                         <div className="h-22 w-22 shrink-0 overflow-hidden rounded-xl border border-[#D4AF37]/30 bg-[#0A0A0A]">
-                          <img
+                          <SafeImage
                             src={service.image}
                             alt={service.name}
                             loading="lazy"
@@ -191,9 +207,8 @@ export default function ServicesPage() {
 
                       {/* Description (2-line concise on mobile & 3-line balanced on laptop) */}
                       <p
-                        className={`mt-3 text-xs sm:text-[13px] leading-relaxed text-white/70 ${
-                          isExpanded ? '' : 'line-clamp-2 md:line-clamp-2'
-                        }`}
+                        className={`mt-3 text-xs sm:text-[13px] leading-relaxed text-white/70 ${isExpanded ? '' : 'line-clamp-2 md:line-clamp-2'
+                          }`}
                       >
                         {service.description}
                       </p>
@@ -211,17 +226,15 @@ export default function ServicesPage() {
                             : `What’s included (${service.highlights.length})`}
                         </span>
                         <ChevronDown
-                          className={`h-3.5 w-3.5 transition-transform ${
-                            isExpanded ? 'rotate-180' : ''
-                          }`}
+                          className={`h-3.5 w-3.5 transition-transform ${isExpanded ? 'rotate-180' : ''
+                            }`}
                         />
                       </button>
 
                       {/* Highlights List */}
                       <ul
-                        className={`mt-3 space-y-1.5 flex-1 ${
-                          isExpanded ? 'block' : 'hidden md:block'
-                        }`}
+                        className={`mt-3 space-y-1.5 flex-1 ${isExpanded ? 'block' : 'hidden md:block'
+                          }`}
                       >
                         {service.highlights.map((item) => (
                           <li

@@ -22,6 +22,7 @@ import StatusBadge from './StatusBadge';
 export default function ReceiptView({ booking, onStartNew }) {
   const [templateTab, setTemplateTab] = useState('whatsapp');
   const [copiedKey, setCopiedKey] = useState('');
+  const [copyError, setCopyError] = useState('');
   const [fallbackIssuedAt] = useState(() => new Date().toISOString());
 
   if (!booking) return null;
@@ -34,12 +35,13 @@ export default function ReceiptView({ booking, onStartNew }) {
   });
 
   const handleCopy = async (text, key) => {
+    setCopyError('');
     try {
       await navigator.clipboard.writeText(text);
       setCopiedKey(key);
       setTimeout(() => setCopiedKey(''), 2200);
     } catch {
-      // Fallback ignored
+      setCopyError('Clipboard access was blocked — please select and copy the text box manually.');
     }
   };
 
@@ -381,6 +383,12 @@ export default function ReceiptView({ booking, onStartNew }) {
           </div>
         </div>
 
+        {copyError && (
+          <p role="alert" className="mt-3 text-[11px] text-rose-200">
+            {copyError}
+          </p>
+        )}
+
         {templateTab === 'whatsapp' ? (
           <div className="mt-3.5 space-y-3">
             <pre className="max-h-72 overflow-y-auto whitespace-pre-wrap break-words rounded-xl border border-white/10 bg-[#0A0A0A] p-3.5 text-[11px] sm:text-xs text-white/85 font-mono leading-relaxed">
@@ -441,9 +449,6 @@ export default function ReceiptView({ booking, onStartNew }) {
 
         {/* Footer navigation actions */}
         <div className="mt-5 flex flex-col gap-3 border-t border-white/10 pt-4">
-          <Link to="/admin" className="text-xs text-[#D4AF37] hover:underline">
-            View booking in Admin Dashboard &rarr;
-          </Link>
           <div className="flex gap-2">
             {onStartNew && (
               <button

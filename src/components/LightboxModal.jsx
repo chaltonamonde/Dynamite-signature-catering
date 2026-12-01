@@ -1,12 +1,18 @@
 import { useEffect, useRef } from 'react';
 import { ChevronLeft, ChevronRight, MapPin, X } from 'lucide-react';
+import SafeImage from './SafeImage';
 
 export default function LightboxModal({ items, currentIndex, onClose, onNavigate }) {
   const item = currentIndex !== null ? items[currentIndex] : null;
   const touchStartX = useRef(null);
+  const closeBtnRef = useRef(null);
+  const previousFocusRef = useRef(null);
 
   useEffect(() => {
-    if (!item) return;
+    if (!item) return undefined;
+    previousFocusRef.current = document.activeElement;
+    closeBtnRef.current?.focus();
+
     const onKeyDown = (e) => {
       if (e.key === 'Escape') onClose();
       if (e.key === 'ArrowRight') onNavigate((currentIndex + 1) % items.length);
@@ -17,6 +23,9 @@ export default function LightboxModal({ items, currentIndex, onClose, onNavigate
     return () => {
       window.removeEventListener('keydown', onKeyDown);
       document.body.style.overflow = '';
+      if (previousFocusRef.current instanceof HTMLElement) {
+        previousFocusRef.current.focus();
+      }
     };
   }, [item, currentIndex, items.length, onClose, onNavigate]);
 
@@ -62,6 +71,7 @@ export default function LightboxModal({ items, currentIndex, onClose, onNavigate
             </span>
           </div>
           <button
+            ref={closeBtnRef}
             type="button"
             onClick={onClose}
             aria-label="Close lightbox"
@@ -77,9 +87,10 @@ export default function LightboxModal({ items, currentIndex, onClose, onNavigate
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
         >
-          <img
+          <SafeImage
             src={item.image}
             alt={item.title}
+            loading="eager"
             className="max-h-[55dvh] sm:max-h-[68dvh] w-full object-contain"
           />
 

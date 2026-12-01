@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronDown, Flame, Mail, MapPin, Phone, Shield } from 'lucide-react';
+import { ChevronDown, Flame, Mail, MapPin, Phone } from 'lucide-react';
 import BrandLogo from './BrandLogo';
 import { SITE_CONFIG, getWhatsAppUrl } from '../config/config';
 
@@ -116,7 +116,10 @@ export default function Footer() {
             >
               {services.map((service) => (
                 <li key={service.id}>
-                  <Link to="/services" className="transition hover:text-[#F3DA82]">
+                  <Link
+                    to={`/services?service=${encodeURIComponent(service.id)}`}
+                    className="transition hover:text-[#F3DA82]"
+                  >
                     {service.name}
                   </Link>
                 </li>
@@ -167,18 +170,35 @@ export default function Footer() {
                 WhatsApp Concierge
               </a>
               <Link
-                to="/admin"
-                className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3.5 py-1.5 text-xs text-white/60 transition hover:border-[#D4AF37]/40 hover:text-[#F3DA82]"
+                to="/booking"
+                className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3.5 py-1.5 text-xs text-white/75 transition hover:border-[#D4AF37]/40 hover:text-[#F3DA82]"
               >
-                <Shield className="h-3.5 w-3.5" />
-                Admin Portal
+                Book an Event
               </Link>
             </div>
+
+            {Object.values(brand.socials || {}).some(Boolean) && (
+              <div className="mt-3 flex flex-wrap gap-2 text-[11px] text-white/60">
+                {Object.entries(brand.socials)
+                  .filter(([, url]) => Boolean(url))
+                  .map(([network, url]) => (
+                    <a
+                      key={network}
+                      href={url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="rounded-full border border-white/10 px-2.5 py-1 capitalize transition hover:border-[#D4AF37]/45 hover:text-[#F3DA82]"
+                    >
+                      {network}
+                    </a>
+                  ))}
+              </div>
+            )}
           </div>
         </div>
 
-        {/* Bottom Sign-off */}
-        <div className="mt-8 border-t border-white/10 pt-6 sm:pt-5 flex flex-col sm:flex-row items-center justify-between gap-2.5 sm:gap-4 text-center sm:text-left text-[11px] sm:text-xs text-white/50">
+        {/* Bottom Sign-off & Legal Links */}
+        <div className="mt-8 border-t border-white/10 pt-6 sm:pt-5 flex flex-col sm:flex-row items-center justify-between gap-2.5 sm:gap-4 text-center sm:text-left text-[11px] sm:text-xs text-white/60">
           <p>
             &copy; {CURRENT_YEAR} {brand.shortName}. All rights reserved.
           </p>
@@ -188,9 +208,19 @@ export default function Footer() {
           >
             &ldquo;{brand.footerSignOff}&rdquo;
           </p>
-          <p>
-            Led by {brand.founderName} &bull; {brand.location}
-          </p>
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <Link to="/privacy" className="hover:text-[#F3DA82] transition">
+              Privacy Policy
+            </Link>
+            <span aria-hidden="true">&bull;</span>
+            <Link to="/terms" className="hover:text-[#F3DA82] transition">
+              Terms &amp; Conditions
+            </Link>
+            <span aria-hidden="true" className="hidden lg:inline">
+              &bull;
+            </span>
+            <span className="hidden lg:inline">{brand.location}</span>
+          </div>
         </div>
       </div>
     </footer>

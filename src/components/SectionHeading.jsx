@@ -13,7 +13,7 @@ export default function SectionHeading({
       {eyebrow && (
         <div
           className={`inline-flex items-center gap-2 sm:gap-2.5 text-[10px] sm:text-[11px] font-semibold tracking-[0.16em] sm:tracking-[0.24em] uppercase ${
-            light ? 'text-[#9E771A]' : 'text-[#D4AF37]'
+            light ? 'text-[#7C5A0B]' : 'text-[#D4AF37]'
           } ${isCentered ? 'justify-center' : ''}`}
         >
           <span className="h-px w-4 sm:w-7 shrink-0 bg-gradient-to-r from-transparent to-[#D4AF37]" />

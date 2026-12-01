@@ -29,7 +29,13 @@ export default function DatePickerCalendar({ value, onChange }) {
     return new Date(today.getFullYear(), today.getMonth(), 1);
   }, [value, today]);
 
-  const [viewMonth, setViewMonth] = useState(initialMonth);
+  const [monthOverride, setMonthOverride] = useState(null);
+  const viewMonth =
+    monthOverride && monthOverride.forValue === value ? monthOverride.month : initialMonth;
+
+  const setViewMonth = (nextMonth) => {
+    setMonthOverride({ forValue: value, month: nextMonth });
+  };
 
   const canGoPrev =
     viewMonth.getFullYear() > today.getFullYear() ||

@@ -12,6 +12,7 @@ import {
 import { SITE_CONFIG } from '../config/config';
 import SectionHeading from '../components/SectionHeading';
 import Reveal from '../components/Reveal';
+import SafeImage from '../components/SafeImage';
 
 const PILLARS = [
   {
@@ -83,9 +84,10 @@ export default function AboutPage() {
                 {/* Outer gold frame only on sm+ so it never bleeds past mobile edges */}
                 <div className="hidden sm:block absolute -inset-2.5 rounded-[1.75rem] border border-[#D4AF37]/30 pointer-events-none" />
                 <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl border border-[#D4AF37]/45 bg-[#141210] shadow-2xl">
-                  <img
+                  <SafeImage
                     src={images.about.chefPortrait}
                     alt={`${brand.founderName}, ${brand.founderTitle}`}
+                    loading="eager"
                     className="h-[260px] sm:h-[360px] lg:h-[390px] w-full object-cover object-top"
                   />
                   {/* Mobile overlaid founder plaque inside image frame */}
@@ -263,7 +265,7 @@ export default function AboutPage() {
           <div className="grid grid-cols-2 gap-2.5 sm:gap-5 mb-8 sm:mb-10">
             <Reveal>
               <div className="overflow-hidden rounded-2xl border border-white/10">
-                <img
+                <SafeImage
                   src={images.about.kitchenAction}
                   alt="Live flames in Dynamite Signature kitchen"
                   loading="lazy"
@@ -273,7 +275,7 @@ export default function AboutPage() {
             </Reveal>
             <Reveal delay={80}>
               <div className="overflow-hidden rounded-2xl border border-white/10">
-                <img
+                <SafeImage
                   src={images.about.platingDetail}
                   alt="Precision chef plating for luxury dining"
                   loading="lazy"

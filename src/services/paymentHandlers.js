@@ -1,48 +1,91 @@
 /**
  * ============================================================================
- * PAYMENT & INTEGRATION HANDLERS (MOCK FRONTEND IMPLEMENTATION)
+ * PRODUCTION API CLIENT — BOOKINGS, PAYMENTS, CONTACT & ADMIN AUTH
  * ============================================================================
- * Every backend and payment gateway touchpoint is isolated in this file and
- * clearly marked with a TODO comment so you can plug in your production APIs
- * without touching the React UI components.
+ * Communicates strictly with Vercel Serverless Functions under /api/*.
+ * Never fakes payments or fabricates booking references on the client.
  */
 
+import { normalizeKenyanPhone } from '../../shared/catalog.js';
 import { SITE_CONFIG, formatKES, formatUSDFromKES, getBalanceDueDate } from '../config/config';
 
-/**
- * Normalize Kenyan phone numbers to 2547XXXXXXXX / 2541XXXXXXXX format for Daraja API
- */
-export function normalizeKenyanPhone(raw) {
-  const digits = String(raw || '').replace(/\D/g, '');
-  if (digits.startsWith('254') && digits.length === 12) return digits;
-  if ((digits.startsWith('07') || digits.startsWith('01')) && digits.length === 10) {
-    return `254${digits.slice(1)}`;
+export { normalizeKenyanPhone };
+
+async function apiRequest(url, options = {}) {
+  try {
+    const res = await fetch(url, {
+      credentials: 'same-origin',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(options.headers || {}),
+      },
+      ...options,
+    });
+
+    const contentType = res.headers.get('content-type') || '';
+    let data = null;
+    if (contentType.includes('application/json')) {
+      data = await res.json();
+    } else {
+      const text = await res.text();
+      return {
+        ok: false,
+        status: res.status,
+        error:
+          res.status === 404
+            ? 'Backend API endpoint not reachable in this static preview. Deploy on Vercel or run `vercel dev`.'
+            : `Unexpected server response (${res.status}): ${text.slice(0, 80)}`,
+      };
+    }
+
+    if (!res.ok || data?.ok === false) {
+      return {
+        ok: false,
+        status: res.status,
+        error: data?.error || `Request failed (${res.status}).`,
+        ...data,
+      };
+    }
+
+    return { ok: true, status: res.status, ...data };
+  } catch {
+    return {
+      ok: false,
+      status: 0,
+      error:
+        'Could not connect to the booking server. Check your internet connection or contact us directly on WhatsApp (+254 763 645 179).',
+    };
   }
-  if ((digits.startsWith('7') || digits.startsWith('1')) && digits.length === 9) {
-    return `254${digits}`;
-  }
-  return null;
 }
 
 /**
- * 1. M-PESA DARAJA STK PUSH (LIPA NA M-PESA ONLINE)
- * ----------------------------------------------------------------------------
- * TODO: Connect Safaricom Daraja API via your secure backend endpoint:
- *   POST /api/payments/mpesa/stk-push
- *   Body: { phone: '2547XXXXXXXX', amount: number, accountReference: bookingRef, description: string }
- *   Backend handles:
- *     1) OAuth token fetch from https://sandbox.safaricom.co.ke/oauth/v1/generate (or live)
- *     2) Password = Base64(BusinessShortCode + Passkey + Timestamp)
- *     3) POST to /mpesa/stkpush/v1/processrequest
- *     4) Receive async callback at SITE_CONFIG.payments.mpesaStk.callbackUrl
- *     5) Poll GET /api/payments/mpesa/status/:checkoutRequestId until ResultCode === 0
+ * 1. CREATE AUTHORITATIVE SERVER-PRICED BOOKING OR QUOTE REQUEST
  */
-export async function initiateMpesaStkPush({
-  phone,
-  amountKES,
-  bookingRef,
-  simulateFailure = false,
-}) {
+export async function createServerBooking(draft, paymentPlan = 'half') {
+  return apiRequest('/api/bookings', {
+    method: 'POST',
+    body: JSON.stringify({
+      selectedServiceIds: draft.selectedServiceIds,
+      selectedExtraIds: draft.selectedExtraIds,
+      eventOccasion: draft.eventOccasion,
+      eventDate: draft.eventDate,
+      eventTime: draft.eventTime,
+      venue: draft.venue,
+      guests: draft.guests,
+      dietary: draft.dietary,
+      specialRequests: draft.specialRequests,
+      clientName: draft.clientName,
+      phone: draft.phone,
+      email: draft.email,
+      paymentPlan,
+    }),
+  });
+}
+
+/**
+ * 2. M-PESA DARAJA STK PUSH + REAL CALLBACK STATUS POLLING
+ */
+export async function initiateMpesaStkPush({ bookingRef, phone, paymentPlan }) {
   const normalizedPhone = normalizeKenyanPhone(phone);
   if (!normalizedPhone) {
     return {
@@ -51,136 +94,196 @@ export async function initiateMpesaStkPush({
     };
   }
 
-  // Simulated network round-trip for STK prompt push + handset PIN confirmation
-  await new Promise((resolve) => setTimeout(resolve, 2400));
+  return apiRequest('/api/payments/mpesa-stk', {
+    method: 'POST',
+    body: JSON.stringify({
+      bookingRef,
+      phone: normalizedPhone,
+      paymentPlan,
+    }),
+  });
+}
 
-  if (simulateFailure) {
-    return {
-      ok: false,
-      error:
-        'STK Push declined or timed out (DS Timeout / Cancelled by user). Please ensure your phone is unlocked and try again, or use M-Pesa Till Number.',
-    };
+export async function pollMpesaStkStatus({
+  bookingRef,
+  checkoutRequestId,
+  maxWaitMs = 45000,
+  intervalMs = 2500,
+}) {
+  const started = Date.now();
+  while (Date.now() - started < maxWaitMs) {
+    await new Promise((resolve) => setTimeout(resolve, intervalMs));
+    const res = await apiRequest(
+      `/api/payments/mpesa-status?bookingRef=${encodeURIComponent(bookingRef)}&checkoutRequestId=${encodeURIComponent(checkoutRequestId)}`,
+      { method: 'GET' }
+    );
+    if (!res.ok) return res;
+    if (res.state === 'confirmed') {
+      return { ok: true, state: 'confirmed', booking: res.booking };
+    }
+    if (res.state === 'failed') {
+      return {
+        ok: false,
+        state: 'failed',
+        error: res.error || 'M-Pesa payment was cancelled or declined.',
+      };
+    }
   }
 
-  const randomCode = `SL${Math.random().toString(36).substring(2, 10).toUpperCase()}`;
   return {
-    ok: true,
-    transactionRef: randomCode,
-    checkoutRequestId: `ws_CO_${Date.now()}`,
-    phone: normalizedPhone,
-    amountKES,
-    bookingRef,
-    statusAfterPayment: 'confirmed', // Maps to 'Paid' (100%) or 'Deposit Paid' (50%)
-    message: `M-Pesa payment of ${formatKES(amountKES)} confirmed via STK Push (${randomCode}).`,
+    ok: false,
+    state: 'timeout',
+    error:
+      'We did not receive an M-Pesa confirmation within 45 seconds. If M-Pesa deducted the amount, please forward your SMS code on WhatsApp (+254 763 645 179) with your booking ref.',
   };
 }
 
 /**
- * 2. M-PESA BUY GOODS TILL NUMBER VERIFICATION
- * ----------------------------------------------------------------------------
- * TODO: Connect backend endpoint POST /api/payments/mpesa/till-confirm
- *   Optionally cross-check against Daraja C2B Confirmation Webhook logs or flag
- *   for finance team verification in the Admin Dashboard.
+ * 3. M-PESA BUY GOODS TILL CODE SUBMISSION
  */
-export async function submitMpesaTillCode({ transactionCode, amountKES, bookingRef }) {
+export async function submitMpesaTillCode({ bookingRef, transactionCode, paymentPlan }) {
   const cleaned = String(transactionCode || '').trim().toUpperCase();
   if (!/^[A-Z0-9]{8,14}$/.test(cleaned)) {
     return {
       ok: false,
-      error: 'Please enter a valid M-Pesa confirmation code (8–14 alphanumeric characters, e.g. SLK84X92QP).',
+      error:
+        'Please enter a valid M-Pesa confirmation code (8–14 alphanumeric characters, e.g. SLK84X92QP).',
     };
   }
 
-  await new Promise((resolve) => setTimeout(resolve, 1100));
-
-  return {
-    ok: true,
-    transactionRef: cleaned,
-    amountKES,
-    bookingRef,
-    statusAfterPayment: 'pending_verification',
-    message: `M-Pesa Till code ${cleaned} logged for verification against Till ${SITE_CONFIG.payments.mpesaTill.tillNumber}.`,
-  };
+  return apiRequest('/api/payments/mpesa-till', {
+    method: 'POST',
+    body: JSON.stringify({
+      bookingRef,
+      transactionCode: cleaned,
+      paymentPlan,
+    }),
+  });
 }
 
 /**
- * 3. PAYPAL CHECKOUT (SANDBOX PLACEHOLDER)
- * ----------------------------------------------------------------------------
- * TODO: Integrate live @paypal/react-paypal-js SDK using SITE_CONFIG.payments.paypal.clientId
- *   and create/capture orders on your backend:
- *   POST /api/payments/paypal/create-order
- *   POST /api/payments/paypal/capture-order
+ * 4. PAYPAL ORDERS V2 (SERVER CREATE + SERVER CAPTURE)
  */
-export async function processPayPalSandboxCheckout({ amountKES, bookingRef, payerEmail }) {
-  await new Promise((resolve) => setTimeout(resolve, 1800));
+export async function createPayPalOrder({ bookingRef, paymentPlan }) {
+  return apiRequest('/api/payments/paypal-create', {
+    method: 'POST',
+    body: JSON.stringify({ bookingRef, paymentPlan }),
+  });
+}
 
-  const usdAmount = (Number(amountKES) / SITE_CONFIG.payments.kesToUsdRate).toFixed(2);
-  const orderId = `PP-SBX-${Math.floor(100000 + Math.random() * 900000)}`;
-
-  return {
-    ok: true,
-    transactionRef: orderId,
-    amountKES,
-    amountUSD: usdAmount,
-    payerEmail: payerEmail || 'sandbox-buyer@paypal.example',
-    bookingRef,
-    statusAfterPayment: 'confirmed',
-    message: `PayPal sandbox payment of $${usdAmount} USD (${formatKES(amountKES)}) approved.`,
-  };
+export async function capturePayPalOrder({ bookingRef, orderId }) {
+  return apiRequest('/api/payments/paypal-capture', {
+    method: 'POST',
+    body: JSON.stringify({ bookingRef, orderId }),
+  });
 }
 
 /**
- * 4. BANK TRANSFER PROOF OF PAYMENT UPLOAD
- * ----------------------------------------------------------------------------
- * TODO: Upload proof file to AWS S3 / Cloudflare R2 / Google Cloud Storage via
- *   signed URL and notify finance via POST /api/payments/bank-transfer/proof
+ * 5. BANK TRANSFER PROOF UPLOAD (VALIDATED <= 3 MB -> SUPABASE PRIVATE STORAGE)
  */
-export async function submitBankTransferProof({ fileName, referenceNote, amountKES, bookingRef }) {
-  if (!fileName) {
+const MAX_PROOF_BYTES = 3 * 1024 * 1024;
+const ALLOWED_PROOF_TYPES = new Set([
+  'application/pdf',
+  'image/png',
+  'image/jpeg',
+  'image/webp',
+]);
+
+function fileToBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = String(reader.result || '');
+      const commaIdx = result.indexOf(',');
+      resolve(commaIdx >= 0 ? result.slice(commaIdx + 1) : result);
+    };
+    reader.onerror = () => reject(new Error('Could not read the selected file.'));
+    reader.readAsDataURL(file);
+  });
+}
+
+export async function submitBankTransferProof({ bookingRef, file, referenceNote, paymentPlan }) {
+  if (!file) {
     return {
       ok: false,
       error: 'Please attach a screenshot or PDF of your bank transfer receipt before submitting.',
     };
   }
+  if (!ALLOWED_PROOF_TYPES.has(file.type)) {
+    return {
+      ok: false,
+      error: 'Unsupported file format. Please upload a PDF, PNG, JPG, or WEBP file.',
+    };
+  }
+  if (file.size > MAX_PROOF_BYTES) {
+    return {
+      ok: false,
+      error: 'File is larger than 3 MB. Please attach a compressed screenshot or smaller PDF.',
+    };
+  }
 
-  await new Promise((resolve) => setTimeout(resolve, 1200));
-
-  const txRef = referenceNote?.trim() || `BANK-${Date.now().toString().slice(-6)}`;
-  return {
-    ok: true,
-    transactionRef: txRef,
-    proofFileName: fileName,
-    amountKES,
-    bookingRef,
-    statusAfterPayment: 'pending_verification',
-    message: `Bank transfer proof (${fileName}) uploaded and queued for verification.`,
-  };
+  try {
+    const fileBase64 = await fileToBase64(file);
+    return apiRequest('/api/payments/bank-proof', {
+      method: 'POST',
+      body: JSON.stringify({
+        bookingRef,
+        paymentPlan,
+        referenceNote,
+        fileName: file.name,
+        mimeType: file.type,
+        fileBase64,
+      }),
+    });
+  } catch (err) {
+    return { ok: false, error: err.message || 'Unable to process proof file.' };
+  }
 }
 
 /**
- * 5. CONTACT FORM SUBMISSION HANDLER
- * ----------------------------------------------------------------------------
- * TODO: Connect to your backend mail API (Resend, SendGrid, Postmark, or Formspree)
- *   to deliver leads directly to chef-danielevans@hotmail.com
+ * 6. CONTACT FORM SUBMISSION
  */
 export async function submitContactInquiry(payload) {
-  await new Promise((resolve) => setTimeout(resolve, 1000));
-  return {
-    ok: true,
-    ticketId: `INQ-${Date.now().toString().slice(-5)}`,
-    receivedAt: new Date().toISOString(),
-    payload,
-  };
+  return apiRequest('/api/contact', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
 }
 
 /**
- * 6. CONFIRMATION EMAIL & WHATSAPP TEMPLATE BUILDERS
- * ----------------------------------------------------------------------------
- * TODO: Trigger automated transactional email & WhatsApp Cloud API notification
- *   from the backend immediately upon booking/payment confirmation.
+ * 7. ADMIN AUTH & OPERATIONS API
+ */
+export async function checkAdminSession() {
+  return apiRequest('/api/admin/session', { method: 'GET' });
+}
+
+export async function adminLogin(email, password) {
+  return apiRequest('/api/admin/login', {
+    method: 'POST',
+    body: JSON.stringify({ email, password }),
+  });
+}
+
+export async function adminLogout() {
+  return apiRequest('/api/admin/logout', { method: 'POST' });
+}
+
+export async function fetchAdminBookings() {
+  return apiRequest('/api/admin/bookings', { method: 'GET' });
+}
+
+export async function updateAdminBookingStatus(ref, action) {
+  return apiRequest('/api/admin/bookings', {
+    method: 'PATCH',
+    body: JSON.stringify({ ref, action }),
+  });
+}
+
+/**
+ * 8. CONFIRMATION EMAIL & WHATSAPP TEMPLATE BUILDERS
  */
 export function buildConfirmationTemplates(booking) {
-  const serviceList = booking.services.map((s) => s.name).join(', ');
+  const serviceList = (booking.services || []).map((s) => s.name).join(', ');
   const balanceLine =
     booking.remainingBalance > 0
       ? `Remaining Balance: ${formatKES(booking.remainingBalance)} (Due by ${getBalanceDueDate(booking.eventDate)})`
@@ -252,4 +355,3 @@ export function buildConfirmationTemplates(booking) {
 
   return { whatsappMessage, emailSubject, emailBody };
 }
-

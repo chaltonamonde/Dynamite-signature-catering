@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { CalendarCheck2, Menu, MessageCircle, Shield, X } from 'lucide-react';
+import { CalendarCheck2, Menu, MessageCircle, X } from 'lucide-react';
 import BrandLogo from './BrandLogo';
 import { getWhatsAppUrl } from '../config/config';
 
@@ -27,6 +27,15 @@ export default function Navbar() {
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
+
+  useEffect(() => {
+    if (!mobileOpen) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setMobileOpenPath(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [mobileOpen]);
 
   const toggleMobile = () => {
     setMobileOpenPath((prev) => (prev === location.pathname ? null : location.pathname));
@@ -87,14 +96,6 @@ export default function Navbar() {
         {/* Desktop Right Actions */}
         <div className="hidden lg:flex shrink-0 items-center gap-2 xl:gap-3">
           <Link
-            to="/admin"
-            title="Admin Dashboard"
-            className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-2.5 py-1.5 xl:px-3 xl:py-2 text-xs font-medium text-white/70 transition hover:border-[#D4AF37]/50 hover:text-[#F3DA82]"
-          >
-            <Shield className="h-3.5 w-3.5" />
-            <span>Admin</span>
-          </Link>
-          <Link
             to="/booking"
             className="btn-gold inline-flex items-center gap-1.5 xl:gap-2 rounded-full px-4 py-2 xl:px-5 text-xs xl:text-sm whitespace-nowrap"
           >
@@ -149,18 +150,7 @@ export default function Navbar() {
               </NavLink>
             ))}
 
-            <div className="my-2 gold-hairline" />
-
-            <Link
-              to="/admin"
-              onClick={closeMobile}
-              className="flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-medium text-white/70 hover:bg-white/5 hover:text-[#F3DA82]"
-            >
-              <Shield className="h-4 w-4 text-[#D4AF37]" />
-              <span>Admin Dashboard (Demo)</span>
-            </Link>
-
-            <div className="mt-2 grid grid-cols-2 gap-2.5 pt-2 border-t border-white/10">
+            <div className="mt-2 grid grid-cols-2 gap-2.5 pt-3 border-t border-white/10">
               <Link
                 to="/booking"
                 onClick={closeMobile}

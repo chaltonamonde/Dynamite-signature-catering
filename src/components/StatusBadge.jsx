@@ -21,6 +21,16 @@ const STATUS_STYLES = {
     printBg: 'print:bg-sky-50 print:text-sky-800 print:border-sky-400',
     icon: FileText,
   },
+  'Awaiting Payment': {
+    bg: 'bg-amber-500/15 border-amber-400/45 text-amber-200',
+    printBg: 'print:bg-amber-50 print:text-amber-800 print:border-amber-400',
+    icon: Clock,
+  },
+  'Payment Failed': {
+    bg: 'bg-rose-500/20 border-rose-400/55 text-rose-200',
+    printBg: 'print:bg-rose-50 print:text-rose-800 print:border-rose-400',
+    icon: Clock,
+  },
 };
 
 export default function StatusBadge({ status, size = 'md' }) {

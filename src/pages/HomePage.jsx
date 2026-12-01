@@ -18,6 +18,7 @@ import Reveal from '../components/Reveal';
 import TestimonialsSlider from '../components/TestimonialsSlider';
 import FaqAccordion from '../components/FaqAccordion';
 import LightboxModal from '../components/LightboxModal';
+import SafeImage from '../components/SafeImage';
 
 const WHY_CHOOSE_US = [
   {
@@ -252,7 +253,7 @@ export default function HomePage() {
               <div className="lg:col-span-5 relative">
                 <div className="relative mx-auto max-w-lg lg:max-w-none">
                   <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl border border-[#D4AF37]/30 shadow-[0_24px_60px_rgba(0,0,0,0.65)]">
-                    <img
+                    <SafeImage
                       src={SITE_CONFIG.images.about.chefPortrait}
                       alt={`${SITE_CONFIG.brand.founderName} — ${SITE_CONFIG.brand.founderTitle}`}
                       loading="lazy"
@@ -385,7 +386,7 @@ export default function HomePage() {
                 className="group w-[76vw] max-w-[295px] shrink-0 snap-center md:w-auto md:max-w-none flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#141210] transition duration-500 hover:-translate-y-1 hover:border-[#D4AF37]/50 hover:shadow-[0_20px_50px_rgba(0,0,0,0.7)]"
               >
                 <div className="relative h-36 sm:h-40 overflow-hidden">
-                  <img
+                  <SafeImage
                     src={service.image}
                     alt={service.name}
                     loading="lazy"
@@ -547,7 +548,7 @@ export default function HomePage() {
                   onClick={() => setLightboxIdx(idx)}
                   className="group relative block w-full overflow-hidden rounded-2xl border border-white/10 bg-[#141210] text-left focus:outline-none focus:ring-2 focus:ring-[#D4AF37]"
                 >
-                  <img
+                  <SafeImage
                     src={item.image}
                     alt={item.title}
                     loading="lazy"
@@ -592,7 +593,7 @@ export default function HomePage() {
          ===================================================================== */}
       <section className="relative overflow-hidden py-12 sm:py-14 lg:py-16 bg-[#0A0A0A]">
         <div className="absolute inset-0">
-          <img
+          <SafeImage
             src={SITE_CONFIG.images.about.ctaBanner}
             alt="Luxury candlelit dining hall setup"
             loading="lazy"
