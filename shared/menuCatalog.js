@@ -134,7 +134,7 @@ export const MENU_ITEMS = [
     price: 2650,
     prepTime: '30–40 min',
     badge: 'Live Fire',
-    featured: true,
+    featured: false,
     image: '/images/banquet-spiced-braised-meat.jpg',
     description:
       'Aged Kenyan prime ribeye seared over hardwood embers, basted with rosemary garlic butter, and paired with signature chimichurri.',
@@ -193,8 +193,8 @@ export const MENU_ITEMS = [
     category: 'Artisan Bites',
     price: 1150,
     prepTime: '15–25 min',
-    badge: null,
-    featured: false,
+    badge: 'Chef Pick',
+    featured: true,
     image: '/images/plated-croquettes-greens.jpg',
     description:
       'Fine-dining stoneware starter pairing crunchy herb bites with peppery rocket, baby greens, and smoked chili-aioli swoosh.',
@@ -209,7 +209,7 @@ export const MENU_ITEMS = [
     price: 950,
     prepTime: '15–20 min',
     badge: 'Best Seller',
-    featured: false,
+    featured: true,
     image: '/images/gourmet-arancini-cone.jpg',
     description:
       'Crisp parmesan-dusted Italian-Kenyan fusion arancini served hot with bright saffron-herb dipping sauce — ideal for sharing or desk lunches.',
