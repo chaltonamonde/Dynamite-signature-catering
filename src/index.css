@@ -258,13 +258,43 @@
   animation: cinemaZoomIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
+@keyframes sceneCaptionIn {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-scene-caption {
+  animation: sceneCaptionIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes swipeNudge {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(4px);
+  }
+}
+
+.animate-swipe-nudge {
+  animation: swipeNudge 1.8s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .cinema-gold-ring,
   .animate-aura-breath,
   .animate-ember-rise,
   .animate-float-gentle,
   .animate-eq-bar,
-  .animate-ember {
+  .animate-ember,
+  .animate-swipe-nudge,
+  .animate-scene-caption {
     animation: none !important;
   }
 }

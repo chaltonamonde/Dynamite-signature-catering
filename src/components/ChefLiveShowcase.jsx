@@ -26,6 +26,7 @@ const LIVE_CHAPTERS = [
     start: 0,
     end: 20,
     title: 'Wok Heat & Fresh Aromatics',
+    shortDetail: 'Hot-pan glaze infused with hand-chopped Kenyan herbs.',
     detail:
       'Oil glazes the hot pan as Chef Daniel infuses hand-chopped Kenyan herbs straight from our outdoor mise en place.',
   },
@@ -35,7 +36,8 @@ const LIVE_CHAPTERS = [
     timeLabel: '0:20',
     start: 20,
     end: 49,
-    title: 'Signature Sauce & Live Wok Toss',
+    title: 'Signature Sauce & Live Toss',
+    shortDetail: 'Spiced tomato-herb reduction tossed live with steaming penne.',
     detail:
       'Rich spiced tomato-herb reduction simmers to perfection before steaming penne is folded live before your guests.',
   },
@@ -45,7 +47,8 @@ const LIVE_CHAPTERS = [
     timeLabel: '0:49',
     start: 49,
     end: 60,
-    title: 'Artisanal Plating & Garden Finish',
+    title: 'Artisanal Plating & Finish',
+    shortDetail: 'Aged cheese & crisp fresh basil handed straight to guests.',
     detail:
       'Dusted with aged cheese, crowned with fresh basil, and handed piping hot straight from the live chef station.',
   },
@@ -78,9 +81,12 @@ function formatClock(seconds) {
 
 /**
  * Super-Premium Hybrid Live Video Showcase:
- * Combines a full-bleed ambient cinema backdrop, a 9:16 portrait video stage
- * with rotating gold bezel + subtle 3D desktop hover tilt, live synced scene
- * chapters, interactive metallic progress scrubber, and a Fullscreen Theater Modal.
+ * - Mobile (<lg): Compact, one-screen horizontal Swipeable Cinema Deck
+ *   (Slide 1: Jewelry-Grade 4:5 Live Video Card; Slide 2: Interactive Scene
+ *   Jumpers & Instant Booking Card) so vertical scrolling stays short and crisp.
+ * - Desktop (lg+): Full 2-column atmospheric Cinema Theatre with 9:16 portrait
+ *   bezel, rotating champagne-gold rim, 3D micro-tilt, synced chapters, and
+ *   Fullscreen Sound Theater Modal.
  */
 export default function ChefLiveShowcase() {
   const navigate = useNavigate();
@@ -91,6 +97,7 @@ export default function ChefLiveShowcase() {
   const posterSrc = (images.about.chefActionPoster || '').trim();
 
   const sectionRef = useRef(null);
+  const deckRef = useRef(null);
   const videoRef = useRef(null);
   const modalVideoRef = useRef(null);
   const closeModalBtnRef = useRef(null);
@@ -104,6 +111,7 @@ export default function ChefLiveShowcase() {
   const [isMuted, setIsMuted] = useState(true);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(59.87);
+  const [activeSlide, setActiveSlide] = useState(0);
   const [isTheaterOpen, setIsTheaterOpen] = useState(false);
   const [theaterStartTime, setTheaterStartTime] = useState(0);
 
@@ -211,6 +219,26 @@ export default function ChefLiveShowcase() {
     };
   }, []);
 
+  const scrollToSlide = useCallback((slideIndex) => {
+    const deck = deckRef.current;
+    if (!deck) return;
+    const maxScroll = Math.max(deck.scrollWidth - deck.clientWidth, 0);
+    deck.scrollTo({
+      left: slideIndex === 0 ? 0 : maxScroll,
+      behavior: 'smooth',
+    });
+    setActiveSlide(slideIndex);
+  }, []);
+
+  const handleDeckScroll = useCallback(() => {
+    const deck = deckRef.current;
+    if (!deck) return;
+    const maxScroll = deck.scrollWidth - deck.clientWidth;
+    if (maxScroll <= 16) return;
+    const nextSlide = deck.scrollLeft > maxScroll * 0.45 ? 1 : 0;
+    setActiveSlide((prev) => (prev === nextSlide ? prev : nextSlide));
+  }, []);
+
   const handleTogglePlay = useCallback(() => {
     const vid = videoRef.current;
     if (!vid) return;
@@ -235,23 +263,30 @@ export default function ChefLiveShowcase() {
     }
   }, [isMuted]);
 
-  const handleJumpToTime = useCallback((targetSeconds) => {
-    const vid = videoRef.current;
-    if (!vid) return;
-    const maxDur = Number.isFinite(vid.duration) && vid.duration > 0 ? vid.duration : duration;
-    const clamped = Math.min(Math.max(targetSeconds, 0), Math.max(maxDur - 0.1, 0));
-    vid.currentTime = clamped;
-    setCurrentTime(clamped);
-    userPausedRef.current = false;
-    vid.play().catch(() => {});
-  }, [duration]);
+  const handleJumpToTime = useCallback(
+    (targetSeconds, focusVideoOnMobile = false) => {
+      const vid = videoRef.current;
+      if (!vid) return;
+      const maxDur = Number.isFinite(vid.duration) && vid.duration > 0 ? vid.duration : duration;
+      const clamped = Math.min(Math.max(targetSeconds, 0), Math.max(maxDur - 0.1, 0));
+      vid.currentTime = clamped;
+      setCurrentTime(clamped);
+      userPausedRef.current = false;
+      vid.play().catch(() => {});
+
+      if (focusVideoOnMobile && typeof window !== 'undefined' && window.innerWidth < 1024) {
+        scrollToSlide(0);
+      }
+    },
+    [duration, scrollToSlide]
+  );
 
   const handleScrubClick = useCallback(
     (event) => {
       const rect = event.currentTarget.getBoundingClientRect();
       if (!rect.width) return;
       const ratio = Math.min(Math.max((event.clientX - rect.left) / rect.width, 0), 1);
-      handleJumpToTime(ratio * duration);
+      handleJumpToTime(ratio * duration, false);
     },
     [duration, handleJumpToTime]
   );
@@ -260,16 +295,16 @@ export default function ChefLiveShowcase() {
     (event) => {
       if (event.key === 'ArrowRight') {
         event.preventDefault();
-        handleJumpToTime(currentTime + 5);
+        handleJumpToTime(currentTime + 5, false);
       } else if (event.key === 'ArrowLeft') {
         event.preventDefault();
-        handleJumpToTime(currentTime - 5);
+        handleJumpToTime(currentTime - 5, false);
       } else if (event.key === 'Home') {
         event.preventDefault();
-        handleJumpToTime(0);
+        handleJumpToTime(0, false);
       } else if (event.key === 'End') {
         event.preventDefault();
-        handleJumpToTime(duration);
+        handleJumpToTime(duration, false);
       }
     },
     [currentTime, duration, handleJumpToTime]
@@ -311,8 +346,8 @@ export default function ChefLiveShowcase() {
     const rect = el.getBoundingClientRect();
     const px = (event.clientX - rect.left) / rect.width - 0.5;
     const py = (event.clientY - rect.top) / rect.height - 0.5;
-    const rotateY = (px * 7).toFixed(2);
-    const rotateX = (-py * 7).toFixed(2);
+    const rotateY = (px * 6.5).toFixed(2);
+    const rotateX = (-py * 6.5).toFixed(2);
 
     if (tiltRafRef.current) window.cancelAnimationFrame(tiltRafRef.current);
     tiltRafRef.current = window.requestAnimationFrame(() => {
@@ -344,7 +379,7 @@ export default function ChefLiveShowcase() {
       id="live-kitchen-cinema"
       ref={sectionRef}
       aria-label="Chef Daniel Evans live culinary cinema showcase"
-      className="relative overflow-hidden bg-[#0A0A0A] py-16 sm:py-20 lg:py-24 scroll-mt-20"
+      className="relative overflow-hidden bg-[#0A0A0A] py-10 sm:py-14 lg:py-22 scroll-mt-20"
     >
       {/* Top Gold Hairline */}
       <div className="gold-hairline absolute inset-x-0 top-0" />
@@ -370,14 +405,14 @@ export default function ChefLiveShowcase() {
         />
         {/* Breathing Gold & Crimson Ambient Orbs */}
         <div
-          className="animate-aura-breath absolute -left-24 top-1/2 h-[420px] w-[420px] -translate-y-1/2 rounded-full blur-3xl"
+          className="animate-aura-breath absolute -left-24 top-1/2 h-[380px] w-[380px] -translate-y-1/2 rounded-full blur-3xl"
           style={{
             background:
               'radial-gradient(circle, rgba(212,175,55,0.22) 0%, rgba(200,16,46,0.12) 48%, transparent 72%)',
           }}
         />
         <div
-          className="animate-aura-breath absolute -right-24 top-1/3 h-[360px] w-[360px] rounded-full blur-3xl"
+          className="animate-aura-breath absolute -right-24 top-1/3 h-[340px] w-[340px] rounded-full blur-3xl"
           style={{
             animationDelay: '3.2s',
             background:
@@ -395,10 +430,6 @@ export default function ChefLiveShowcase() {
           style={{ animationDelay: '1.8s' }}
         />
         <span
-          className="animate-ember-rise absolute left-[26%] top-[34%] h-1 w-1 rounded-full bg-[#D4AF37]"
-          style={{ animationDelay: '3.4s' }}
-        />
-        <span
           className="animate-ember-rise absolute right-[20%] bottom-[22%] h-1.5 w-1.5 rounded-full bg-[#D4AF37]"
           style={{ animationDelay: '2.4s' }}
         />
@@ -409,349 +440,456 @@ export default function ChefLiveShowcase() {
       </div>
 
       {/* =====================================================================
-          LAYER 1: HYBRID EDITORIAL CINEMA STAGE + INTERACTIVE CHAPTER TIMELINE
+          LAYER 1: COMPACT MOBILE HEADER + SWIPEABLE CINEMA DECK -> 2-COL DESKTOP
          ===================================================================== */}
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 xl:gap-14 items-center">
-          {/* LEFT STAGE: 9:16 LUXURY PORTRAIT CINEMA FRAME */}
-          <Reveal className="lg:col-span-5">
-            <div className="relative mx-auto max-w-[330px] sm:max-w-[365px] lg:max-w-[385px]">
-              {/* Soft Ambient Gold Halo Glow Directly Behind Frame */}
-              <div
-                aria-hidden="true"
-                className="animate-aura-breath pointer-events-none absolute -inset-3 rounded-[2.4rem] bg-gradient-to-tr from-[#C8102E]/30 via-[#D4AF37]/28 to-[#F3DA82]/15 blur-2xl"
-              />
+        {/* Compact Mobile / Tablet Header (keeps section height short and punchy) */}
+        <div className="mb-4 flex items-end justify-between gap-3 lg:hidden">
+          <div>
+            <div className="inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#D4AF37]">
+              <span className="h-px w-4 bg-gradient-to-r from-transparent to-[#D4AF37]" />
+              <span>Live Culinary Cinema</span>
+              <span className="h-1.5 w-1.5 rotate-45 bg-[#C8102E]" />
+            </div>
+            <h2 className="mt-1 text-2xl sm:text-3xl font-semibold leading-tight text-white">
+              Chef Daniel <span className="text-gold-gradient italic">Live On Site</span>
+            </h2>
+          </div>
 
-              {/* Subtle Floating Signature Chip (Large Screens) */}
-              <div className="animate-float-gentle hidden xl:flex items-center gap-2.5 absolute -right-10 top-14 z-20 rounded-2xl border border-[#D4AF37]/45 bg-[#0E0C0A]/90 px-3.5 py-2.5 backdrop-blur-xl shadow-[0_16px_40px_rgba(0,0,0,0.75)]">
-                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-[#D4AF37]/25 to-[#C8102E]/25 border border-[#D4AF37]/40">
-                  <Sparkles className="h-4 w-4 text-[#F3DA82]" />
-                </span>
-                <div>
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#D4AF37]">
-                    100% Real Event
-                  </p>
-                  <p className="text-xs font-medium text-white">Unscripted Live Craft</p>
-                </div>
-              </div>
+          <button
+            type="button"
+            onClick={() => scrollToSlide(activeSlide === 0 ? 1 : 0)}
+            className="shrink-0 inline-flex items-center gap-1 rounded-full border border-[#D4AF37]/35 bg-[#12100E]/85 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#F3DA82] backdrop-blur-md transition active:scale-95"
+          >
+            <span>{activeSlide === 0 ? 'Scenes' : 'Video'}</span>
+            <ArrowRight
+              className={`h-3 w-3 ${activeSlide === 0 ? 'animate-swipe-nudge' : 'rotate-180'}`}
+            />
+          </button>
+        </div>
 
-              {/* Rotating Conic Gold Rim + Smooth Interactive Desktop 3D Tilt */}
-              <div
-                ref={stageTiltRef}
-                onPointerMove={handleStagePointerMove}
-                onPointerLeave={handleStagePointerLeave}
-                className="cinema-gold-ring relative rounded-[2rem] p-[2px] shadow-[0_32px_90px_rgba(0,0,0,0.88)] transition-transform duration-300 ease-out will-change-transform"
-              >
-                <div className="relative aspect-[9/16] w-full overflow-hidden rounded-[calc(2rem-2px)] bg-[#080706]">
-                  {/* Main 9:16 Live Action Video */}
-                  <video
-                    ref={videoRef}
-                    src={videoSrc}
-                    poster={posterSrc || undefined}
-                    muted={isMuted}
-                    loop
-                    playsInline
-                    preload="metadata"
-                    onClick={handleTogglePlay}
-                    onPlay={() => setIsPlaying(true)}
-                    onPause={() => setIsPlaying(false)}
-                    onLoadedMetadata={(e) => {
-                      if (Number.isFinite(e.currentTarget.duration) && e.currentTarget.duration > 0) {
-                        setDuration(e.currentTarget.duration);
-                      }
-                    }}
-                    onTimeUpdate={(e) => {
-                      setCurrentTime(e.currentTarget.currentTime);
-                    }}
-                    aria-label={`${brand.founderName} cooking live at an outdoor catering station in Nairobi`}
-                    className="h-full w-full cursor-pointer object-cover object-center"
-                  />
+        {/* Horizontal Snap Deck on Mobile/Tablet (<lg) -> 12-Col Theatre Grid on Desktop (lg+) */}
+        <div
+          ref={deckRef}
+          onScroll={handleDeckScroll}
+          className="flex items-stretch overflow-x-auto snap-x snap-mandatory no-scrollbar -mx-4 px-4 gap-3.5 pb-1 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0 lg:pb-0 lg:overflow-visible lg:grid lg:grid-cols-12 lg:gap-12 xl:gap-14 lg:items-center"
+        >
+          {/* =================================================================
+              SLIDE 1 (MOBILE) / LEFT STAGE (DESKTOP): JEWELRY-GRADE VIDEO CARD
+             ================================================================= */}
+          <div className="w-[84vw] max-w-[360px] shrink-0 snap-center lg:w-auto lg:max-w-none lg:col-span-5">
+            <Reveal className="h-full">
+              <div className="relative mx-auto h-full max-w-[360px] lg:max-w-[380px]">
+                {/* Warm Ambient Gold & Crimson Halo Behind Card */}
+                <div
+                  aria-hidden="true"
+                  className="animate-aura-breath pointer-events-none absolute -inset-2.5 rounded-[2.2rem] bg-gradient-to-tr from-[#C8102E]/28 via-[#D4AF37]/26 to-[#F3DA82]/14 blur-2xl"
+                />
 
-                  {/* Cinematic Edge Vignette & Readability Scrims */}
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#0A0A0A]/65 via-transparent via-30% to-[#0A0A0A]/92"
-                  />
-
-                  {/* Subtle Center Play Pulse When Paused */}
-                  {!isPlaying && (
-                    <button
-                      type="button"
-                      onClick={handleTogglePlay}
-                      aria-label="Resume live chef reel"
-                      className="absolute inset-0 m-auto flex h-16 w-16 items-center justify-center rounded-full border border-[#D4AF37]/70 bg-[#0A0A0A]/75 text-[#F3DA82] backdrop-blur-md shadow-[0_0_40px_rgba(212,175,55,0.45)] transition hover:scale-105 hover:bg-[#D4AF37] hover:text-[#0A0A0A]"
-                    >
-                      <Play className="ml-0.5 h-6 w-6 fill-current" />
-                    </button>
-                  )}
-
-                  {/* Top Frosted Status Pill + Sound / Fullscreen Dock */}
-                  <div className="absolute inset-x-3 top-3 z-10 flex items-center justify-between gap-2">
-                    <div className="inline-flex items-center gap-2 rounded-full border border-[#D4AF37]/45 bg-[#0A0A0A]/88 px-3 py-1.5 backdrop-blur-md shadow-lg">
-                      <span className="relative flex h-2 w-2">
-                        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#C8102E] opacity-80" />
-                        <span className="relative inline-flex h-2 w-2 rounded-full bg-[#C8102E]" />
-                      </span>
-                      <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3DA82]">
-                        Live Station &bull; Nairobi
-                      </span>
-                    </div>
-
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={handleToggleMute}
-                        aria-label={isMuted ? 'Unmute live video sound' : 'Mute live video sound'}
-                        className={`flex h-9 items-center justify-center gap-1.5 rounded-full border px-2.5 backdrop-blur-md transition ${
-                          !isMuted
-                            ? 'border-[#D4AF37]/70 bg-[#D4AF37]/20 text-[#F3DA82]'
-                            : 'border-white/20 bg-[#0A0A0A]/80 text-white hover:border-[#D4AF37] hover:text-[#F3DA82]'
-                        }`}
-                      >
-                        {isMuted ? (
-                          <VolumeX className="h-3.5 w-3.5" />
-                        ) : (
-                          <>
-                            <Volume2 className="h-3.5 w-3.5" />
-                            <span aria-hidden="true" className="flex h-3 items-end gap-[2px]">
-                              <span
-                                className="animate-eq-bar h-full w-[2px] rounded-full bg-[#F3DA82]"
-                                style={{ animationDelay: '0ms' }}
-                              />
-                              <span
-                                className="animate-eq-bar h-full w-[2px] rounded-full bg-[#D4AF37]"
-                                style={{ animationDelay: '180ms' }}
-                              />
-                              <span
-                                className="animate-eq-bar h-full w-[2px] rounded-full bg-[#F3DA82]"
-                                style={{ animationDelay: '340ms' }}
-                              />
-                            </span>
-                          </>
-                        )}
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={handleOpenTheater}
-                        aria-label="Open fullscreen cinema mode"
-                        className="flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-[#0A0A0A]/80 text-white backdrop-blur-md transition hover:border-[#D4AF37] hover:text-[#F3DA82]"
-                      >
-                        <Maximize2 className="h-3.5 w-3.5" />
-                      </button>
-                    </div>
+                {/* Subtle Floating Signature Chip (Extra-Large Desktop Only) */}
+                <div className="animate-float-gentle hidden xl:flex items-center gap-2.5 absolute -right-10 top-14 z-20 rounded-2xl border border-[#D4AF37]/45 bg-[#0E0C0A]/90 px-3.5 py-2.5 backdrop-blur-xl shadow-[0_16px_40px_rgba(0,0,0,0.75)]">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-[#D4AF37]/25 to-[#C8102E]/25 border border-[#D4AF37]/40">
+                    <Sparkles className="h-4 w-4 text-[#F3DA82]" />
+                  </span>
+                  <div>
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#D4AF37]">
+                      100% Real Event
+                    </p>
+                    <p className="text-xs font-medium text-white">Unscripted Live Craft</p>
                   </div>
+                </div>
 
-                  {/* Bottom Frosted Cinema Dock (Scrubber + Active Scene + Founder Signature) */}
-                  <div className="absolute inset-x-3 bottom-3 z-10 rounded-2xl border border-[#D4AF37]/30 bg-[#0A0A0A]/88 px-3.5 py-3 backdrop-blur-xl shadow-2xl">
-                    <div className="flex items-center justify-between gap-2.5">
-                      <div className="flex min-w-0 items-center gap-2.5">
+                {/* Slim Champagne-Gold Rotating Conic Rim + Smooth Desktop 3D Micro-Tilt */}
+                <div
+                  ref={stageTiltRef}
+                  onPointerMove={handleStagePointerMove}
+                  onPointerLeave={handleStagePointerLeave}
+                  className="cinema-gold-ring relative rounded-[1.85rem] sm:rounded-[2rem] p-[1.5px] shadow-[0_28px_80px_rgba(0,0,0,0.9)] transition-transform duration-300 ease-out will-change-transform"
+                >
+                  <div className="relative aspect-[4/5] lg:aspect-[9/16] w-full overflow-hidden rounded-[calc(1.85rem-1.5px)] sm:rounded-[calc(2rem-1.5px)] bg-[#080706]">
+                    {/* Main Live Action Video (Balanced framing on 4:5 mobile & 9:16 desktop) */}
+                    <video
+                      ref={videoRef}
+                      src={videoSrc}
+                      poster={posterSrc || undefined}
+                      muted={isMuted}
+                      loop
+                      playsInline
+                      preload="metadata"
+                      onClick={handleTogglePlay}
+                      onPlay={() => setIsPlaying(true)}
+                      onPause={() => setIsPlaying(false)}
+                      onLoadedMetadata={(e) => {
+                        if (
+                          Number.isFinite(e.currentTarget.duration) &&
+                          e.currentTarget.duration > 0
+                        ) {
+                          setDuration(e.currentTarget.duration);
+                        }
+                      }}
+                      onTimeUpdate={(e) => {
+                        setCurrentTime(e.currentTarget.currentTime);
+                      }}
+                      aria-label={`${brand.founderName} cooking live at an outdoor catering station in Nairobi`}
+                      className="h-full w-full cursor-pointer object-cover object-[50%_36%] lg:object-center"
+                    />
+
+                    {/* Jewelry-Grade Inner Champagne Hairline Frame & Top Glass Sheen */}
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-[7px] z-10 rounded-[calc(1.85rem-8px)] sm:rounded-[calc(2rem-8px)] border border-[#F3DA82]/18"
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-x-10 top-0 z-10 h-px bg-gradient-to-r from-transparent via-white/45 to-transparent"
+                    />
+
+                    {/* Silky Edge-to-Edge Vignette (No Bulky Box) */}
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#0A0A0A]/62 via-transparent via-32% to-[#0A0A0A]/92"
+                    />
+
+                    {/* Subtle Center Play Emblem When Paused */}
+                    {!isPlaying && (
+                      <button
+                        type="button"
+                        onClick={handleTogglePlay}
+                        aria-label="Resume live chef reel"
+                        className="absolute inset-0 z-20 m-auto flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center rounded-full border border-[#D4AF37]/75 bg-[#0A0A0A]/75 text-[#F3DA82] backdrop-blur-md shadow-[0_0_38px_rgba(212,175,55,0.45)] transition hover:scale-105 hover:bg-[#D4AF37] hover:text-[#0A0A0A]"
+                      >
+                        <Play className="ml-0.5 h-6 w-6 fill-current" />
+                      </button>
+                    )}
+
+                    {/* Minimal Top Floating Pills (Status + Sound EQ + Fullscreen) */}
+                    <div className="absolute inset-x-3.5 top-3.5 z-20 flex items-center justify-between gap-2">
+                      <div className="inline-flex items-center gap-2 rounded-full border border-[#D4AF37]/40 bg-[#0A0A0A]/78 px-3 py-1.5 backdrop-blur-xl shadow-lg">
+                        <span className="relative flex h-1.5 w-1.5">
+                          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#C8102E] opacity-80" />
+                          <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[#C8102E]" />
+                        </span>
+                        <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3DA82]">
+                          Live &bull; Nairobi
+                        </span>
+                      </div>
+
+                      <div className="flex items-center gap-1.5">
                         <button
                           type="button"
-                          onClick={handleTogglePlay}
-                          aria-label={isPlaying ? 'Pause video' : 'Play video'}
-                          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gold-gradient text-[#0A0A0A] shadow-md transition hover:brightness-105"
+                          onClick={handleToggleMute}
+                          aria-label={isMuted ? 'Unmute live video sound' : 'Mute live video sound'}
+                          className={`flex h-8 sm:h-9 items-center justify-center gap-1.5 rounded-full border px-2.5 backdrop-blur-xl transition ${
+                            !isMuted
+                              ? 'border-[#D4AF37]/75 bg-[#D4AF37]/25 text-[#F3DA82]'
+                              : 'border-white/20 bg-[#0A0A0A]/75 text-white hover:border-[#D4AF37] hover:text-[#F3DA82]'
+                          }`}
                         >
-                          {isPlaying ? (
-                            <Pause className="h-3.5 w-3.5 fill-current" />
+                          {isMuted ? (
+                            <VolumeX className="h-3.5 w-3.5" />
                           ) : (
-                            <Play className="ml-0.5 h-3.5 w-3.5 fill-current" />
+                            <>
+                              <Volume2 className="h-3.5 w-3.5" />
+                              <span aria-hidden="true" className="flex h-3 items-end gap-[2px]">
+                                <span
+                                  className="animate-eq-bar h-full w-[2px] rounded-full bg-[#F3DA82]"
+                                  style={{ animationDelay: '0ms' }}
+                                />
+                                <span
+                                  className="animate-eq-bar h-full w-[2px] rounded-full bg-[#D4AF37]"
+                                  style={{ animationDelay: '180ms' }}
+                                />
+                                <span
+                                  className="animate-eq-bar h-full w-[2px] rounded-full bg-[#F3DA82]"
+                                  style={{ animationDelay: '340ms' }}
+                                />
+                              </span>
+                            </>
                           )}
                         </button>
-                        <div className="min-w-0">
-                          <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#D4AF37]">
-                            Scene {activeChapter.num} &bull; {brand.founderName}
-                          </p>
-                          <p className="truncate text-xs font-medium text-white">
-                            {activeChapter.title}
-                          </p>
-                        </div>
-                      </div>
 
-                      <span className="shrink-0 font-mono text-[11px] tabular-nums text-white/75">
-                        {formatClock(currentTime)} / {formatClock(duration)}
-                      </span>
+                        <button
+                          type="button"
+                          onClick={handleOpenTheater}
+                          aria-label="Open fullscreen cinema mode"
+                          className="flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full border border-white/20 bg-[#0A0A0A]/75 text-white backdrop-blur-xl transition hover:border-[#D4AF37] hover:text-[#F3DA82]"
+                        >
+                          <Maximize2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
                     </div>
 
-                    {/* Interactive Metallic Gold Timeline Scrubber */}
-                    <div
-                      role="slider"
-                      tabIndex={0}
-                      aria-label="Video playback position"
-                      aria-valuemin={0}
-                      aria-valuemax={Math.round(duration)}
-                      aria-valuenow={Math.round(currentTime)}
-                      onClick={handleScrubClick}
-                      onKeyDown={handleScrubKeyDown}
-                      className="group/scrub relative mt-2.5 flex h-4 cursor-pointer items-center"
-                    >
-                      <div className="relative h-1.5 w-full overflow-hidden rounded-full bg-white/15">
-                        {/* Active Metallic Fill */}
-                        <div
-                          className="h-full rounded-full bg-gradient-to-r from-[#C8102E] via-[#D4AF37] to-[#F3DA82] transition-[width] duration-150"
-                          style={{ width: `${progressPct}%` }}
-                        />
-                        {/* Chapter Marker Notches */}
-                        {LIVE_CHAPTERS.slice(1).map((ch) => (
-                          <span
-                            key={ch.id}
-                            aria-hidden="true"
-                            className="absolute top-0 bottom-0 w-[2px] bg-[#0A0A0A]/85"
-                            style={{ left: `${(ch.start / duration) * 100}%` }}
-                          />
-                        ))}
+                    {/* Ultra-Clean Bottom Floating Overlay (Minimal Chrome + Edge Hairline Scrubber) */}
+                    <div className="absolute inset-x-0 bottom-0 z-20 px-4 pb-3.5 pt-8">
+                      <div className="flex items-center justify-between gap-2.5">
+                        <div className="flex min-w-0 items-center gap-2.5">
+                          <button
+                            type="button"
+                            onClick={handleTogglePlay}
+                            aria-label={isPlaying ? 'Pause video' : 'Play video'}
+                            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gold-gradient text-[#0A0A0A] shadow-[0_4px_18px_rgba(212,175,55,0.45)] transition hover:brightness-105 active:scale-95"
+                          >
+                            {isPlaying ? (
+                              <Pause className="h-3.5 w-3.5 fill-current" />
+                            ) : (
+                              <Play className="ml-0.5 h-3.5 w-3.5 fill-current" />
+                            )}
+                          </button>
+
+                          <div key={activeChapter.id} className="animate-scene-caption min-w-0">
+                            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#D4AF37]">
+                              Scene {activeChapter.num} &bull; {brand.founderName}
+                            </p>
+                            <p className="truncate text-xs sm:text-[13px] font-medium text-white">
+                              {activeChapter.title}
+                            </p>
+                          </div>
+                        </div>
+
+                        <span className="shrink-0 font-mono text-[10px] sm:text-[11px] tabular-nums text-white/75">
+                          {formatClock(currentTime)} / {formatClock(duration)}
+                        </span>
                       </div>
-                      {/* Playhead Ember Dot */}
-                      <span
-                        aria-hidden="true"
-                        className="pointer-events-none absolute h-3 w-3 -translate-x-1/2 rounded-full border border-[#0A0A0A] bg-[#F3DA82] shadow-[0_0_12px_rgba(243,218,130,0.95)] transition-transform group-hover/scrub:scale-125"
-                        style={{ left: `${progressPct}%` }}
-                      />
+
+                      {/* Sleek Metallic Hairline Timeline Scrubber */}
+                      <div
+                        role="slider"
+                        tabIndex={0}
+                        aria-label="Video playback position"
+                        aria-valuemin={0}
+                        aria-valuemax={Math.round(duration)}
+                        aria-valuenow={Math.round(currentTime)}
+                        onClick={handleScrubClick}
+                        onKeyDown={handleScrubKeyDown}
+                        className="group/scrub relative mt-2.5 flex h-4 cursor-pointer items-center"
+                      >
+                        <div className="relative h-[3px] group-hover/scrub:h-1.5 w-full overflow-hidden rounded-full bg-white/20 transition-[height]">
+                          <div
+                            className="h-full rounded-full bg-gradient-to-r from-[#C8102E] via-[#D4AF37] to-[#F3DA82] transition-[width] duration-150"
+                            style={{ width: `${progressPct}%` }}
+                          />
+                          {LIVE_CHAPTERS.slice(1).map((ch) => (
+                            <span
+                              key={ch.id}
+                              aria-hidden="true"
+                              className="absolute top-0 bottom-0 w-[2px] bg-[#0A0A0A]/80"
+                              style={{ left: `${(ch.start / duration) * 100}%` }}
+                            />
+                          ))}
+                        </div>
+                        <span
+                          aria-hidden="true"
+                          className="pointer-events-none absolute h-2.5 w-2.5 -translate-x-1/2 rounded-full border border-[#0A0A0A] bg-[#F3DA82] shadow-[0_0_10px_rgba(243,218,130,0.95)] transition-transform group-hover/scrub:scale-125"
+                          style={{ left: `${progressPct}%` }}
+                        />
+                      </div>
                     </div>
                   </div>
                 </div>
               </div>
-            </div>
-          </Reveal>
+            </Reveal>
+          </div>
 
-          {/* RIGHT PANEL: EDITORIAL STORY + SYNCED INTERACTIVE CHAPTERS + CTAs */}
-          <Reveal delay={90} className="lg:col-span-7 space-y-6">
-            <SectionHeading
-              align="left"
-              eyebrow="Live Culinary Cinema"
-              title="Watch Chef Daniel"
-              highlight="Cook Live On Site"
-              subtitle="Step inside a real Dynamite Signature live station. From the first splash of oil to the final fresh basil garnish, our brigade turns every gathering into unforgettable culinary theatre."
-            />
+          {/* =================================================================
+              SLIDE 2 (MOBILE) / RIGHT PANEL (DESKTOP): SCENES & BOOKING CARD
+             ================================================================= */}
+          <div className="w-[84vw] max-w-[360px] shrink-0 snap-center lg:w-auto lg:max-w-none lg:col-span-7 flex">
+            <Reveal
+              delay={80}
+              className="flex w-full flex-col justify-between rounded-[1.85rem] border border-[#D4AF37]/30 bg-gradient-to-b from-[#161310]/95 to-[#0E0C0A]/95 p-4 sm:p-5 shadow-[0_24px_60px_rgba(0,0,0,0.8)] lg:rounded-none lg:border-0 lg:bg-none lg:p-0 lg:shadow-none lg:gap-6"
+            >
+              {/* Full Editorial Heading (Desktop Only — Mobile has compact header above) */}
+              <div className="hidden lg:block">
+                <SectionHeading
+                  align="left"
+                  eyebrow="Live Culinary Cinema"
+                  title="Watch Chef Daniel"
+                  highlight="Cook Live On Site"
+                  subtitle="Step inside a real Dynamite Signature live station. From the first splash of oil to the final fresh basil garnish, our brigade turns every gathering into unforgettable culinary theatre."
+                />
+              </div>
 
-            {/* Interactive Live-Synced Scene Chapters */}
-            <ol className="space-y-2.5" aria-label="Interactive video chapters">
-              {LIVE_CHAPTERS.map((chapter, idx) => {
-                const isActive = idx === activeChapterIndex;
-                const chapterSpan = Math.max(chapter.end - chapter.start, 1);
-                const chapterProgress = isActive
-                  ? Math.min(Math.max(((currentTime - chapter.start) / chapterSpan) * 100, 0), 100)
-                  : currentTime >= chapter.end
-                    ? 100
-                    : 0;
+              {/* Compact Slide 2 Header (Mobile / Tablet Only) */}
+              <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-white/10 lg:hidden">
+                <div>
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#D4AF37]">
+                    Interactive Moments
+                  </p>
+                  <p className="text-sm font-semibold text-white">Tap Any Scene To Jump</p>
+                </div>
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-[#D4AF37]/35 bg-[#D4AF37]/10 text-[#F3DA82]">
+                  <Flame className="h-4 w-4 text-[#C8102E]" />
+                </span>
+              </div>
 
-                return (
-                  <li key={chapter.id}>
-                    <button
-                      type="button"
-                      onClick={() => handleJumpToTime(chapter.start)}
-                      aria-current={isActive ? 'step' : undefined}
-                      className={`group relative w-full overflow-hidden rounded-2xl border p-4 text-left transition duration-300 ${
-                        isActive
-                          ? 'border-[#D4AF37]/65 bg-gradient-to-r from-[#1A1510]/95 via-[#15120E]/95 to-[#12100E]/90 shadow-[0_14px_40px_rgba(212,175,55,0.14)]'
-                          : 'border-white/10 bg-[#12100E]/75 hover:border-[#D4AF37]/40 hover:bg-[#171411]'
-                      }`}
-                    >
-                      <div className="flex items-start gap-3.5">
-                        <span
-                          className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-xs font-bold tracking-wider transition ${
-                            isActive
-                              ? 'bg-gold-gradient text-[#0A0A0A] shadow-[0_0_20px_rgba(212,175,55,0.45)]'
-                              : 'border border-white/15 bg-[#0A0A0A] text-[#D4AF37] group-hover:border-[#D4AF37]/50'
-                          }`}
-                        >
-                          {chapter.num}
-                        </span>
+              {/* Interactive Live-Synced Scene Chapters */}
+              <ol
+                className="my-2.5 space-y-2 lg:my-0 lg:space-y-2.5"
+                aria-label="Interactive video chapters"
+              >
+                {LIVE_CHAPTERS.map((chapter, idx) => {
+                  const isActive = idx === activeChapterIndex;
+                  const chapterSpan = Math.max(chapter.end - chapter.start, 1);
+                  const chapterProgress = isActive
+                    ? Math.min(Math.max(((currentTime - chapter.start) / chapterSpan) * 100, 0), 100)
+                    : currentTime >= chapter.end
+                      ? 100
+                      : 0;
 
-                        <div className="min-w-0 flex-1">
-                          <div className="flex flex-wrap items-center justify-between gap-2">
-                            <h3
-                              className={`text-sm sm:text-base font-semibold transition ${
-                                isActive
-                                  ? 'text-[#F3DA82]'
-                                  : 'text-white group-hover:text-[#F3DA82]'
-                              }`}
-                            >
-                              {chapter.title}
-                            </h3>
-
-                            <div className="flex items-center gap-2">
-                              {isActive && (
-                                <span className="inline-flex items-center gap-1 rounded-full bg-[#C8102E]/20 border border-[#C8102E]/45 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-rose-200">
-                                  <span className="h-1.5 w-1.5 rounded-full bg-[#C8102E] animate-pulse" />
-                                  Playing
-                                </span>
-                              )}
-                              <span className="rounded-full border border-white/10 bg-[#0A0A0A]/80 px-2 py-0.5 font-mono text-[10px] text-white/65">
-                                {chapter.timeLabel}
-                              </span>
-                            </div>
-                          </div>
-
-                          <p className="mt-1 text-xs sm:text-[13px] leading-relaxed text-white/65">
-                            {chapter.detail}
-                          </p>
-                        </div>
-                      </div>
-
-                      {/* Live Synced Bottom Progress Hairline */}
-                      <div
-                        aria-hidden="true"
-                        className="absolute inset-x-0 bottom-0 h-[2px] bg-white/5"
+                  return (
+                    <li key={chapter.id}>
+                      <button
+                        type="button"
+                        onClick={() => handleJumpToTime(chapter.start, true)}
+                        aria-current={isActive ? 'step' : undefined}
+                        className={`group relative w-full overflow-hidden rounded-xl lg:rounded-2xl border p-3 lg:p-4 text-left transition duration-300 ${
+                          isActive
+                            ? 'border-[#D4AF37]/65 bg-gradient-to-r from-[#1D1711] via-[#16120E] to-[#12100E] shadow-[0_10px_32px_rgba(212,175,55,0.14)]'
+                            : 'border-white/10 bg-[#0E0C0A]/80 hover:border-[#D4AF37]/40 hover:bg-[#171411]'
+                        }`}
                       >
+                        <div className="flex items-start gap-2.5 lg:gap-3.5">
+                          <span
+                            className={`mt-0.5 flex h-7 w-7 lg:h-9 lg:w-9 shrink-0 items-center justify-center rounded-lg lg:rounded-xl text-[11px] lg:text-xs font-bold tracking-wider transition ${
+                              isActive
+                                ? 'bg-gold-gradient text-[#0A0A0A] shadow-[0_0_16px_rgba(212,175,55,0.45)]'
+                                : 'border border-white/15 bg-[#0A0A0A] text-[#D4AF37] group-hover:border-[#D4AF37]/50'
+                            }`}
+                          >
+                            {chapter.num}
+                          </span>
+
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center justify-between gap-2">
+                              <h3
+                                className={`truncate text-xs sm:text-sm lg:text-base font-semibold transition ${
+                                  isActive
+                                    ? 'text-[#F3DA82]'
+                                    : 'text-white group-hover:text-[#F3DA82]'
+                                }`}
+                              >
+                                {chapter.title}
+                              </h3>
+
+                              <div className="flex shrink-0 items-center gap-1.5">
+                                {isActive && (
+                                  <span className="inline-flex items-center gap-1 rounded-full bg-[#C8102E]/20 border border-[#C8102E]/45 px-1.5 py-0.5 text-[9px] lg:text-[10px] font-semibold uppercase tracking-wider text-rose-200">
+                                    <span className="h-1.5 w-1.5 rounded-full bg-[#C8102E] animate-pulse" />
+                                    Live
+                                  </span>
+                                )}
+                                <span className="rounded-full border border-white/10 bg-[#0A0A0A]/80 px-1.5 py-0.5 font-mono text-[9px] lg:text-[10px] text-white/65">
+                                  {chapter.timeLabel}
+                                </span>
+                              </div>
+                            </div>
+
+                            <p className="mt-0.5 lg:mt-1 text-[11px] lg:text-[13px] leading-snug lg:leading-relaxed text-white/65">
+                              <span className="lg:hidden">{chapter.shortDetail}</span>
+                              <span className="hidden lg:inline">{chapter.detail}</span>
+                            </p>
+                          </div>
+                        </div>
+
+                        {/* Live Synced Bottom Progress Hairline */}
                         <div
-                          className={`h-full transition-[width] duration-200 ${
-                            isActive
-                              ? 'bg-gradient-to-r from-[#C8102E] via-[#D4AF37] to-[#F3DA82]'
-                              : 'bg-[#D4AF37]/30'
-                          }`}
-                          style={{ width: `${chapterProgress}%` }}
-                        />
-                      </div>
-                    </button>
-                  </li>
-                );
-              })}
-            </ol>
+                          aria-hidden="true"
+                          className="absolute inset-x-0 bottom-0 h-[2px] bg-white/5"
+                        >
+                          <div
+                            className={`h-full transition-[width] duration-200 ${
+                              isActive
+                                ? 'bg-gradient-to-r from-[#C8102E] via-[#D4AF37] to-[#F3DA82]'
+                                : 'bg-[#D4AF37]/30'
+                            }`}
+                            style={{ width: `${chapterProgress}%` }}
+                          />
+                        </div>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ol>
 
-            {/* Compact Live Craft Proof Strip */}
-            <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
-              {THEATRE_HIGHLIGHTS.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <div
-                    key={item.label}
-                    className="rounded-2xl border border-white/10 bg-[#12100E]/80 px-3 py-3 sm:px-4 sm:py-3.5 backdrop-blur-md transition hover:border-[#D4AF37]/40"
-                  >
-                    <Icon className="h-4 w-4 text-[#D4AF37]" />
-                    <p className="mt-2 text-[10px] uppercase tracking-[0.16em] text-white/50">
-                      {item.label}
-                    </p>
-                    <p className="mt-0.5 text-xs sm:text-sm font-medium text-white">
-                      {item.value}
-                    </p>
-                  </div>
-                );
-              })}
-            </div>
+              {/* Compact Live Craft Proof Strip (Desktop Only — Keeps Mobile Slide 2 Trim) */}
+              <div className="hidden lg:grid grid-cols-3 gap-3">
+                {THEATRE_HIGHLIGHTS.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <div
+                      key={item.label}
+                      className="rounded-2xl border border-white/10 bg-[#12100E]/80 px-4 py-3.5 backdrop-blur-md transition hover:border-[#D4AF37]/40"
+                    >
+                      <Icon className="h-4 w-4 text-[#D4AF37]" />
+                      <p className="mt-2 text-[10px] uppercase tracking-[0.16em] text-white/50">
+                        {item.label}
+                      </p>
+                      <p className="mt-0.5 text-sm font-medium text-white">{item.value}</p>
+                    </div>
+                  );
+                })}
+              </div>
 
-            {/* Primary & Secondary Cinema Action Row */}
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
-              <button
-                type="button"
-                onClick={handleBookLiveStation}
-                className="btn-gold inline-flex items-center justify-center gap-2.5 rounded-full px-7 py-3.5 text-sm sm:text-base"
-              >
-                <Flame className="h-4 w-4" />
-                <span>Book a Live Chef Station</span>
-                <ArrowRight className="h-4 w-4" />
-              </button>
+              {/* Primary & Secondary Cinema Action Row */}
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 lg:gap-3 pt-1">
+                <button
+                  type="button"
+                  onClick={handleBookLiveStation}
+                  className="btn-gold inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 lg:px-7 lg:py-3.5 text-xs sm:text-sm lg:text-base"
+                >
+                  <Flame className="h-4 w-4" />
+                  <span>Book a Live Chef Station</span>
+                  <ArrowRight className="h-4 w-4" />
+                </button>
 
-              <button
-                type="button"
-                onClick={handleOpenTheater}
-                className="btn-outline-gold inline-flex items-center justify-center gap-2.5 rounded-full px-6 py-3.5 text-sm font-medium"
-              >
-                <Volume2 className="h-4 w-4 text-[#D4AF37]" />
-                <span>Fullscreen With Sound</span>
-              </button>
-            </div>
-          </Reveal>
+                <button
+                  type="button"
+                  onClick={handleOpenTheater}
+                  className="btn-outline-gold inline-flex items-center justify-center gap-2 rounded-full px-4 py-2.5 lg:px-6 lg:py-3.5 text-xs sm:text-sm font-medium"
+                >
+                  <Volume2 className="h-4 w-4 text-[#D4AF37]" />
+                  <span>Fullscreen With Sound</span>
+                </button>
+              </div>
+            </Reveal>
+          </div>
+        </div>
+
+        {/* Mobile Interactive Slide Dots + Quick One-Tap Book Link (<lg only) */}
+        <div className="mt-4 flex items-center justify-between gap-3 lg:hidden">
+          <div className="flex items-center gap-1.5" role="tablist" aria-label="Cinema deck slides">
+            {[
+              { idx: 0, label: '01 Reel' },
+              { idx: 1, label: '02 Scenes' },
+            ].map((tab) => {
+              const isSelected = activeSlide === tab.idx;
+              return (
+                <button
+                  key={tab.label}
+                  type="button"
+                  role="tab"
+                  aria-selected={isSelected}
+                  onClick={() => scrollToSlide(tab.idx)}
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.15em] transition ${
+                    isSelected
+                      ? 'bg-gold-gradient text-[#0A0A0A] shadow-[0_0_16px_rgba(212,175,55,0.4)]'
+                      : 'border border-white/15 bg-[#12100E] text-white/65 hover:text-[#F3DA82]'
+                  }`}
+                >
+                  <span>{tab.label}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <button
+            type="button"
+            onClick={handleBookLiveStation}
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#F3DA82] hover:text-white transition"
+          >
+            <span>Book Live Station</span>
+            <ArrowRight className="h-3.5 w-3.5" />
+          </button>
         </div>
       </div>
 
