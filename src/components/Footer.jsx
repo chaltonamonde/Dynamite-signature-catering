@@ -12,6 +12,7 @@ const FOOTER_NAV = [
   { to: '/services', label: 'Culinary Services' },
   { to: '/gallery', label: 'Signature Gallery' },
   { to: '/booking', label: 'Book an Event' },
+  { to: '/track', label: 'Track My Booking' },
   { to: '/checkout', label: 'Payment & Checkout' },
   { to: '/contact', label: 'Contact & Inquiries' },
 ];

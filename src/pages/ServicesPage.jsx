@@ -14,6 +14,7 @@ import { useBooking } from '../context/bookingHelpers';
 import SectionHeading from '../components/SectionHeading';
 import Reveal from '../components/Reveal';
 import SafeImage from '../components/SafeImage';
+import SampleMenusSection from '../components/SampleMenusSection';
 
 const FILTER_GROUPS = [
   {
@@ -272,6 +273,9 @@ export default function ServicesPage() {
           </div>
         </div>
       </section>
+
+      {/* Interactive 4-Tab Sample Menus Showcase */}
+      <SampleMenusSection />
 
       {/* Curated Add-Ons: Swipe on Mobile -> Single 5-Column Row on Laptop */}
       <section className="border-t border-[#D4AF37]/20 bg-[#110F0D] py-12 sm:py-14 lg:py-16">

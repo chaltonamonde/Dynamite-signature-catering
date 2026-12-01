@@ -83,6 +83,21 @@ export async function createServerBooking(draft, paymentPlan = 'half') {
 }
 
 /**
+ * 1B. PUBLIC SELF-SERVICE BOOKING TRACKER LOOKUP (Ref + Matching Email)
+ */
+export async function lookupPublicBooking(ref, email) {
+  const cleanRef = String(ref || '').trim().toUpperCase();
+  const cleanEmail = String(email || '').trim().toLowerCase();
+  if (!cleanRef || !cleanEmail) {
+    return { ok: false, error: 'Please enter both your Booking Reference and Email address.' };
+  }
+  return apiRequest(
+    `/api/bookings?ref=${encodeURIComponent(cleanRef)}&email=${encodeURIComponent(cleanEmail)}`,
+    { method: 'GET' }
+  );
+}
+
+/**
  * 2. M-PESA DARAJA STK PUSH + REAL CALLBACK STATUS POLLING
  */
 export async function initiateMpesaStkPush({ bookingRef, phone, paymentPlan }) {
@@ -276,6 +291,17 @@ export async function updateAdminBookingStatus(ref, action) {
   return apiRequest('/api/admin/bookings', {
     method: 'PATCH',
     body: JSON.stringify({ ref, action }),
+  });
+}
+
+export async function fetchAdminInquiries() {
+  return apiRequest('/api/admin/inquiries', { method: 'GET' });
+}
+
+export async function updateAdminInquiryStatus(ticketId, status) {
+  return apiRequest('/api/admin/inquiries', {
+    method: 'PATCH',
+    body: JSON.stringify({ ticketId, status }),
   });
 }
 

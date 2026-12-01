@@ -19,6 +19,7 @@ import TestimonialsSlider from '../components/TestimonialsSlider';
 import FaqAccordion from '../components/FaqAccordion';
 import LightboxModal from '../components/LightboxModal';
 import SafeImage from '../components/SafeImage';
+import PackageEstimator from '../components/PackageEstimator';
 
 const WHY_CHOOSE_US = [
   {
@@ -441,11 +442,10 @@ export default function HomePage() {
                       key={svc.id}
                       type="button"
                       onClick={() => handleBookService(svc.id)}
-                      className={`rounded-xl sm:rounded-full border px-3 py-2 sm:px-3.5 sm:py-1.5 text-left sm:text-center text-[11px] sm:text-xs transition ${
-                        svc.id === 'custom-event-hosting'
-                          ? 'col-span-2 sm:col-span-1 border-[#D4AF37]/50 bg-[#D4AF37]/12 text-[#F3DA82] hover:bg-[#D4AF37]/20'
-                          : 'border-white/12 bg-[#0A0A0A] text-white/85 hover:border-[#D4AF37] hover:text-[#F3DA82]'
-                      }`}
+                      className={`rounded-xl sm:rounded-full border px-3 py-2 sm:px-3.5 sm:py-1.5 text-left sm:text-center text-[11px] sm:text-xs transition ${svc.id === 'custom-event-hosting'
+                        ? 'col-span-2 sm:col-span-1 border-[#D4AF37]/50 bg-[#D4AF37]/12 text-[#F3DA82] hover:bg-[#D4AF37]/20'
+                        : 'border-white/12 bg-[#0A0A0A] text-white/85 hover:border-[#D4AF37] hover:text-[#F3DA82]'
+                        }`}
                     >
                       <span className="block sm:inline font-medium sm:font-normal">
                         <span className="sm:hidden">
@@ -474,6 +474,11 @@ export default function HomePage() {
           </Reveal>
         </div>
       </section>
+
+      {/* =====================================================================
+          3B. INTERACTIVE 3-TIER PACKAGE ESTIMATOR (SILVER / GOLD / ROYAL)
+         ===================================================================== */}
+      <PackageEstimator />
 
       {/* =====================================================================
           4. WHY CHOOSE US — COMPACT IVORY LUXURY TILES

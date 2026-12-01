@@ -6,6 +6,7 @@ import SectionHeading from '../components/SectionHeading';
 import Reveal from '../components/Reveal';
 import LightboxModal from '../components/LightboxModal';
 import SafeImage from '../components/SafeImage';
+import EventHighlightsStrip from '../components/EventHighlightsStrip';
 
 const CATEGORIES = ['All', 'Weddings', 'Corporate', 'BBQ', 'Private Dining'];
 
@@ -89,6 +90,9 @@ export default function GalleryPage() {
             })}
           </div>
         </section>
+
+        {/* Signature Past Events Spotlight */}
+        <EventHighlightsStrip />
 
         {/* 2-Col Masonry on Mobile -> 3-Col Tablet -> 4-Col Editorial Masonry on Laptop */}
         <section aria-label="Photography gallery">

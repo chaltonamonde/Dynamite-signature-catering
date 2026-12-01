@@ -106,6 +106,30 @@ export function BookingProvider({ children }) {
     setActiveBooking(null);
   };
 
+  const applyPresetBooking = ({
+    serviceId,
+    extraIds = [],
+    guests,
+    eventOccasion = '',
+    specialRequests = '',
+  }) => {
+    const svc = SITE_CONFIG.services.find((s) => s.id === serviceId);
+    setDraft((prev) => ({
+      ...prev,
+      selectedServiceIds: serviceId ? [serviceId] : prev.selectedServiceIds,
+      selectedExtraIds: Array.isArray(extraIds) ? extraIds : prev.selectedExtraIds,
+      guests:
+        Number(guests) > 0
+          ? Number(guests)
+          : svc?.minGuests
+            ? Math.max(svc.minGuests, 20)
+            : prev.guests,
+      eventOccasion: eventOccasion || prev.eventOccasion,
+      specialRequests: specialRequests || prev.specialRequests,
+    }));
+    setActiveBooking(null);
+  };
+
   const resetDraft = () => {
     setDraft(DEFAULT_DRAFT);
     setActiveBooking(null);
@@ -117,6 +141,7 @@ export function BookingProvider({ children }) {
         draft,
         updateDraft,
         preselectService,
+        applyPresetBooking,
         resetDraft,
         activeBooking,
         setActiveBooking,

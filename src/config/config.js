@@ -402,6 +402,175 @@ export const SITE_CONFIG = {
   ],
 
   /**
+   * CURATED SAMPLE MENUS (Interactive 4-tab showcase on Services page)
+   */
+  sampleMenus: [
+    {
+      id: 'swahili-wedding',
+      tabLabel: 'Swahili & Gala Wedding',
+      title: 'The Royal Nairobi & Coastal Wedding Banquet',
+      serviceId: 'wedding-catering',
+      occasion: 'Wedding Reception',
+      startingPerGuest: 3800,
+      tags: ['Halal Ready', 'Plated or Buffet', 'Complimentary Tasting'],
+      courses: {
+        starters: [
+          'Spiced Lamu prawn skewers with tamarind-mango glaze',
+          'Charred heirloom tomato & Kenyan avocado bruschetta (V)',
+          'Warm cardamom-infused butternut velouté with toasted pepitas',
+        ],
+        mains: [
+          'Slow-braised rosemary & garlic Kenyan lamb shoulder jus',
+          'Pan-seared herb-crusted red snapper in coconut saffron reduction',
+          'Acacia-smoked prime beef medallions with green peppercorn cream',
+        ],
+        sides: [
+          'Fragrant coastal pilau with caramelized onions & cashew nuts',
+          'Creamy roasted garlic mash & charred broccolini (V)',
+          'Kachumbari micro-herb salad with passionfruit vinaigrette',
+        ],
+        desserts: [
+          'Dark chocolate ganache tart finished with 24k edible gold dust',
+          'Passionfruit & Kenyan vanilla bean panna cotta',
+          'Single-origin Kenyan AA espresso & spiced chai station',
+        ],
+      },
+    },
+    {
+      id: 'executive-corporate',
+      tabLabel: 'Executive Boardroom',
+      title: 'Upper Hill & Westlands Summit Menu',
+      serviceId: 'corporate-catering',
+      occasion: 'Corporate Gala / Retreat',
+      startingPerGuest: 2800,
+      tags: ['Punctual Setup', 'Dietary Segregated', 'Barista Coffee'],
+      courses: {
+        starters: [
+          'Artisanal mini croissants, smoked salmon blinis & seasonal fruit flutes',
+          'Roasted red pepper hummus & spiced chickpea flatbreads (Vegan)',
+          'Chilled cucumber, mint & citrus detox shooters',
+        ],
+        mains: [
+          'Lemon-thyme grilled chicken supreme with wild mushroom jus',
+          'Chargrilled beef fillet strips with chimichurri & baby potatoes',
+          'Thai-inspired coconut vegetable curry with jasmine rice (Vegan/GF)',
+        ],
+        sides: [
+          'Herb-steamed basmati rice & honey-glazed baby carrots',
+          'Mediterranean quinoa, feta & roasted courgette salad',
+          'Artisanal sourdough rolls with whipped herb butter',
+        ],
+        desserts: [
+          'Assorted miniature lemon meringue & berry patisserie tarts',
+          'Fresh tropical mango, pineapple & mint platter',
+          'Freshly brewed Kenyan filter coffee & premium herbal teas',
+        ],
+      },
+    },
+    {
+      id: 'live-fire-bbq',
+      tabLabel: 'Acacia Live-Fire BBQ',
+      title: 'Open-Flame Grill & Gourmet Nyama Choma Theatre',
+      serviceId: 'outdoor-bbq',
+      occasion: 'Housewarming / Family Reunion',
+      startingPerGuest: 3200,
+      tags: ['Live Grill Chefs', 'Wood & Charcoal Fire', 'Ideal for Estates'],
+      courses: {
+        starters: [
+          'Char-grilled halloumi & rosemary skewers with chili honey',
+          'Smoked beef samosas with roasted garlic & coriander chutney',
+          'Flame-blistered sweet corn ribs dusted with smoked paprika',
+        ],
+        mains: [
+          'Prime aged Kenyan ribeye & tomahawk carved live at the grill',
+          'Signature goat nyama choma basted in Chef Daniel’s ember rub',
+          'Sticky tamarind-glazed short ribs & herb-marinated chicken thighs',
+        ],
+        sides: [
+          'Crispy herb mukimo croquettes & rosemary roasted baby potatoes',
+          'Sautéed collard greens (sukuma) with toasted garlic & sesame',
+          'Fresh avocado kachumbari & smoky grilled pineapple salsa',
+        ],
+        desserts: [
+          'Fire-caramelized grilled pineapple with vanilla bean gelato',
+          'Warm double-chocolate campfire brownies with salted caramel',
+          'Spiced Kenyan dawa mocktails & smoked citrus refreshers',
+        ],
+      },
+    },
+    {
+      id: 'private-chef',
+      tabLabel: '7-Course Private Chef',
+      title: 'Chef Daniel’s Intimate Residence Tasting',
+      serviceId: 'private-chef',
+      occasion: 'Anniversary Dinner',
+      startingPerGuest: 7500,
+      tags: ['Cooked Live In-Home', 'Fine Dining Plating', 'Wine Pairing Ready'],
+      courses: {
+        starters: [
+          'Amuse-bouche: seared diver scallop on spiced cauliflower purée',
+          'Cured Rift Valley trout carpaccio with citrus oil & micro-herbs',
+          'Wild forest mushroom cappuccino with truffle foam',
+        ],
+        mains: [
+          'Butter-basted prime tenderloin with smoked bone-marrow jus',
+          'Pan-roasted herb duck breast with hibiscus & berry glaze',
+          'Palate cleanser: chilled passionfruit & basil sorbet',
+        ],
+        sides: [
+          'Dauphinoise potato mille-feuille & charred baby asparagus',
+          'Truffle-glazed heirloom baby carrots & crispy shallots',
+          'House-baked rosemary focaccia with aged balsamic reduction',
+        ],
+        desserts: [
+          'Valrhona chocolate sphere melted table-side with warm espresso',
+          'Handcrafted Kenyan macadamia & sea-salt petit fours',
+          'Curated digestif coffee & botanical herbal infusions',
+        ],
+      },
+    },
+  ],
+
+  /**
+   * SIGNATURE PAST EVENT SPOTLIGHTS (Compact 3-card showcase on Gallery page)
+   */
+  eventSpotlights: [
+    {
+      id: 'spot-karen-wedding',
+      title: 'Karen Estate Candlelit Wedding Banquet',
+      serviceId: 'wedding-catering',
+      occasion: 'Wedding Reception',
+      guests: 280,
+      location: 'Karen, Nairobi',
+      highlight: '4-course Swahili-Continental banquet, bridal VIP service & gold tableware',
+      image:
+        'https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=1200&q=82&fm=webp',
+    },
+    {
+      id: 'spot-westlands-summit',
+      title: 'East Africa Executive Banking Summit',
+      serviceId: 'corporate-catering',
+      occasion: 'Corporate Gala / Retreat',
+      guests: 180,
+      location: 'Westlands, Nairobi',
+      highlight: 'Multi-station international spread, Halal/Vegan segregation & live barista bar',
+      image:
+        'https://images.unsplash.com/photo-1555244162-803834f70033?auto=format&fit=crop&w=1200&q=82&fm=webp',
+    },
+    {
+      id: 'spot-runda-bbq',
+      title: 'Runda Acacia Live-Fire Garden Soirée',
+      serviceId: 'outdoor-bbq',
+      occasion: 'Birthday Celebration',
+      guests: 65,
+      location: 'Runda Estate, Nairobi',
+      highlight: 'Live tomahawk carving station, signature nyama choma & smoked craft mocktails',
+      image:
+        'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=1200&q=82&fm=webp',
+    },
+  ],
+
+  /**
    * NAIROBI & REGIONAL DELIVERY ZONES
    */
   deliveryAreas: [

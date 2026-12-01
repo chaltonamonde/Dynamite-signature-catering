@@ -1,29 +1,37 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   AlertCircle,
+  AlertTriangle,
   Calendar,
+  CalendarDays,
   CheckCircle2,
   Clock,
   Eye,
   FileText,
+  Inbox,
   Loader2,
   Lock,
   LogOut,
+  Mail,
   MapPin,
+  MessageCircle,
   RefreshCw,
   Search,
   Shield,
   ShieldCheck,
+  Users,
   Wallet,
   X,
 } from 'lucide-react';
-import { formatKES, getBalanceDueDate } from '../config/config';
+import { formatKES, getBalanceDueDate, getWhatsAppUrl } from '../config/config';
 import {
   adminLogin,
   adminLogout,
   checkAdminSession,
   fetchAdminBookings,
+  fetchAdminInquiries,
   updateAdminBookingStatus,
+  updateAdminInquiryStatus,
 } from '../services/paymentHandlers';
 import StatusBadge from '../components/StatusBadge';
 import ReceiptView from '../components/ReceiptView';
@@ -42,29 +50,39 @@ export default function AdminPage() {
   const [loginError, setLoginError] = useState('');
 
   // Live operations state
+  const [activeTab, setActiveTab] = useState('bookings'); // 'bookings' | 'inquiries' | 'schedule'
   const [bookings, setBookings] = useState([]);
+  const [inquiries, setInquiries] = useState([]);
   const [dataLoading, setDataLoading] = useState(false);
   const [actionError, setActionError] = useState('');
   const [busyRef, setBusyRef] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
   const [search, setSearch] = useState('');
   const [inspectBooking, setInspectBooking] = useState(null);
+  const [todayIso] = useState(() => new Date().toISOString().slice(0, 10));
 
-  const loadBookings = useCallback(async () => {
+  const loadAllOperations = useCallback(async () => {
     setDataLoading(true);
     setActionError('');
-    const res = await fetchAdminBookings();
+    const [bRes, iRes] = await Promise.all([fetchAdminBookings(), fetchAdminInquiries()]);
     setDataLoading(false);
-    if (res.status === 401) {
+
+    if (bRes.status === 401 || iRes.status === 401) {
       setAuthenticated(false);
       setBookings([]);
+      setInquiries([]);
       return;
     }
-    if (!res.ok) {
-      setActionError(res.error || 'Could not load bookings from server.');
-      return;
+
+    if (!bRes.ok) {
+      setActionError(bRes.error || 'Could not load bookings from server.');
+    } else {
+      setBookings(Array.isArray(bRes.bookings) ? bRes.bookings : []);
     }
-    setBookings(Array.isArray(res.bookings) ? res.bookings : []);
+
+    if (iRes.ok) {
+      setInquiries(Array.isArray(iRes.inquiries) ? iRes.inquiries : []);
+    }
   }, []);
 
   useEffect(() => {
@@ -76,16 +94,15 @@ export default function AdminPage() {
       if (session.ok && session.authenticated) {
         setAuthenticated(true);
         setAdminEmail(session.email || '');
-        loadBookings();
+        loadAllOperations();
       }
     }
     init();
     return () => {
       active = false;
     };
-  }, [loadBookings]);
+  }, [loadAllOperations]);
 
-  // Escape key closes receipt preview modal cleanly
   useEffect(() => {
     if (!inspectBooking) return undefined;
     const onKey = (e) => {
@@ -110,7 +127,7 @@ export default function AdminPage() {
     setAuthenticated(true);
     setAdminEmail(res.email || loginEmail);
     setLoginPassword('');
-    loadBookings();
+    loadAllOperations();
   };
 
   const handleLogout = async () => {
@@ -118,6 +135,7 @@ export default function AdminPage() {
     setAuthenticated(false);
     setAdminEmail('');
     setBookings([]);
+    setInquiries([]);
   };
 
   const handleStatusUpdate = async (ref, action) => {
@@ -138,6 +156,24 @@ export default function AdminPage() {
     setBookings((prev) => prev.map((b) => (b.ref === ref ? res.booking : b)));
   };
 
+  const handleInquiryStatus = async (ticketId, nextStatus) => {
+    setActionError('');
+    setBusyRef(ticketId);
+    const res = await updateAdminInquiryStatus(ticketId, nextStatus);
+    setBusyRef('');
+
+    if (res.status === 401) {
+      setAuthenticated(false);
+      return;
+    }
+    if (!res.ok || !res.inquiry) {
+      setActionError(res.error || 'Could not update inquiry status.');
+      return;
+    }
+
+    setInquiries((prev) => prev.map((inq) => (inq.ticket_id === ticketId ? res.inquiry : inq)));
+  };
+
   const stats = useMemo(() => {
     const totalBookings = bookings.length;
     const collectedRevenue = bookings.reduce((sum, b) => {
@@ -153,6 +189,7 @@ export default function AdminPage() {
     const pendingVerifyCount = bookings.filter(
       (b) => b.status === 'Pending Verification'
     ).length;
+    const newInquiriesCount = inquiries.filter((i) => i.status === 'New').length;
 
     const statusCounts = {
       All: totalBookings,
@@ -167,9 +204,10 @@ export default function AdminPage() {
       collectedRevenue,
       outstandingBalance,
       pendingVerifyCount,
+      newInquiriesCount,
       statusCounts,
     };
-  }, [bookings]);
+  }, [bookings, inquiries]);
 
   const filteredBookings = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -184,6 +222,21 @@ export default function AdminPage() {
       return matchesStatus && matchesQuery;
     });
   }, [bookings, statusFilter, search]);
+
+  // Chronological upcoming events schedule with automatic same-day clash detection
+  const upcomingSchedule = useMemo(() => {
+    const upcoming = bookings
+      .filter((b) => b.eventDate && b.eventDate >= todayIso && b.status !== 'Cancelled')
+      .sort((a, b) => String(a.eventDate).localeCompare(String(b.eventDate)));
+
+    const grouped = new Map();
+    upcoming.forEach((b) => {
+      const list = grouped.get(b.eventDate) || [];
+      list.push(b);
+      grouped.set(b.eventDate, list);
+    });
+    return Array.from(grouped.entries());
+  }, [bookings, todayIso]);
 
   if (authLoading) {
     return (
@@ -287,26 +340,24 @@ export default function AdminPage() {
         {/* Admin Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 border-b border-white/10 pb-5 sm:pb-4 pt-4 sm:pt-0">
           <div>
-            <div className="flex items-center justify-between gap-2 md:justify-start">
-              <div className="inline-flex items-center gap-1.5 rounded-full border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-3 py-1 text-[10px] sm:text-[11px] font-semibold tracking-widest text-[#F3DA82] uppercase">
-                <Shield className="h-3 w-3" />
-                <span>Admin Portal &bull; {adminEmail}</span>
-              </div>
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-3 py-1 text-[10px] sm:text-[11px] font-semibold tracking-widest text-[#F3DA82] uppercase">
+              <Shield className="h-3 w-3" />
+              <span>Admin Portal &bull; {adminEmail}</span>
             </div>
 
             <h1 className="mt-2.5 sm:mt-2 text-2xl sm:text-3xl font-semibold text-white leading-tight">
-              Bookings &amp; Payment Operations
+              Hospitality Operations Hub
             </h1>
             <p className="mt-1 text-xs text-white/60">
-              Verify M-Pesa Till codes, review bank proofs, inspect receipts, and mark balances as
-              Paid.
+              Manage bookings, verify M-Pesa &amp; bank receipts, reply to inquiries, and prevent
+              date clashes.
             </p>
           </div>
 
           <div className="flex items-center gap-2 self-start md:self-end">
             <button
               type="button"
-              onClick={loadBookings}
+              onClick={loadAllOperations}
               disabled={dataLoading}
               className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#141210] px-3.5 py-2 text-xs font-medium text-white/80 hover:border-[#D4AF37] hover:text-[#F3DA82] transition disabled:opacity-50"
             >
@@ -334,7 +385,7 @@ export default function AdminPage() {
           </div>
         )}
 
-        {/* 2x2 Compact Luxury KPI Grid on Mobile -> Sleek 4-Col Executive Tiles on Laptop */}
+        {/* Executive KPI Grid */}
         <div className="mt-5 grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5">
           <div className="rounded-2xl border border-white/10 bg-[#141210] p-3.5 sm:p-4">
             <div className="flex items-center justify-between text-[10px] sm:text-[11px] uppercase tracking-wider text-white/50">
@@ -371,305 +422,541 @@ export default function AdminPage() {
 
           <div className="rounded-2xl border border-[#C8102E]/40 bg-[#141210] p-3.5 sm:p-4">
             <div className="flex items-center justify-between text-[10px] sm:text-[11px] uppercase tracking-wider text-white/50">
-              <span>Pending</span>
+              <span>Pending / New</span>
               <ShieldCheck className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-[#C8102E]" />
             </div>
             <p className="mt-2 text-xl sm:text-2xl font-bold tabular-nums text-rose-200">
-              {stats.pendingVerifyCount}
+              {stats.pendingVerifyCount + stats.newInquiriesCount}
             </p>
-            <p className="mt-0.5 text-[10px] sm:text-[11px] text-white/45">Till / Bank review</p>
+            <p className="mt-0.5 text-[10px] sm:text-[11px] text-white/45">
+              {stats.pendingVerifyCount} payments &bull; {stats.newInquiriesCount} inquiries
+            </p>
           </div>
         </div>
 
-        {/* Search & Single-Line Scrollable Filter Controls */}
-        <div className="mt-5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div className="flex overflow-x-auto no-scrollbar -mx-4 px-4 gap-2 lg:mx-0 lg:px-0 lg:flex-wrap">
-            {STATUS_FILTERS.map((status) => (
+        {/* 3-Tab Executive Operations Switcher */}
+        <div className="mt-5 flex overflow-x-auto no-scrollbar gap-2 border-b border-white/10 pb-3">
+          {[
+            { id: 'bookings', label: 'Bookings & Payments', count: bookings.length, icon: FileText },
+            {
+              id: 'inquiries',
+              label: 'Inquiries Inbox',
+              count: stats.newInquiriesCount,
+              badgeHighlight: stats.newInquiriesCount > 0,
+              icon: Inbox,
+            },
+            {
+              id: 'schedule',
+              label: 'Upcoming Events',
+              count: upcomingSchedule.length,
+              icon: CalendarDays,
+            },
+          ].map((tab) => {
+            const Icon = tab.icon;
+            const active = activeTab === tab.id;
+            return (
               <button
-                key={status}
+                key={tab.id}
                 type="button"
-                onClick={() => setStatusFilter(status)}
-                className={`shrink-0 rounded-full px-3.5 py-2 lg:py-1.5 text-xs font-medium transition ${
-                  statusFilter === status
-                    ? 'bg-gold-gradient text-[#0A0A0A] font-semibold'
-                    : 'border border-white/15 bg-[#141210] text-white/70 hover:border-[#D4AF37]/50 hover:text-white'
+                onClick={() => setActiveTab(tab.id)}
+                className={`shrink-0 inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition ${
+                  active
+                    ? 'bg-gold-gradient text-[#0A0A0A]'
+                    : 'border border-white/15 bg-[#141210] text-white/75 hover:border-[#D4AF37]/50 hover:text-[#F3DA82]'
                 }`}
               >
-                <span>{status}</span>
-                <span className="hidden lg:inline ml-1 text-[10px] opacity-70">
-                  ({stats.statusCounts[status] ?? 0})
+                <Icon className="h-3.5 w-3.5" />
+                <span>{tab.label}</span>
+                <span
+                  className={`rounded-full px-1.5 py-0.5 text-[10px] ${
+                    active
+                      ? 'bg-black/15 text-[#0A0A0A]'
+                      : tab.badgeHighlight
+                        ? 'bg-[#C8102E] text-white'
+                        : 'bg-white/10 text-white/70'
+                  }`}
+                >
+                  {tab.count}
                 </span>
               </button>
-            ))}
-          </div>
-
-          <div className="relative w-full lg:w-72">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-white/40" />
-            <input
-              type="text"
-              placeholder="Search ref, client, venue, service..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="w-full rounded-full border border-white/15 bg-[#141210] py-2.5 lg:py-2 pl-9 pr-4 text-xs text-white placeholder:text-white/40 focus:border-[#D4AF37] focus:outline-none"
-            />
-          </div>
+            );
+          })}
         </div>
 
-        {/* MOBILE TOUCH-FIRST BOOKING CARDS */}
-        <div className="mt-5 lg:hidden space-y-3">
-          {filteredBookings.length === 0 ? (
-            <div className="rounded-2xl border border-white/10 bg-[#141210] py-10 px-4 text-center text-xs text-white/50">
-              {dataLoading
-                ? 'Loading live bookings...'
-                : 'No bookings match the current search or status filter.'}
-            </div>
-          ) : (
-            filteredBookings.map((booking) => (
-              <article
-                key={booking.ref}
-                className="rounded-2xl border border-white/10 bg-[#141210] p-4 shadow-xl space-y-3"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-xs font-bold text-[#F3DA82]">{booking.ref}</span>
-                  <StatusBadge status={booking.status} size="sm" />
-                </div>
-
-                <div>
-                  <h2 className="text-base font-semibold text-white leading-snug">
-                    {booking.clientName}
-                  </h2>
-                  <p className="text-xs text-white/55">{booking.phone}</p>
-                  <p className="mt-1.5 text-xs font-medium text-white/85">
-                    {(booking.services || []).map((s) => s.name).join(', ')}
-                  </p>
-                  {booking.eventOccasion && (
-                    <p className="mt-0.5 text-[11px] text-[#F3DA82]">
-                      Occasion: {booking.eventOccasion}
-                    </p>
-                  )}
-                  <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-white/55">
-                    <span className="inline-flex items-center gap-1">
-                      <Calendar className="h-3 w-3 text-[#D4AF37]" />
-                      {booking.eventDate} &bull; {booking.guests} guests
-                    </span>
-                    <span className="inline-flex items-center gap-1">
-                      <MapPin className="h-3 w-3 text-[#C8102E]" />
-                      {booking.venue}
-                    </span>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-3 gap-2 rounded-xl border border-white/10 bg-[#0A0A0A] p-2.5 text-center">
-                  <div>
-                    <p className="text-[9px] uppercase tracking-wider text-white/45">Total</p>
-                    <p className="mt-0.5 text-xs font-bold text-white">
-                      {formatKES(booking.totalAmount)}
-                    </p>
-                  </div>
-                  <div className="border-x border-white/10 px-1">
-                    <p className="text-[9px] uppercase tracking-wider text-white/45">Paid</p>
-                    <p className="mt-0.5 text-xs font-bold text-emerald-300">
-                      {formatKES(booking.amountPaid)}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-[9px] uppercase tracking-wider text-white/45">Balance</p>
-                    <p
-                      className={`mt-0.5 text-xs font-bold ${
-                        booking.remainingBalance > 0 ? 'text-rose-300' : 'text-emerald-300'
-                      }`}
-                    >
-                      {formatKES(booking.remainingBalance)}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-white/60">
-                  <span>
-                    Via <strong className="text-white/90">{booking.paymentMethod}</strong>
-                  </span>
-                  {booking.transactionRef && (
-                    <span className="font-mono text-[#D4AF37]">Ref: {booking.transactionRef}</span>
-                  )}
-                </div>
-
-                {booking.proofFileName && (
-                  <p className="text-[11px] text-emerald-300 break-all">
-                    Proof attached: {booking.proofFileName}
-                  </p>
-                )}
-
-                <div className="flex flex-wrap items-center gap-2 border-t border-white/10 pt-3">
+        {/* ===================================================================
+            TAB 1: BOOKINGS & PAYMENTS LEDGER
+           =================================================================== */}
+        {activeTab === 'bookings' && (
+          <>
+            <div className="mt-5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+              <div className="flex overflow-x-auto no-scrollbar -mx-4 px-4 gap-2 lg:mx-0 lg:px-0 lg:flex-wrap">
+                {STATUS_FILTERS.map((status) => (
                   <button
+                    key={status}
                     type="button"
-                    onClick={() => setInspectBooking(booking)}
-                    className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-full border border-white/15 bg-[#0A0A0A] px-3 py-2 text-xs font-medium text-white/85 hover:border-[#D4AF37] hover:text-[#F3DA82] transition"
+                    onClick={() => setStatusFilter(status)}
+                    className={`shrink-0 rounded-full px-3.5 py-2 lg:py-1.5 text-xs font-medium transition ${
+                      statusFilter === status
+                        ? 'bg-gold-gradient text-[#0A0A0A] font-semibold'
+                        : 'border border-white/15 bg-[#141210] text-white/70 hover:border-[#D4AF37]/50 hover:text-white'
+                    }`}
                   >
-                    <Eye className="h-3.5 w-3.5" />
-                    <span>Receipt</span>
+                    <span>{status}</span>
+                    <span className="hidden lg:inline ml-1 text-[10px] opacity-70">
+                      ({stats.statusCounts[status] ?? 0})
+                    </span>
                   </button>
+                ))}
+              </div>
 
-                  {booking.status === 'Pending Verification' &&
-                    booking.paymentPlan === 'half' && (
+              <div className="relative w-full lg:w-72">
+                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-white/40" />
+                <input
+                  type="text"
+                  placeholder="Search ref, client, venue, service..."
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  className="w-full rounded-full border border-white/15 bg-[#141210] py-2.5 lg:py-2 pl-9 pr-4 text-xs text-white placeholder:text-white/40 focus:border-[#D4AF37] focus:outline-none"
+                />
+              </div>
+            </div>
+
+            {/* MOBILE TOUCH-FIRST BOOKING CARDS */}
+            <div className="mt-5 lg:hidden space-y-3">
+              {filteredBookings.length === 0 ? (
+                <div className="rounded-2xl border border-white/10 bg-[#141210] py-10 px-4 text-center text-xs text-white/50">
+                  {dataLoading
+                    ? 'Loading live bookings...'
+                    : 'No bookings match the current search or status filter.'}
+                </div>
+              ) : (
+                filteredBookings.map((booking) => (
+                  <article
+                    key={booking.ref}
+                    className="rounded-2xl border border-white/10 bg-[#141210] p-4 shadow-xl space-y-3"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono text-xs font-bold text-[#F3DA82]">
+                        {booking.ref}
+                      </span>
+                      <StatusBadge status={booking.status} size="sm" />
+                    </div>
+
+                    <div>
+                      <h2 className="text-base font-semibold text-white leading-snug">
+                        {booking.clientName}
+                      </h2>
+                      <p className="text-xs text-white/55">{booking.phone}</p>
+                      <p className="mt-1.5 text-xs font-medium text-white/85">
+                        {(booking.services || []).map((s) => s.name).join(', ')}
+                      </p>
+                      {booking.eventOccasion && (
+                        <p className="mt-0.5 text-[11px] text-[#F3DA82]">
+                          Occasion: {booking.eventOccasion}
+                        </p>
+                      )}
+                      <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-white/55">
+                        <span className="inline-flex items-center gap-1">
+                          <Calendar className="h-3 w-3 text-[#D4AF37]" />
+                          {booking.eventDate} &bull; {booking.guests} guests
+                        </span>
+                        <span className="inline-flex items-center gap-1">
+                          <MapPin className="h-3 w-3 text-[#C8102E]" />
+                          {booking.venue}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-3 gap-2 rounded-xl border border-white/10 bg-[#0A0A0A] p-2.5 text-center">
+                      <div>
+                        <p className="text-[9px] uppercase tracking-wider text-white/45">Total</p>
+                        <p className="mt-0.5 text-xs font-bold text-white">
+                          {formatKES(booking.totalAmount)}
+                        </p>
+                      </div>
+                      <div className="border-x border-white/10 px-1">
+                        <p className="text-[9px] uppercase tracking-wider text-white/45">Paid</p>
+                        <p className="mt-0.5 text-xs font-bold text-emerald-300">
+                          {formatKES(booking.amountPaid)}
+                        </p>
+                      </div>
+                      <div>
+                        <p className="text-[9px] uppercase tracking-wider text-white/45">Balance</p>
+                        <p
+                          className={`mt-0.5 text-xs font-bold ${
+                            booking.remainingBalance > 0 ? 'text-rose-300' : 'text-emerald-300'
+                          }`}
+                        >
+                          {formatKES(booking.remainingBalance)}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2 border-t border-white/10 pt-3">
                       <button
                         type="button"
-                        disabled={busyRef === booking.ref}
-                        onClick={() => handleStatusUpdate(booking.ref, 'verify_deposit')}
-                        className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-full border border-[#D4AF37]/50 bg-[#D4AF37]/15 px-3 py-2 text-xs font-semibold text-[#F3DA82] hover:bg-[#D4AF37] hover:text-black transition disabled:opacity-50"
+                        onClick={() => setInspectBooking(booking)}
+                        className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-full border border-white/15 bg-[#0A0A0A] px-3 py-2 text-xs font-medium text-white/85 hover:border-[#D4AF37] hover:text-[#F3DA82] transition"
                       >
-                        <ShieldCheck className="h-3.5 w-3.5" />
-                        <span>Verify 50%</span>
+                        <Eye className="h-3.5 w-3.5" />
+                        <span>Receipt / PDF</span>
                       </button>
-                    )}
 
-                  {booking.status !== 'Paid' && (
-                    <button
-                      type="button"
-                      disabled={busyRef === booking.ref}
-                      onClick={() => handleStatusUpdate(booking.ref, 'mark_paid')}
-                      className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-full bg-emerald-500/20 border border-emerald-400/45 px-3 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-500 hover:text-black transition disabled:opacity-50"
-                    >
-                      <CheckCircle2 className="h-3.5 w-3.5" />
-                      <span>Mark Paid</span>
-                    </button>
-                  )}
-                </div>
-              </article>
-            ))
-          )}
-        </div>
-
-        {/* DESKTOP COMPACT 6-COLUMN TABLE (lg+, Zero Horizontal Scroll) */}
-        <div className="hidden lg:block mt-4 overflow-hidden rounded-2xl border border-white/10 bg-[#141210] shadow-2xl">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs border-collapse">
-              <thead>
-                <tr className="border-b border-white/10 bg-[#0F0E0C] text-[10px] uppercase tracking-wider text-white/50">
-                  <th className="py-3 px-4">Ref &amp; Client</th>
-                  <th className="py-3 px-3.5">Service(s) &amp; Event</th>
-                  <th className="py-3 px-3.5">Payment Channel</th>
-                  <th className="py-3 px-3.5 text-right">Total / Balance</th>
-                  <th className="py-3 px-3.5">Status</th>
-                  <th className="py-3 px-4 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-white/10">
-                {filteredBookings.length === 0 ? (
-                  <tr>
-                    <td colSpan={6} className="py-10 text-center text-xs text-white/50">
-                      {dataLoading
-                        ? 'Loading live bookings...'
-                        : 'No bookings match the current search or status filter.'}
-                    </td>
-                  </tr>
-                ) : (
-                  filteredBookings.map((booking) => (
-                    <tr key={booking.ref} className="transition hover:bg-white/[0.025]">
-                      <td className="py-3 px-4 align-top">
-                        <p className="font-mono text-[11px] font-bold text-[#F3DA82]">
-                          {booking.ref}
-                        </p>
-                        <p className="mt-0.5 text-xs font-semibold text-white">
-                          {booking.clientName}
-                        </p>
-                        <p className="text-[11px] text-white/50">{booking.phone}</p>
-                      </td>
-
-                      <td className="py-3 px-3.5 align-top max-w-[260px]">
-                        <p className="text-xs font-medium text-white/90 leading-snug">
-                          {(booking.services || []).map((s) => s.name).join(', ')}
-                        </p>
-                        {booking.eventOccasion && (
-                          <p className="mt-0.5 text-[11px] text-[#F3DA82]">
-                            Occasion: {booking.eventOccasion}
-                          </p>
-                        )}
-                        <p className="mt-0.5 text-[11px] text-white/55">
-                          {booking.eventDate} &bull; {booking.guests} guests &bull; {booking.venue}
-                        </p>
-                      </td>
-
-                      <td className="py-3 px-3.5 align-top">
-                        <p className="text-xs font-medium text-white">{booking.paymentMethod}</p>
-                        {booking.transactionRef && (
-                          <p className="mt-0.5 font-mono text-[11px] text-[#D4AF37]">
-                            Code: {booking.transactionRef}
-                          </p>
-                        )}
-                        {booking.proofFileName && (
-                          <p className="text-[11px] text-emerald-300 truncate max-w-[160px]">
-                            Proof: {booking.proofFileName}
-                          </p>
-                        )}
-                      </td>
-
-                      <td className="py-3 px-3.5 align-top text-right whitespace-nowrap tabular-nums">
-                        <p className="font-semibold text-white">{formatKES(booking.totalAmount)}</p>
-                        <p className="text-[11px] text-emerald-300">
-                          Paid: {formatKES(booking.amountPaid)}
-                        </p>
-                        {booking.remainingBalance > 0 && (
-                          <p className="text-[11px] text-rose-300">
-                            Bal: {formatKES(booking.remainingBalance)}
-                            <span className="block text-[10px] text-white/40">
-                              Due {getBalanceDueDate(booking.eventDate)}
-                            </span>
-                          </p>
-                        )}
-                      </td>
-
-                      <td className="py-3 px-3.5 align-top whitespace-nowrap">
-                        <StatusBadge status={booking.status} size="sm" />
-                      </td>
-
-                      <td className="py-3 px-4 align-top text-right whitespace-nowrap">
-                        <div className="flex items-center justify-end gap-1.5">
+                      {booking.status === 'Pending Verification' &&
+                        booking.paymentPlan === 'half' && (
                           <button
                             type="button"
-                            onClick={() => setInspectBooking(booking)}
-                            title="View full receipt"
-                            className="inline-flex items-center gap-1 rounded-full border border-white/15 px-2.5 py-1 text-[11px] text-white/80 hover:border-[#D4AF37] hover:text-[#F3DA82] transition"
+                            disabled={busyRef === booking.ref}
+                            onClick={() => handleStatusUpdate(booking.ref, 'verify_deposit')}
+                            className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-full border border-[#D4AF37]/50 bg-[#D4AF37]/15 px-3 py-2 text-xs font-semibold text-[#F3DA82] hover:bg-[#D4AF37] hover:text-black transition disabled:opacity-50"
                           >
-                            <Eye className="h-3 w-3" />
-                            <span>Receipt</span>
+                            <ShieldCheck className="h-3.5 w-3.5" />
+                            <span>Verify 50%</span>
                           </button>
+                        )}
 
-                          {booking.status === 'Pending Verification' &&
-                            booking.paymentPlan === 'half' && (
+                      {booking.status !== 'Paid' && (
+                        <button
+                          type="button"
+                          disabled={busyRef === booking.ref}
+                          onClick={() => handleStatusUpdate(booking.ref, 'mark_paid')}
+                          className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-full bg-emerald-500/20 border border-emerald-400/45 px-3 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-500 hover:text-black transition disabled:opacity-50"
+                        >
+                          <CheckCircle2 className="h-3.5 w-3.5" />
+                          <span>Mark Paid</span>
+                        </button>
+                      )}
+                    </div>
+                  </article>
+                ))
+              )}
+            </div>
+
+            {/* DESKTOP COMPACT 6-COLUMN TABLE */}
+            <div className="hidden lg:block mt-4 overflow-hidden rounded-2xl border border-white/10 bg-[#141210] shadow-2xl">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs border-collapse">
+                  <thead>
+                    <tr className="border-b border-white/10 bg-[#0F0E0C] text-[10px] uppercase tracking-wider text-white/50">
+                      <th className="py-3 px-4">Ref &amp; Client</th>
+                      <th className="py-3 px-3.5">Service(s) &amp; Event</th>
+                      <th className="py-3 px-3.5">Payment Channel</th>
+                      <th className="py-3 px-3.5 text-right">Total / Balance</th>
+                      <th className="py-3 px-3.5">Status</th>
+                      <th className="py-3 px-4 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-white/10">
+                    {filteredBookings.length === 0 ? (
+                      <tr>
+                        <td colSpan={6} className="py-10 text-center text-xs text-white/50">
+                          {dataLoading
+                            ? 'Loading live bookings...'
+                            : 'No bookings match the current search or status filter.'}
+                        </td>
+                      </tr>
+                    ) : (
+                      filteredBookings.map((booking) => (
+                        <tr key={booking.ref} className="transition hover:bg-white/[0.025]">
+                          <td className="py-3 px-4 align-top">
+                            <p className="font-mono text-[11px] font-bold text-[#F3DA82]">
+                              {booking.ref}
+                            </p>
+                            <p className="mt-0.5 text-xs font-semibold text-white">
+                              {booking.clientName}
+                            </p>
+                            <p className="text-[11px] text-white/50">{booking.phone}</p>
+                          </td>
+
+                          <td className="py-3 px-3.5 align-top max-w-[260px]">
+                            <p className="text-xs font-medium text-white/90 leading-snug">
+                              {(booking.services || []).map((s) => s.name).join(', ')}
+                            </p>
+                            {booking.eventOccasion && (
+                              <p className="mt-0.5 text-[11px] text-[#F3DA82]">
+                                Occasion: {booking.eventOccasion}
+                              </p>
+                            )}
+                            <p className="mt-0.5 text-[11px] text-white/55">
+                              {booking.eventDate} &bull; {booking.guests} guests &bull;{' '}
+                              {booking.venue}
+                            </p>
+                          </td>
+
+                          <td className="py-3 px-3.5 align-top">
+                            <p className="text-xs font-medium text-white">
+                              {booking.paymentMethod}
+                            </p>
+                            {booking.transactionRef && (
+                              <p className="mt-0.5 font-mono text-[11px] text-[#D4AF37]">
+                                Code: {booking.transactionRef}
+                              </p>
+                            )}
+                            {booking.proofFileName && (
+                              <p className="text-[11px] text-emerald-300 truncate max-w-[160px]">
+                                Proof: {booking.proofFileName}
+                              </p>
+                            )}
+                          </td>
+
+                          <td className="py-3 px-3.5 align-top text-right whitespace-nowrap tabular-nums">
+                            <p className="font-semibold text-white">
+                              {formatKES(booking.totalAmount)}
+                            </p>
+                            <p className="text-[11px] text-emerald-300">
+                              Paid: {formatKES(booking.amountPaid)}
+                            </p>
+                            {booking.remainingBalance > 0 && (
+                              <p className="text-[11px] text-rose-300">
+                                Bal: {formatKES(booking.remainingBalance)}
+                                <span className="block text-[10px] text-white/40">
+                                  Due {getBalanceDueDate(booking.eventDate)}
+                                </span>
+                              </p>
+                            )}
+                          </td>
+
+                          <td className="py-3 px-3.5 align-top whitespace-nowrap">
+                            <StatusBadge status={booking.status} size="sm" />
+                          </td>
+
+                          <td className="py-3 px-4 align-top text-right whitespace-nowrap">
+                            <div className="flex items-center justify-end gap-1.5">
                               <button
                                 type="button"
-                                disabled={busyRef === booking.ref}
-                                onClick={() => handleStatusUpdate(booking.ref, 'verify_deposit')}
-                                className="inline-flex items-center gap-1 rounded-full border border-[#D4AF37]/50 bg-[#D4AF37]/15 px-2.5 py-1 text-[11px] font-semibold text-[#F3DA82] hover:bg-[#D4AF37] hover:text-black transition disabled:opacity-50"
+                                onClick={() => setInspectBooking(booking)}
+                                title="View printable receipt or proforma invoice"
+                                className="inline-flex items-center gap-1 rounded-full border border-white/15 px-2.5 py-1 text-[11px] text-white/80 hover:border-[#D4AF37] hover:text-[#F3DA82] transition"
                               >
-                                <ShieldCheck className="h-3 w-3" />
-                                <span>Verify 50%</span>
+                                <Eye className="h-3 w-3" />
+                                <span>Receipt</span>
                               </button>
-                            )}
 
-                          {booking.status !== 'Paid' && (
+                              {booking.status === 'Pending Verification' &&
+                                booking.paymentPlan === 'half' && (
+                                  <button
+                                    type="button"
+                                    disabled={busyRef === booking.ref}
+                                    onClick={() =>
+                                      handleStatusUpdate(booking.ref, 'verify_deposit')
+                                    }
+                                    className="inline-flex items-center gap-1 rounded-full border border-[#D4AF37]/50 bg-[#D4AF37]/15 px-2.5 py-1 text-[11px] font-semibold text-[#F3DA82] hover:bg-[#D4AF37] hover:text-black transition disabled:opacity-50"
+                                  >
+                                    <ShieldCheck className="h-3 w-3" />
+                                    <span>Verify 50%</span>
+                                  </button>
+                                )}
+
+                              {booking.status !== 'Paid' && (
+                                <button
+                                  type="button"
+                                  disabled={busyRef === booking.ref}
+                                  onClick={() => handleStatusUpdate(booking.ref, 'mark_paid')}
+                                  className="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 px-2.5 py-1 text-[11px] font-semibold text-emerald-300 hover:bg-emerald-500 hover:text-black transition disabled:opacity-50"
+                                >
+                                  <CheckCircle2 className="h-3 w-3" />
+                                  <span>Mark Paid</span>
+                                </button>
+                              )}
+                            </div>
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </>
+        )}
+
+        {/* ===================================================================
+            TAB 2: CONTACT INQUIRIES INBOX
+           =================================================================== */}
+        {activeTab === 'inquiries' && (
+          <div className="mt-5 space-y-3">
+            {inquiries.length === 0 ? (
+              <div className="rounded-2xl border border-white/10 bg-[#141210] py-12 px-4 text-center text-xs text-white/55">
+                {dataLoading ? 'Loading contact inquiries...' : 'No contact inquiries received yet.'}
+              </div>
+            ) : (
+              inquiries.map((inq) => (
+                <article
+                  key={inq.ticket_id}
+                  className="rounded-2xl border border-white/10 bg-[#141210] p-4 sm:p-5 space-y-3"
+                >
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/10 pb-3">
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-mono text-xs font-bold text-[#F3DA82]">
+                          {inq.ticket_id}
+                        </span>
+                        <span
+                          className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold ${
+                            inq.status === 'New'
+                              ? 'bg-[#C8102E]/25 border border-[#C8102E]/50 text-rose-200'
+                              : inq.status === 'Replied'
+                                ? 'bg-[#D4AF37]/20 border border-[#D4AF37]/50 text-[#F3DA82]'
+                                : 'bg-emerald-500/20 border border-emerald-400/40 text-emerald-300'
+                          }`}
+                        >
+                          {inq.status}
+                        </span>
+                        <span className="text-[11px] text-white/50">
+                          {new Date(inq.created_at).toLocaleDateString('en-KE', {
+                            day: 'numeric',
+                            month: 'short',
+                            year: 'numeric',
+                          })}
+                        </span>
+                      </div>
+                      <h2 className="mt-1 text-base font-semibold text-white">{inq.name}</h2>
+                      <p className="text-xs text-white/60">
+                        {inq.topic} &bull; {inq.phone} &bull; {inq.email}
+                      </p>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {['New', 'Replied', 'Closed'].map((st) => (
+                        <button
+                          key={st}
+                          type="button"
+                          disabled={busyRef === inq.ticket_id || inq.status === st}
+                          onClick={() => handleInquiryStatus(inq.ticket_id, st)}
+                          className={`rounded-full px-2.5 py-1 text-[11px] font-medium transition ${
+                            inq.status === st
+                              ? 'bg-[#D4AF37] text-[#0A0A0A] font-semibold'
+                              : 'border border-white/15 bg-[#0A0A0A] text-white/70 hover:border-[#D4AF37]/50'
+                          }`}
+                        >
+                          {st}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <p className="text-xs sm:text-sm text-white/80 leading-relaxed whitespace-pre-wrap">
+                    {inq.message}
+                  </p>
+
+                  <div className="flex flex-wrap items-center gap-2 pt-1">
+                    <a
+                      href={`mailto:${inq.email}?subject=${encodeURIComponent(`Re: [${inq.ticket_id}] ${inq.topic} — Dynamite Signature Catering`)}`}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-[#D4AF37]/40 bg-[#0A0A0A] px-3.5 py-1.5 text-xs text-[#F3DA82] hover:bg-[#D4AF37] hover:text-black transition"
+                    >
+                      <Mail className="h-3.5 w-3.5" />
+                      <span>Reply by Email</span>
+                    </a>
+                    <a
+                      href={getWhatsAppUrl(
+                        `Hello ${inq.name}, this is Chef Daniel Evans' hospitality desk following up on your inquiry (${inq.ticket_id} — ${inq.topic}).`
+                      )}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-[#25D366]/20 border border-[#25D366]/45 px-3.5 py-1.5 text-xs font-medium text-[#25D366] hover:bg-[#25D366] hover:text-black transition"
+                    >
+                      <MessageCircle className="h-3.5 w-3.5" />
+                      <span>WhatsApp Reply</span>
+                    </a>
+                  </div>
+                </article>
+              ))
+            )}
+          </div>
+        )}
+
+        {/* ===================================================================
+            TAB 3: UPCOMING EVENTS SCHEDULE (WITH SAME-DAY CLASH DETECTION)
+           =================================================================== */}
+        {activeTab === 'schedule' && (
+          <div className="mt-5 space-y-4">
+            {upcomingSchedule.length === 0 ? (
+              <div className="rounded-2xl border border-white/10 bg-[#141210] py-12 px-4 text-center text-xs text-white/55">
+                No upcoming scheduled events found yet.
+              </div>
+            ) : (
+              upcomingSchedule.map(([dateIso, dayEvents]) => {
+                const hasClash = dayEvents.length > 1;
+                const totalGuestsDay = dayEvents.reduce((s, e) => s + (Number(e.guests) || 0), 0);
+                return (
+                  <div
+                    key={dateIso}
+                    className={`rounded-2xl border p-4 sm:p-5 ${
+                      hasClash
+                        ? 'border-[#C8102E]/55 bg-gradient-to-br from-[#1C1012] to-[#141210]'
+                        : 'border-white/10 bg-[#141210]'
+                    }`}
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
+                      <div className="flex items-center gap-2.5">
+                        <Calendar className="h-4 w-4 text-[#D4AF37]" />
+                        <h2 className="text-base font-semibold text-white">{dateIso}</h2>
+                        <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-[11px] text-white/75">
+                          {dayEvents.length} {dayEvents.length === 1 ? 'Event' : 'Events'} &bull;{' '}
+                          {totalGuestsDay} Total Guests
+                        </span>
+                      </div>
+
+                      {hasClash && (
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#C8102E]/25 border border-[#C8102E]/55 px-3 py-1 text-[11px] font-semibold text-rose-200">
+                          <AlertTriangle className="h-3.5 w-3.5" />
+                          <span>Multiple Events Same Day — Check Brigade Allocation</span>
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="mt-3 grid grid-cols-1 md:grid-cols-2 gap-3">
+                      {dayEvents.map((ev) => (
+                        <div
+                          key={ev.ref}
+                          className="rounded-xl border border-white/10 bg-[#0A0A0A] p-3.5 flex flex-col justify-between gap-2.5"
+                        >
+                          <div>
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="font-mono text-[11px] font-bold text-[#F3DA82]">
+                                {ev.ref} &bull; {ev.eventTime}
+                              </span>
+                              <StatusBadge status={ev.status} size="sm" />
+                            </div>
+                            <p className="mt-1 text-sm font-semibold text-white">{ev.clientName}</p>
+                            <p className="text-xs text-white/75">
+                              {(ev.services || []).map((s) => s.name).join(', ')}
+                            </p>
+                            <div className="mt-1.5 flex flex-wrap items-center gap-3 text-[11px] text-white/55">
+                              <span className="inline-flex items-center gap-1">
+                                <Users className="h-3 w-3 text-[#D4AF37]" />
+                                {ev.guests} guests
+                              </span>
+                              <span className="inline-flex items-center gap-1">
+                                <MapPin className="h-3 w-3 text-[#C8102E]" />
+                                {ev.venue}
+                              </span>
+                            </div>
+                          </div>
+                          <div className="flex items-center justify-between border-t border-white/10 pt-2 text-xs">
+                            <span className="text-white/60">
+                              Total: <strong className="text-white">{formatKES(ev.totalAmount)}</strong>
+                            </span>
                             <button
                               type="button"
-                              disabled={busyRef === booking.ref}
-                              onClick={() => handleStatusUpdate(booking.ref, 'mark_paid')}
-                              className="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 px-2.5 py-1 text-[11px] font-semibold text-emerald-300 hover:bg-emerald-500 hover:text-black transition disabled:opacity-50"
+                              onClick={() => setInspectBooking(ev)}
+                              className="text-[#F3DA82] hover:underline font-medium"
                             >
-                              <CheckCircle2 className="h-3 w-3" />
-                              <span>Mark Paid</span>
+                              Open Receipt / PDF &rarr;
                             </button>
-                          )}
+                          </div>
                         </div>
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })
+            )}
           </div>
-        </div>
+        )}
       </div>
 
-      {/* Receipt Preview Modal inside Admin */}
+      {/* Receipt / Proforma Preview Modal inside Admin */}
       {inspectBooking && (
         <div
           role="dialog"

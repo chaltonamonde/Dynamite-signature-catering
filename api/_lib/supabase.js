@@ -183,6 +183,23 @@ export async function insertInquiry(record) {
   return Array.isArray(rows) ? rows[0] : rows;
 }
 
+export async function listAllInquiries(limit = 200) {
+  const rows = await supabaseRequest(
+    `/rest/v1/inquiries?order=created_at.desc&limit=${Math.min(500, Math.max(1, limit))}`
+  );
+  return Array.isArray(rows) ? rows : [];
+}
+
+export async function updateInquiryStatus(ticketId, status) {
+  const safeTicket = encodeURIComponent(String(ticketId || '').trim());
+  const rows = await supabaseRequest(`/rest/v1/inquiries?ticket_id=eq.${safeTicket}`, {
+    method: 'PATCH',
+    headers: { Prefer: 'return=representation' },
+    body: { status },
+  });
+  return Array.isArray(rows) && rows[0] ? rows[0] : null;
+}
+
 export async function uploadPaymentProof({ bookingRef, fileName, mimeType, buffer }) {
   const { url, key, bucket } = getSupabaseConfig();
   const safeName = String(fileName || 'proof')

@@ -39,6 +39,11 @@ const ROUTE_META = {
     description:
       'Reach Chef Daniel Evans’ concierge desk on WhatsApp, phone, or email for weddings, corporate events, private dining, and hospitality consultancy across Nairobi & East Africa.',
   },
+  '/track': {
+    title: 'Track My Booking & Receipt | Dynamite Signature Catering',
+    description:
+      'Look up your live catering booking status, remaining balance due date, and official PDF receipt using your booking reference and email.',
+  },
   '/privacy': {
     title: 'Privacy Policy (KDPA 2019) | Dynamite Signature Catering',
     description:
