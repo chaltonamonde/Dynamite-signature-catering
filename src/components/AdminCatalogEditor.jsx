@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   AlertCircle,
   Camera,
@@ -23,6 +23,40 @@ import {
   uploadAdminImage,
 } from '../services/paymentHandlers';
 import SafeImage from './SafeImage';
+
+const CATALOG_CACHE_KEY = 'dsc_live_catalog_snapshot_v1';
+const CATALOG_SYNC_KEY = 'dsc_catalog_updated_at';
+const CATALOG_CHANNEL_NAME = 'dsc-catalog-sync';
+
+function broadcastCatalogUpdated(targetKey, updatedList) {
+  if (typeof window === 'undefined') return;
+  try {
+    // Update warm snapshot for same-browser tabs so returning to the site has zero flash
+    const existingRaw = window.localStorage.getItem(CATALOG_CACHE_KEY);
+    const existing = existingRaw ? JSON.parse(existingRaw) : {};
+    if (Array.isArray(updatedList) && updatedList.length > 0) {
+      const nextSnapshot = {
+        ...existing,
+        ...(targetKey === 'menu_items' ? { menuItems: updatedList } : { services: updatedList }),
+        savedAt: Date.now(),
+      };
+      window.localStorage.setItem(CATALOG_CACHE_KEY, JSON.stringify(nextSnapshot));
+    }
+    window.localStorage.setItem(CATALOG_SYNC_KEY, String(Date.now()));
+  } catch {
+    // Ignore storage errors in private browsing
+  }
+
+  if (typeof BroadcastChannel !== 'undefined') {
+    try {
+      const ch = new BroadcastChannel(CATALOG_CHANNEL_NAME);
+      ch.postMessage({ type: 'catalog-updated', target: targetKey, at: Date.now() });
+      ch.close();
+    } catch {
+      // Ignore BroadcastChannel errors
+    }
+  }
+}
 
 const SERVICE_CATEGORIES = [
   'Catering',
@@ -119,6 +153,7 @@ export default function AdminCatalogEditor({
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('All');
   const [saving, setSaving] = useState(false);
+  const [lastSavedAt, setLastSavedAt] = useState('');
   const [resetting, setResetting] = useState(false);
   const [uploadingId, setUploadingId] = useState('');
   const [feedback, setFeedback] = useState({ type: '', text: '' });
@@ -127,15 +162,134 @@ export default function AdminCatalogEditor({
 
   const quickFileInputRef = useRef(null);
   const quickUploadTargetIdRef = useRef('');
+  const latestItemsRef = useRef(items);
+  const inFlightRef = useRef(false);
+  const queuedSaveMsgRef = useRef(null);
+  const debounceTimerRef = useRef(null);
 
-  // Keep draft synchronized when fresh server items arrive and no unsaved edits exist
+  // Keep draft synchronized when fresh server items arrive and no save is pending
   const [syncedSource, setSyncedSource] = useState(items);
   if (items !== syncedSource) {
     setSyncedSource(items);
-    if (!dirty) {
+    if (!dirty && !saving) {
       setDraftItems(items);
     }
   }
+
+  useEffect(() => {
+    latestItemsRef.current = draftItems;
+  }, [draftItems]);
+
+  useEffect(() => {
+    return () => {
+      if (debounceTimerRef.current) {
+        clearTimeout(debounceTimerRef.current);
+      }
+    };
+  }, []);
+
+  /**
+   * Serialized instant live persistence: immediately writes changes to Neon Postgres,
+   * prevents race conditions on rapid edits, and broadcasts live updates to open tabs.
+   */
+  const persistLive = useCallback(
+    async (itemsToSave, successMessage) => {
+      if (debounceTimerRef.current) {
+        clearTimeout(debounceTimerRef.current);
+        debounceTimerRef.current = null;
+      }
+
+      latestItemsRef.current = itemsToSave;
+
+      if (inFlightRef.current) {
+        queuedSaveMsgRef.current = successMessage || 'Changes saved live on the website!';
+        return true;
+      }
+
+      inFlightRef.current = true;
+      setSaving(true);
+      setFeedback({ type: '', text: '' });
+
+      let ok = false;
+      let currentPayload = itemsToSave;
+      let currentMsg =
+        successMessage ||
+        (isMenu
+          ? 'Menu price & dish changes saved live on the website!'
+          : 'Service pricing & updates saved live on the website!');
+
+      while (currentPayload) {
+        queuedSaveMsgRef.current = null;
+        const res = await saveAdminCatalog(targetKey, currentPayload);
+
+        if (res.status === 401) {
+          inFlightRef.current = false;
+          setSaving(false);
+          onUnauthorized?.();
+          return false;
+        }
+
+        if (!res.ok) {
+          inFlightRef.current = false;
+          setSaving(false);
+          setDirty(true);
+          setFeedback({
+            type: 'error',
+            text: res.error || 'Could not save live changes. Tap "Save Now" to retry.',
+          });
+          return false;
+        }
+
+        const updatedList = isMenu ? res.menuItems : res.services;
+        ok = true;
+
+        // If another edit happened while this save was in-flight, flush the newer list next
+        if (queuedSaveMsgRef.current !== null) {
+          currentPayload = latestItemsRef.current;
+          currentMsg = queuedSaveMsgRef.current;
+          continue;
+        }
+
+        if (Array.isArray(updatedList)) {
+          setDraftItems(updatedList);
+          latestItemsRef.current = updatedList;
+          onItemsUpdated?.(updatedList);
+          broadcastCatalogUpdated(targetKey, updatedList);
+        }
+
+        setDirty(false);
+        setLastSavedAt(
+          new Date().toLocaleTimeString('en-KE', {
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+          })
+        );
+        setFeedback({ type: 'success', text: currentMsg });
+        currentPayload = null;
+      }
+
+      inFlightRef.current = false;
+      setSaving(false);
+      return ok;
+    },
+    [isMenu, onItemsUpdated, onUnauthorized, targetKey]
+  );
+
+  const scheduleAutoSave = useCallback(
+    (nextItems, successMessage) => {
+      latestItemsRef.current = nextItems;
+      setDirty(true);
+      if (debounceTimerRef.current) {
+        clearTimeout(debounceTimerRef.current);
+      }
+      debounceTimerRef.current = setTimeout(() => {
+        debounceTimerRef.current = null;
+        persistLive(latestItemsRef.current, successMessage);
+      }, 550);
+    },
+    [persistLive]
+  );
 
   const categories = isMenu
     ? ['All', ...new Set([...MENU_CATEGORIES.slice(1), ...draftItems.map((i) => i.category).filter(Boolean)])]
@@ -149,26 +303,61 @@ export default function AdminCatalogEditor({
   });
 
   const handleQuickPriceChange = (id, rawVal) => {
-    const num = Math.max(0, Math.round(Number(rawVal) || 0));
-    setDraftItems((prev) =>
-      prev.map((item) =>
-        item.id === id
-          ? isMenu
-            ? { ...item, price: num }
-            : { ...item, startingPrice: num }
-          : item
-      )
+    const cleanedVal = rawVal === '' ? '' : Math.max(0, Math.round(Number(rawVal) || 0));
+    const numericVal = Math.max(0, Math.round(Number(rawVal) || 0));
+
+    const nextUiList = draftItems.map((item) =>
+      item.id === id
+        ? isMenu
+          ? { ...item, price: cleanedVal }
+          : { ...item, startingPrice: cleanedVal }
+        : item
     );
-    setDirty(true);
+    const nextPersistList = draftItems.map((item) =>
+      item.id === id
+        ? isMenu
+          ? { ...item, price: numericVal }
+          : { ...item, startingPrice: numericVal }
+        : item
+    );
+
+    setDraftItems(nextUiList);
     setFeedback({ type: '', text: '' });
+
+    const targetItem = nextPersistList.find((item) => item.id === id);
+    scheduleAutoSave(
+      nextPersistList,
+      `Saved ${targetItem?.name || 'price'} (${formatKES(numericVal)}) live on the website!`
+    );
+  };
+
+  const handlePriceBlur = (id) => {
+    if (!dirty && !debounceTimerRef.current) return;
+    const normalized = latestItemsRef.current.map((item) =>
+      isMenu
+        ? { ...item, price: Math.max(0, Math.round(Number(item.price) || 0)) }
+        : { ...item, startingPrice: Math.max(0, Math.round(Number(item.startingPrice) || 0)) }
+    );
+    const targetItem = normalized.find((item) => item.id === id);
+    const val = isMenu ? targetItem?.price : targetItem?.startingPrice;
+    persistLive(
+      normalized,
+      `Saved ${targetItem?.name || 'price'} (${formatKES(val || 0)}) live on the website!`
+    );
   };
 
   const handleToggleFeatured = (id) => {
-    setDraftItems((prev) =>
-      prev.map((item) => (item.id === id ? { ...item, featured: !item.featured } : item))
+    const nextList = draftItems.map((item) =>
+      item.id === id ? { ...item, featured: !item.featured } : item
     );
-    setDirty(true);
-    setFeedback({ type: '', text: '' });
+    const changed = nextList.find((item) => item.id === id);
+    setDraftItems(nextList);
+    persistLive(
+      nextList,
+      changed?.featured
+        ? `"${changed.name}" is now featured live on the homepage!`
+        : `"${changed?.name || 'Item'}" homepage highlight updated live.`
+    );
   };
 
   const handleDeleteItem = (id, name) => {
@@ -179,15 +368,20 @@ export default function AdminCatalogEditor({
       });
       return;
     }
-    if (!window.confirm(`Remove "${name}"? Click Save & Publish afterward to make it live.`)) {
+    if (!window.confirm(`Remove "${name}" from the live website now?`)) {
       return;
     }
-    setDraftItems((prev) => prev.filter((item) => item.id !== id));
-    setDirty(true);
-    setFeedback({ type: '', text: '' });
+    const nextList = draftItems.filter((item) => item.id !== id);
+    setDraftItems(nextList);
+    persistLive(nextList, `Removed "${name}" from the live website.`);
   };
 
-  const handleUploadImageFile = async (file, onSuccessUrl, targetId = 'modal') => {
+  const handleUploadImageFile = async (
+    file,
+    onSuccessUrl,
+    targetId = 'modal',
+    autoFeedback = true
+  ) => {
     if (!file) return;
     setFeedback({ type: '', text: '' });
     setUploadingId(targetId);
@@ -206,11 +400,13 @@ export default function AdminCatalogEditor({
         return;
       }
 
-      onSuccessUrl(res.imageUrl);
-      setFeedback({
-        type: 'success',
-        text: 'Photo uploaded! Click "Save & Publish Live" to update the website.',
-      });
+      await onSuccessUrl(res.imageUrl);
+      if (autoFeedback) {
+        setFeedback({
+          type: 'success',
+          text: 'Photo uploaded! Click "Save & Publish Live" below to confirm.',
+        });
+      }
     } catch (err) {
       setUploadingId('');
       setFeedback({ type: 'error', text: err.message || 'Could not process image.' });
@@ -232,17 +428,23 @@ export default function AdminCatalogEditor({
 
     await handleUploadImageFile(
       file,
-      (imageUrl) => {
-        setDraftItems((prev) =>
-          prev.map((item) => (item.id === targetId ? { ...item, image: imageUrl } : item))
+      async (imageUrl) => {
+        const nextList = latestItemsRef.current.map((item) =>
+          item.id === targetId ? { ...item, image: imageUrl } : item
         );
-        setDirty(true);
+        const changed = nextList.find((item) => item.id === targetId);
+        setDraftItems(nextList);
+        await persistLive(
+          nextList,
+          `New photo for "${changed?.name || 'item'}" is now LIVE on the website!`
+        );
       },
-      targetId
+      targetId,
+      false
     );
   };
 
-  const handleApplyModalSave = (e) => {
+  const handleApplyModalSave = async (e) => {
     e.preventDefault();
     if (!editingItem || !editingItem.name.trim()) return;
 
@@ -265,48 +467,36 @@ export default function AdminCatalogEditor({
           highlights: (editingItem.highlights || []).map((h) => h.trim()).filter(Boolean),
         };
 
-    if (isCreatingNew) {
-      setDraftItems((prev) => [prepared, ...prev]);
-    } else {
-      setDraftItems((prev) => prev.map((item) => (item.id === prepared.id ? prepared : item)));
-    }
+    const nextList = isCreatingNew
+      ? [prepared, ...latestItemsRef.current]
+      : latestItemsRef.current.map((item) => (item.id === prepared.id ? prepared : item));
 
-    setDirty(true);
-    setEditingItem(null);
-    setIsCreatingNew(false);
-    setFeedback({
-      type: 'success',
-      text: `${prepared.name} updated in draft — click "Save & Publish Live" to push changes to customers.`,
-    });
+    setDraftItems(nextList);
+    const saved = await persistLive(
+      nextList,
+      isCreatingNew
+        ? `"${prepared.name}" has been added and published LIVE on the website!`
+        : `"${prepared.name}" changes are now LIVE on the website!`
+    );
+
+    if (saved) {
+      setEditingItem(null);
+      setIsCreatingNew(false);
+    }
   };
 
   const handlePublish = async () => {
-    setSaving(true);
-    setFeedback({ type: '', text: '' });
-    const res = await saveAdminCatalog(targetKey, draftItems);
-    setSaving(false);
-
-    if (res.status === 401) {
-      onUnauthorized?.();
-      return;
-    }
-    if (!res.ok) {
-      setFeedback({ type: 'error', text: res.error || 'Could not publish changes.' });
-      return;
-    }
-
-    const updatedList = isMenu ? res.menuItems : res.services;
-    if (Array.isArray(updatedList)) {
-      setDraftItems(updatedList);
-      onItemsUpdated?.(updatedList);
-    }
-    setDirty(false);
-    setFeedback({
-      type: 'success',
-      text: isMenu
-        ? 'Restaurant menu prices, dishes & photos are now LIVE for customers!'
-        : 'Catering services, pricing & images are now LIVE for customers!',
-    });
+    const normalized = latestItemsRef.current.map((item) =>
+      isMenu
+        ? { ...item, price: Math.max(0, Math.round(Number(item.price) || 0)) }
+        : { ...item, startingPrice: Math.max(0, Math.round(Number(item.startingPrice) || 0)) }
+    );
+    await persistLive(
+      normalized,
+      isMenu
+        ? 'All restaurant menu prices, dishes & photos are LIVE for customers!'
+        : 'All catering services, pricing & images are LIVE for customers!'
+    );
   };
 
   const handleResetDefaults = async () => {
@@ -316,6 +506,10 @@ export default function AdminCatalogEditor({
       )
     ) {
       return;
+    }
+    if (debounceTimerRef.current) {
+      clearTimeout(debounceTimerRef.current);
+      debounceTimerRef.current = null;
     }
     setResetting(true);
     setFeedback({ type: '', text: '' });
@@ -334,10 +528,12 @@ export default function AdminCatalogEditor({
     const freshList = isMenu ? res.menuItems : res.services;
     if (Array.isArray(freshList)) {
       setDraftItems(freshList);
+      latestItemsRef.current = freshList;
       onItemsUpdated?.(freshList);
+      broadcastCatalogUpdated(targetKey, freshList);
     }
     setDirty(false);
-    setFeedback({ type: 'success', text: 'Restored default catalog cleanly.' });
+    setFeedback({ type: 'success', text: 'Restored default catalog live on the website.' });
   };
 
   return (
@@ -351,23 +547,33 @@ export default function AdminCatalogEditor({
         className="hidden"
       />
 
-      {/* Sticky Action & Publish Bar */}
-      <div className="rounded-2xl border border-[#D4AF37]/30 bg-[#141210] p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+      {/* Sticky Action & Live Auto-Save Status Bar */}
+      <div className="sticky top-16 z-30 rounded-2xl border border-[#D4AF37]/30 bg-[#141210]/95 backdrop-blur-xl p-4 shadow-xl flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <h2 className="text-base sm:text-lg font-semibold text-white">
               {isMenu ? 'Restaurant Food Menu & Photos' : 'Catering Services & KES Pricing'}
             </h2>
-            {dirty && (
+            {saving ? (
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/50 bg-amber-500/15 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-amber-200">
+                <Loader2 className="h-3 w-3 animate-spin" />
+                <span>Saving Live...</span>
+              </span>
+            ) : dirty ? (
               <span className="rounded-full border border-amber-400/50 bg-amber-500/15 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-amber-200">
-                Unsaved Edits
+                Syncing...
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/40 bg-emerald-500/12 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-emerald-300">
+                <CheckCircle2 className="h-3 w-3" />
+                <span>Auto-Save Live{lastSavedAt ? ` • ${lastSavedAt}` : ''}</span>
               </span>
             )}
           </div>
           <p className="mt-0.5 text-xs text-white/60">
             {isMenu
-              ? 'Edit KES prices inline, upload new meal photos directly from your phone or PC, or add new dishes live.'
-              : 'Update service rates, minimum guest counts, descriptions, or upload fresh images for any service.'}
+              ? 'Every price edit, photo upload, or new dish saves automatically to the live website.'
+              : 'Every rate change, photo upload, or service edit saves automatically to the live website.'}
           </p>
         </div>
 
@@ -391,7 +597,7 @@ export default function AdminCatalogEditor({
             className="btn-gold inline-flex items-center gap-1.5 rounded-full px-5 py-2 text-xs font-semibold disabled:opacity-60"
           >
             {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}
-            <span>{saving ? 'Publishing...' : 'Save & Publish Live'}</span>
+            <span>{saving ? 'Saving Live...' : dirty ? 'Save Now' : 'Saved Live'}</span>
           </button>
 
           <button
@@ -537,6 +743,12 @@ export default function AdminCatalogEditor({
                       aria-label={`Price for ${item.name}`}
                       value={priceValue}
                       onChange={(e) => handleQuickPriceChange(item.id, e.target.value)}
+                      onBlur={() => handlePriceBlur(item.id)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.currentTarget.blur();
+                        }
+                      }}
                       className="w-24 rounded-lg border border-white/15 bg-[#0A0A0A] px-2.5 py-1 text-xs font-bold tabular-nums text-[#F3DA82] focus:border-[#D4AF37] focus:outline-none"
                     />
                     {!isMenu && (
@@ -923,9 +1135,17 @@ export default function AdminCatalogEditor({
                 </button>
                 <button
                   type="submit"
-                  className="btn-gold rounded-full px-5 py-2 text-xs font-semibold"
+                  disabled={saving}
+                  className="btn-gold inline-flex items-center gap-1.5 rounded-full px-5 py-2 text-xs font-semibold disabled:opacity-60"
                 >
-                  {isCreatingNew ? 'Add To Draft' : 'Apply Changes'}
+                  {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                  <span>
+                    {saving
+                      ? 'Saving Live...'
+                      : isCreatingNew
+                        ? 'Add & Publish Live'
+                        : 'Save & Publish Live'}
+                  </span>
                 </button>
               </div>
             </div>
@@ -935,3 +1155,4 @@ export default function AdminCatalogEditor({
     </div>
   );
 }
+

@@ -213,7 +213,11 @@ export default async function handler(req, res) {
         res,
         200,
         { ok: true, ...catalog },
-        { 'Cache-Control': 'public, s-maxage=15, stale-while-revalidate=60' }
+        {
+          'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0',
+          'CDN-Cache-Control': 'no-store',
+          'Vercel-CDN-Cache-Control': 'no-store',
+        }
       );
       return;
     }
@@ -326,3 +330,4 @@ export default async function handler(req, res) {
     });
   }
 }
+

@@ -435,7 +435,10 @@ export async function updateAdminFoodOrder(ref, patch) {
  * 11. LIVE CMS CATALOG & IMAGE UPLOAD API (SERVICES + RESTAURANT MENU)
  */
 export async function fetchLiveCatalog() {
-  return apiRequest('/api/catalog', { method: 'GET' });
+  return apiRequest(`/api/catalog?_=${Date.now()}`, {
+    method: 'GET',
+    cache: 'no-store',
+  });
 }
 
 export async function saveAdminCatalog(target, items) {
