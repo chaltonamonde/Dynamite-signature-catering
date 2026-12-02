@@ -103,10 +103,11 @@ export const SITE_CONFIG = {
       secondary: '/images/banquet-seared-fish-chafing.jpg',
     },
     about: {
-      // Add '/images/chef-daniel.jpg' once a studio portrait is ready; currently plays real live action video
-      chefPortrait: '',
+      chefPortrait: '/images/chef-daniel-founder-portrait.jpg',
       chefActionVideo: '/videos/chef-daniel-live-cooking.mp4',
       chefActionPoster: '/images/chef-daniel-live-poster.jpg',
+      banquetShowcaseVideo: '/videos/banquet-buffet-showcase.mp4',
+      banquetShowcasePoster: '/images/banquet-buffet-poster.jpg',
       kitchenAction: '/images/banquet-spiced-braised-meat.jpg',
       platingDetail: '/images/plated-croquettes-greens.jpg',
       ctaBanner: '/images/banquet-seared-fish-chafing.jpg',
@@ -213,6 +214,46 @@ export const SITE_CONFIG = {
       image: '/images/gourmet-avocado-poached-eggs.jpg',
       description:
         'Chargrilled sourdough topped with smashed Kenyan avocado, sautéed greens, soft-poached eggs, chili oil swoosh, and freshly brewed Kenyan tea.',
+    },
+    {
+      id: 'gal-7',
+      title: 'Chef Daniel Hosting Our Live Outdoor Pasta Station',
+      category: 'Chef & Live Stations',
+      location: 'Karen Garden Event, Nairobi',
+      aspect: 'tall',
+      image: '/images/chef-daniel-live-station-white.jpg',
+      description:
+        'Founder Chef Daniel Evans presenting a freshly tossed plate from our full live garden pasta & condiment station.',
+    },
+    {
+      id: 'gal-8',
+      title: 'Chef Daniel Serving a Signature East African Feast Platter',
+      category: 'Chef & Live Stations',
+      location: 'Private Lounge Dining, Nairobi',
+      aspect: 'tall',
+      image: '/images/chef-daniel-platter-service.jpg',
+      description:
+        'Generous silver-platter presentation combining slow-roasted meats, golden potatoes, crisp tenders, rolled injera, and fresh kachumbari.',
+    },
+    {
+      id: 'gal-9',
+      title: 'Live Garden Pasta Station & Mise en Place',
+      category: 'Chef & Live Stations',
+      location: 'Westlands Terrace Reception, Nairobi',
+      aspect: 'tall',
+      image: '/images/live-pasta-station-setup.jpg',
+      description:
+        'Black-draped outdoor culinary station outfitted with twin woks, artisanal pasta jars, wooden display risers, and fresh herbs.',
+    },
+    {
+      id: 'gal-10',
+      title: 'Artisanal Live Cooking Table & Wok Setup',
+      category: 'Chef & Live Stations',
+      location: 'Runda Estate Lawn, Nairobi',
+      aspect: 'wide',
+      image: '/images/live-station-table-prep.jpg',
+      description:
+        'Spotless outdoor prep counter arranged with glass pasta cylinders, serving boards, and live cooking woks prior to guest service.',
     },
   ],
 

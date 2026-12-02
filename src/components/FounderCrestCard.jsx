@@ -44,14 +44,26 @@ export default function FounderCrestCard({
 
   if (portraitSrc) {
     return (
-      <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl border border-[#D4AF37]/35 shadow-[0_24px_60px_rgba(0,0,0,0.65)]">
+      <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl border border-[#D4AF37]/40 bg-[#0D0B09] shadow-[0_24px_60px_rgba(0,0,0,0.65)]">
         <SafeImage
           src={portraitSrc}
           alt={`${brand.founderName} — ${brand.founderTitle}`}
           loading={loading}
-          className="h-[260px] sm:h-[360px] lg:h-[385px] w-full object-cover object-top transition duration-700 hover:scale-105"
+          className="h-[360px] sm:h-[430px] lg:h-[470px] w-full object-cover object-[50%_18%] transition duration-700 hover:scale-105"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0A0C14]/85 via-[#0A0C14]/15 to-transparent" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0A0C14]/88 via-[#0A0C14]/10 to-transparent" />
+
+        {watchLiveHref && videoSrc && (
+          <a
+            href={watchLiveHref}
+            className="absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full border border-[#D4AF37]/50 bg-[#0A0A0A]/80 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#F3DA82] backdrop-blur-md transition hover:border-[#D4AF37] hover:bg-[#D4AF37]/20 hover:text-white"
+          >
+            <span className="h-1.5 w-1.5 rounded-full bg-[#C8102E] animate-pulse" />
+            <Play className="h-3 w-3 fill-current" />
+            <span>Watch Live Reels</span>
+          </a>
+        )}
+
         <div className="sm:hidden absolute inset-x-3 bottom-3 flex items-center justify-between rounded-xl border border-[#D4AF37]/40 bg-[#0A0A0A]/85 px-4 py-2.5 backdrop-blur-md">
           <div>
             <p className="text-[10px] uppercase tracking-[0.2em] text-[#D4AF37]">

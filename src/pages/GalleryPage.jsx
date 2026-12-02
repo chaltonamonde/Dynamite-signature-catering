@@ -103,43 +103,63 @@ export default function GalleryPage() {
         {/* Signature Past Events Spotlight */}
         <EventHighlightsStrip />
 
-        {/* Live Cooking Reel Feature */}
+        {/* Live Cooking & Banquet Reels Side-by-Side */}
         {SITE_CONFIG.images.about.chefActionVideo && (
-          <section aria-label="Chef Daniel Evans live cooking reel" className="mb-10 sm:mb-12">
-            <div className="overflow-hidden rounded-3xl border border-[#D4AF37]/35 bg-[#141210] shadow-2xl grid grid-cols-1 md:grid-cols-12 items-center">
-              <div className="md:col-span-5 bg-black">
-                <video
-                  src={SITE_CONFIG.images.about.chefActionVideo}
-                  poster={SITE_CONFIG.images.about.chefActionPoster || undefined}
-                  controls
-                  playsInline
-                  preload="metadata"
-                  className="w-full max-h-[420px] object-cover object-top"
-                />
-              </div>
-              <div className="md:col-span-7 p-6 sm:p-8 lg:p-10 space-y-3.5">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#C8102E]/45 bg-[#C8102E]/15 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-rose-200">
-                  <Flame className="h-3.5 w-3.5 text-[#D4AF37]" />
-                  <span>Live Culinary Theatre</span>
-                </span>
-                <h2 className="text-2xl sm:text-3xl font-semibold text-white leading-tight">
-                  Watch {SITE_CONFIG.brand.founderName}{' '}
-                  <span className="text-gold-gradient italic">Cook Live On Site</span>
-                </h2>
-                <p className="text-xs sm:text-sm text-white/70 leading-relaxed">
-                  From live outdoor pasta and sauté stations to open-fire roasting and bespoke
-                  plating, our uniformed culinary brigade brings five-star aroma, energy, and
-                  precision straight to your garden, residence, or corporate venue across Nairobi.
-                </p>
-                <div className="pt-2">
-                  <Link
-                    to="/booking"
-                    className="btn-gold inline-flex items-center gap-2 rounded-full px-6 py-3 text-xs sm:text-sm font-semibold"
-                  >
-                    <span>Book a Live Cooking Station</span>
-                    <ArrowRight className="h-4 w-4" />
-                  </Link>
+          <section aria-label="Dynamite Signature live video reels" className="mb-10 sm:mb-12">
+            <div className="rounded-3xl border border-[#D4AF37]/35 bg-[#141210] p-5 sm:p-7 shadow-2xl space-y-5">
+              <div className="flex flex-col md:flex-row md:items-end justify-between gap-3">
+                <div>
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[#C8102E]/45 bg-[#C8102E]/15 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-rose-200">
+                    <Flame className="h-3.5 w-3.5 text-[#D4AF37]" />
+                    <span>Live Culinary Theatre</span>
+                  </span>
+                  <h2 className="mt-2.5 text-2xl sm:text-3xl font-semibold text-white leading-tight">
+                    Watch {SITE_CONFIG.brand.founderName}{' '}
+                    <span className="text-gold-gradient italic">&amp; Our Banquet Spreads Live</span>
+                  </h2>
                 </div>
+
+                <Link
+                  to="/booking"
+                  className="btn-gold self-start md:self-auto shrink-0 inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs sm:text-sm font-semibold"
+                >
+                  <span>Book Live Catering</span>
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+                <div className="overflow-hidden rounded-2xl border border-white/10 bg-black">
+                  <video
+                    src={SITE_CONFIG.images.about.chefActionVideo}
+                    poster={SITE_CONFIG.images.about.chefActionPoster || undefined}
+                    controls
+                    playsInline
+                    preload="metadata"
+                    className="w-full h-[380px] sm:h-[430px] object-cover object-top"
+                  />
+                  <div className="border-t border-white/10 bg-[#0D0B09] px-4 py-2.5 flex items-center justify-between text-xs">
+                    <span className="font-semibold text-[#F3DA82]">01 &bull; Chef Daniel Live Station</span>
+                    <span className="text-white/55">Outdoor Wok &amp; Plating</span>
+                  </div>
+                </div>
+
+                {SITE_CONFIG.images.about.banquetShowcaseVideo && (
+                  <div className="overflow-hidden rounded-2xl border border-white/10 bg-black">
+                    <video
+                      src={SITE_CONFIG.images.about.banquetShowcaseVideo}
+                      poster={SITE_CONFIG.images.about.banquetShowcasePoster || undefined}
+                      controls
+                      playsInline
+                      preload="metadata"
+                      className="w-full h-[380px] sm:h-[430px] object-cover object-center"
+                    />
+                    <div className="border-t border-white/10 bg-[#0D0B09] px-4 py-2.5 flex items-center justify-between text-xs">
+                      <span className="font-semibold text-[#F3DA82]">02 &bull; Gold-Trim Banquet Buffet</span>
+                      <span className="text-white/55">Chafing &amp; Fish Showcase</span>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           </section>
@@ -173,6 +193,8 @@ export default function GalleryPage() {
                       alt={item.title}
                       loading="lazy"
                       className={`w-full object-cover transition duration-700 group-hover:scale-108 ${
+                        item.category === 'Chef & Live Stations' ? 'object-top' : 'object-center'
+                      } ${
                         useBalancedGrid
                           ? 'h-60 sm:h-72 lg:h-76'
                           : ASPECT_HEIGHTS[item.aspect] || 'h-40 sm:h-48'
