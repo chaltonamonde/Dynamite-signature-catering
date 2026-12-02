@@ -5,8 +5,10 @@ export default function SectionHeading({
   subtitle,
   align = 'center',
   light = false,
+  as = 'h2',
 }) {
   const isCentered = align === 'center';
+  const HeadingTag = as === 'h1' ? 'h1' : 'h2';
 
   return (
     <div className={`${isCentered ? 'mx-auto text-center max-w-3xl' : 'text-left max-w-2xl'}`}>
@@ -23,14 +25,14 @@ export default function SectionHeading({
         </div>
       )}
 
-      <h2
+      <HeadingTag
         className={`mt-2.5 text-[26px] sm:text-3xl lg:text-[38px] xl:text-[42px] font-semibold leading-[1.15] tracking-tight ${
           light ? 'text-[#0A0A0A]' : 'text-white'
         }`}
       >
         {title}{' '}
         {highlight && <span className="text-gold-gradient italic">{highlight}</span>}
-      </h2>
+      </HeadingTag>
 
       {subtitle && (
         <p

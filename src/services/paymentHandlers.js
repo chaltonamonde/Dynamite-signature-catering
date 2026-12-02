@@ -107,7 +107,7 @@ export async function lookupPublicBooking(ref, email) {
 /**
  * 2. M-PESA DARAJA STK PUSH + REAL CALLBACK STATUS POLLING
  */
-export async function initiateMpesaStkPush({ bookingRef, phone, paymentPlan }) {
+export async function initiateMpesaStkPush({ bookingRef, email, phone, paymentPlan }) {
   const normalizedPhone = normalizeKenyanPhone(phone);
   if (!normalizedPhone) {
     return {
@@ -120,6 +120,7 @@ export async function initiateMpesaStkPush({ bookingRef, phone, paymentPlan }) {
     method: 'POST',
     body: JSON.stringify({
       bookingRef,
+      email,
       phone: normalizedPhone,
       paymentPlan,
     }),
@@ -165,9 +166,9 @@ export async function pollMpesaStkStatus({
  */
 export async function submitMpesaTillCode({
   bookingRef,
+  email,
   transactionCode,
   paymentPlan,
-  virtualTest = false,
 }) {
   const cleaned = String(transactionCode || '').trim().toUpperCase();
   if (!/^[A-Z0-9]{8,14}$/.test(cleaned)) {
@@ -182,9 +183,9 @@ export async function submitMpesaTillCode({
     method: 'POST',
     body: JSON.stringify({
       bookingRef,
+      email,
       transactionCode: cleaned,
       paymentPlan,
-      virtualTest,
     }),
   });
 }
@@ -192,10 +193,10 @@ export async function submitMpesaTillCode({
 /**
  * 4. PAYPAL ORDERS V2 (SERVER CREATE + SERVER CAPTURE)
  */
-export async function createPayPalOrder({ bookingRef, paymentPlan }) {
+export async function createPayPalOrder({ bookingRef, email, paymentPlan }) {
   return apiRequest('/api/payments/paypal-create', {
     method: 'POST',
-    body: JSON.stringify({ bookingRef, paymentPlan }),
+    body: JSON.stringify({ bookingRef, email, paymentPlan }),
   });
 }
 
@@ -207,7 +208,7 @@ export async function capturePayPalOrder({ bookingRef, orderId }) {
 }
 
 /**
- * 5. BANK TRANSFER PROOF UPLOAD (VALIDATED <= 3 MB -> SUPABASE PRIVATE STORAGE)
+ * 5. BANK TRANSFER PROOF UPLOAD (VALIDATED <= 3 MB -> NEON POSTGRES PRIVATE STORAGE)
  */
 const MAX_PROOF_BYTES = 3 * 1024 * 1024;
 const ALLOWED_PROOF_TYPES = new Set([
@@ -230,7 +231,7 @@ function fileToBase64(file) {
   });
 }
 
-export async function submitBankTransferProof({ bookingRef, file, referenceNote, paymentPlan }) {
+export async function submitBankTransferProof({ bookingRef, email, file, referenceNote, paymentPlan }) {
   if (!file) {
     return {
       ok: false,
@@ -256,6 +257,7 @@ export async function submitBankTransferProof({ bookingRef, file, referenceNote,
       method: 'POST',
       body: JSON.stringify({
         bookingRef,
+        email,
         paymentPlan,
         referenceNote,
         fileName: file.name,

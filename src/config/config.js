@@ -57,7 +57,7 @@ export const SITE_CONFIG = {
   /**
    * PAYMENT & CHECKOUT DISPLAY CONFIGURATION
    * Non-secret public display details are injected via VITE_* environment variables.
-   * All secret credentials (Daraja, PayPal, Resend, Supabase) stay strictly on /api/*.
+   * All secret credentials (Daraja, PayPal, Resend, Neon DB) stay strictly on /api/*.
    */
   payments: {
     currency: PRICING_POLICY.currency,

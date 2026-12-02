@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import { normalizeKenyanPhone } from '../shared/catalog.js';
 import { calculateOrderTotals } from '../shared/menuCatalog.js';
 import {
+  allowVirtualPayments,
   cleanText,
   formatKESServer,
   isValidEmail,
@@ -9,6 +10,7 @@ import {
   readJsonBody,
   requireMethod,
   sendJson,
+  sendServerError,
 } from './_lib/http.js';
 import { requireAdmin } from './_lib/auth.js';
 import {
@@ -19,6 +21,7 @@ import {
   listAllFoodOrders,
   updateFoodOrderByRef,
 } from './_lib/db.js';
+import { sendFoodOrderNotifications } from './_lib/email.js';
 import { enforceRateLimit } from './_lib/rateLimit.js';
 import { getLiveCatalog } from './catalog.js';
 
@@ -53,6 +56,11 @@ function getDarajaConfig() {
   const callbackBase = (process.env.MPESA_CALLBACK_URL || '').trim();
   const callbackSecret = (process.env.MPESA_CALLBACK_SECRET || '').trim();
   const env = (process.env.MPESA_ENV || 'sandbox').trim().toLowerCase();
+  const transactionType =
+    (process.env.MPESA_TRANSACTION_TYPE || '').trim() === 'CustomerBuyGoodsOnline'
+      ? 'CustomerBuyGoodsOnline'
+      : 'CustomerPayBillOnline';
+  const partyB = (process.env.MPESA_PARTY_B || '').trim() || shortcode;
 
   if (!consumerKey || !consumerSecret || !shortcode || !passkey || !callbackBase || !callbackSecret) {
     return null;
@@ -66,7 +74,16 @@ function getDarajaConfig() {
   const separator = callbackBase.includes('?') ? '&' : '?';
   const callbackUrl = `${callbackBase}${separator}token=${encodeURIComponent(callbackSecret)}`;
 
-  return { consumerKey, consumerSecret, shortcode, passkey, callbackUrl, baseUrl };
+  return {
+    consumerKey,
+    consumerSecret,
+    shortcode,
+    partyB,
+    transactionType,
+    passkey,
+    callbackUrl,
+    baseUrl,
+  };
 }
 
 function getDarajaTimestamp() {
@@ -123,7 +140,7 @@ export default async function handler(req, res) {
 
   if (
     req.method === 'POST' &&
-    !enforceRateLimit(req, res, { namespace: 'food_orders', limit: 15, windowMs: 10 * 60_000 })
+    !(await enforceRateLimit(req, res, { namespace: 'food_orders', limit: 15, windowMs: 10 * 60_000 }))
   ) {
     return;
   }
@@ -138,6 +155,16 @@ export default async function handler(req, res) {
         if (!session) return;
         const orders = await listAllFoodOrders(250);
         sendJson(res, 200, { ok: true, orders });
+        return;
+      }
+
+      if (
+        !(await enforceRateLimit(req, res, {
+          namespace: 'food_order_lookup',
+          limit: 20,
+          windowMs: 10 * 60_000,
+        }))
+      ) {
         return;
       }
 
@@ -308,6 +335,14 @@ export default async function handler(req, res) {
 
       const cfg = getDarajaConfig();
       if (!cfg) {
+        if (!allowVirtualPayments()) {
+          sendJson(res, 503, {
+            ok: false,
+            error:
+              'M-Pesa STK Push is being finalized. Please choose Pay on Delivery / Pickup or M-Pesa Till.',
+          });
+          return;
+        }
         const suffix = crypto.randomBytes(3).toString('hex').toUpperCase();
         transactionRef = `VTESTORD${suffix}`;
         checkoutRequestId = `VIRTUAL-${transactionRef}`;
@@ -315,7 +350,7 @@ export default async function handler(req, res) {
         paymentStatus = 'Paid';
         virtualTest = true;
         paymentMessage =
-          'Virtual test M-Pesa payment confirmed (no real funds charged). Order sent to kitchen!';
+          'Virtual test M-Pesa payment confirmed (staging only). Order sent to kitchen!';
       } else {
         const refPreview = await generateServerOrderRef();
         const basicAuth = Buffer.from(`${cfg.consumerKey}:${cfg.consumerSecret}`).toString('base64');
@@ -340,10 +375,10 @@ export default async function handler(req, res) {
             BusinessShortCode: cfg.shortcode,
             Password: password,
             Timestamp: timestamp,
-            TransactionType: 'CustomerPayBillOnline',
+            TransactionType: cfg.transactionType,
             Amount: Math.round(totals.totalAmount),
             PartyA: normalizedMpesa,
-            PartyB: cfg.shortcode,
+            PartyB: cfg.partyB,
             PhoneNumber: normalizedMpesa,
             CallBackURL: cfg.callbackUrl,
             AccountReference: refPreview.slice(0, 12),
@@ -417,6 +452,8 @@ export default async function handler(req, res) {
       order_status: 'Received',
     });
 
+    await sendFoodOrderNotifications(order, 'New Restaurant Food Order');
+
     sendJson(res, 201, {
       ok: true,
       order,
@@ -434,10 +471,7 @@ export default async function handler(req, res) {
       sendJson(res, 400, { ok: false, error: 'Invalid order payload.' });
       return;
     }
-    sendJson(res, err.statusCode || 500, {
-      ok: false,
-      error: err.message || 'Unable to process food order.',
-    });
+    sendServerError(res, 'api/orders', err, 'Unable to process food order.');
   }
 }
 

@@ -138,7 +138,37 @@ export function buildClearSessionCookie() {
   return attrs.join('; ');
 }
 
+function verifySameOriginCsrf(req) {
+  const method = String(req.method || 'GET').toUpperCase();
+  if (method === 'GET' || method === 'HEAD' || method === 'OPTIONS') {
+    return true;
+  }
+
+  const fetchSite = String(req.headers['sec-fetch-site'] || '').toLowerCase();
+  if (fetchSite && fetchSite !== 'same-origin' && fetchSite !== 'none') {
+    return false;
+  }
+
+  const origin = String(req.headers.origin || '').trim();
+  if (!origin) return true; // Non-browser / same-origin server call
+
+  try {
+    const originHost = new URL(origin).host.toLowerCase();
+    const requestHost = String(
+      req.headers['x-forwarded-host'] || req.headers.host || ''
+    ).toLowerCase();
+    return Boolean(requestHost) && originHost === requestHost;
+  } catch {
+    return false;
+  }
+}
+
 export function requireAdmin(req, res) {
+  if (!verifySameOriginCsrf(req)) {
+    sendJson(res, 403, { ok: false, error: 'Cross-origin admin request rejected.' });
+    return null;
+  }
+
   const session = readAdminSession(req);
   if (!session) {
     sendJson(res, 401, { ok: false, error: 'Admin authentication required.' });

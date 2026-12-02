@@ -12,8 +12,30 @@ export default class ErrorBoundary extends Component {
     return { hasError: true };
   }
 
-  componentDidCatch() {
-    // Hook Sentry or external telemetry here once VITE_SENTRY_DSN is configured
+  componentDidCatch(error, errorInfo) {
+    // Always log to browser console for debugging
+    console.error('[ErrorBoundary]', error, errorInfo);
+
+    // Optional lightweight Sentry intake when VITE_SENTRY_DSN is configured
+    const dsn = String(import.meta.env.VITE_SENTRY_DSN || '').trim();
+    if (!dsn) return;
+    try {
+      const parsed = new URL(dsn);
+      const publicKey = parsed.username;
+      const projectId = parsed.pathname.replace(/^\/+/, '');
+      if (!publicKey || !projectId) return;
+      const endpoint = `${parsed.protocol}//${parsed.host}/api/${projectId}/envelope/?sentry_key=${encodeURIComponent(publicKey)}&sentry_version=7`;
+      const event = {
+        message: String(error?.message || 'React runtime error').slice(0, 300),
+        level: 'error',
+        platform: 'javascript',
+        extra: { componentStack: String(errorInfo?.componentStack || '').slice(0, 1200) },
+      };
+      const payload = `${JSON.stringify({ dsn })}\n${JSON.stringify({ type: 'event' })}\n${JSON.stringify(event)}`;
+      fetch(endpoint, { method: 'POST', body: payload, keepalive: true }).catch(() => {});
+    } catch {
+      // Ignore telemetry formatting errors
+    }
   }
 
   render() {

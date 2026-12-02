@@ -218,6 +218,7 @@ export default function BookingPage() {
         {/* Header */}
         <div className="py-5 sm:py-6">
           <SectionHeading
+            as="h1"
             eyebrow="Instant Reservation & Estimate"
             title="Book Your"
             highlight="Culinary Experience"

@@ -1,4 +1,4 @@
-import { cleanText, requireMethod, sendJson } from '../_lib/http.js';
+import { cleanText, requireMethod, sendJson, sendServerError } from '../_lib/http.js';
 import { requireAdmin } from '../_lib/auth.js';
 import { ConfigError, getPaymentProofByRef } from '../_lib/db.js';
 
@@ -29,6 +29,8 @@ export default async function handler(req, res) {
     res.statusCode = 200;
     res.setHeader('Content-Type', proof.mime_type || 'application/octet-stream');
     res.setHeader('Content-Disposition', `inline; filename="${proof.file_name}"`);
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Content-Security-Policy', "default-src 'none'; sandbox");
     res.setHeader('Cache-Control', 'private, no-store');
     res.end(buf);
   } catch (err) {
@@ -36,7 +38,7 @@ export default async function handler(req, res) {
       sendJson(res, err.statusCode, { ok: false, error: err.message });
       return;
     }
-    sendJson(res, 500, { ok: false, error: err.message || 'Unable to fetch proof file.' });
+    sendServerError(res, 'api/admin/proof', err, 'Unable to fetch proof file.');
   }
 }
 

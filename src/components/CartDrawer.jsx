@@ -25,7 +25,7 @@ import {
 } from '../../shared/menuCatalog.js';
 import { SITE_CONFIG, formatKES, getWhatsAppUrl } from '../config/config';
 import { useCart } from '../context/cartHelpers';
-import { createFoodOrder } from '../services/paymentHandlers';
+import { createFoodOrder, fetchGatewayStatus } from '../services/paymentHandlers';
 import SafeImage from './SafeImage';
 import FoodOrderTrackerCard from './FoodOrderTrackerCard';
 
@@ -80,12 +80,29 @@ export default function CartDrawer() {
   const [email, setEmail] = useState('');
   const [deliveryAddress, setDeliveryAddress] = useState('');
   const [deliveryNotes, setDeliveryNotes] = useState('');
-  const [paymentChoice, setPaymentChoice] = useState('mpesa_stk');
+  const [mpesaStkReady, setMpesaStkReady] = useState(false);
+  const [paymentChoice, setPaymentChoice] = useState('pay_on_delivery');
   const [mpesaPhone, setMpesaPhone] = useState('');
   const [mpesaCode, setMpesaCode] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [confirmedData, setConfirmedData] = useState(null);
+
+  useEffect(() => {
+    if (!drawerOpen) return undefined;
+    let active = true;
+    fetchGatewayStatus().then((res) => {
+      if (!active || !res?.ok || !res.configured) return;
+      const ready = Boolean(res.configured.mpesaStk || res.configured.virtualPaymentsAllowed);
+      setMpesaStkReady(ready);
+      if (ready) {
+        setPaymentChoice((prev) => (prev === 'pay_on_delivery' ? 'mpesa_stk' : prev));
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [drawerOpen]);
 
   // Body scroll lock & Escape close
   useEffect(() => {
@@ -646,7 +663,11 @@ export default function CartDrawer() {
                   Choose Payment Option
                 </p>
                 <div className="grid grid-cols-1 gap-2">
-                  {PAYMENT_OPTIONS.map((opt) => {
+                  {PAYMENT_OPTIONS.filter((opt) => {
+                    if (opt.id === 'mpesa_stk') return mpesaStkReady;
+                    if (opt.id === 'mpesa_till') return SITE_CONFIG.payments.mpesaTill.enabled;
+                    return true;
+                  }).map((opt) => {
                     const Icon = opt.icon;
                     const selected = paymentChoice === opt.id;
                     return (
@@ -709,19 +730,17 @@ export default function CartDrawer() {
                 )}
 
                 {/* Extra M-Pesa Till Code Input */}
-                {paymentChoice === 'mpesa_till' && (
+                {paymentChoice === 'mpesa_till' && SITE_CONFIG.payments.mpesaTill.enabled && (
                   <div className="rounded-2xl border border-[#D4AF37]/30 bg-[#15120E] p-3 space-y-2">
-                    <p className="text-[11px] text-white/80">
+                    <label htmlFor="order-mpesa-code" className="block text-[11px] text-white/80">
                       Pay{' '}
                       <strong className="text-[#F3DA82]">{formatKES(totals.totalAmount)}</strong> to{' '}
-                      <strong>
-                        {SITE_CONFIG.payments.mpesaTill.tillNumber
-                          ? `Till ${SITE_CONFIG.payments.mpesaTill.tillNumber}`
-                          : SITE_CONFIG.payments.mpesaTill.businessName}
-                      </strong>
-                      , then enter your confirmation code:
-                    </p>
+                      <strong>Till {SITE_CONFIG.payments.mpesaTill.tillNumber}</strong> (
+                      {SITE_CONFIG.payments.mpesaTill.businessName}), then enter your confirmation
+                      code:
+                    </label>
                     <input
+                      id="order-mpesa-code"
                       type="text"
                       required
                       placeholder="e.g., UCD48K92LM"

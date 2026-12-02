@@ -436,7 +436,9 @@ export default function OrderFoodPage() {
               <div className="relative flex-1 md:w-56">
                 <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-white/45" />
                 <input
+                  id="menu-dish-search"
                   type="search"
+                  aria-label="Search menu dishes"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search dishes..."

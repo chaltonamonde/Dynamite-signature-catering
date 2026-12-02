@@ -125,3 +125,58 @@ export async function sendContactNotifications(inquiry) {
   return { business, client };
 }
 
+export async function sendFoodOrderNotifications(order, headline = 'New Food Order') {
+  const businessEmail = (process.env.BUSINESS_NOTIFY_EMAIL || DEFAULT_NOTIFY_EMAIL).trim();
+  const itemLines = (order.items || [])
+    .map((item) => {
+      const addons =
+        item.addons && item.addons.length > 0
+          ? ` (+ ${item.addons.map((a) => a.name).join(', ')})`
+          : '';
+      return `• ${item.quantity}x ${item.name}${addons} — ${formatKESServer(item.lineTotal)}`;
+    })
+    .join('\n');
+
+  const summary = [
+    `DYNAMITE SIGNATURE KITCHEN — ${headline}`,
+    `Order Ref: ${order.ref}`,
+    `================================================`,
+    `Customer: ${order.customerName}`,
+    `Phone: ${order.phone}`,
+    order.email ? `Email: ${order.email}` : null,
+    `Fulfillment: ${order.fulfillmentType === 'pickup' ? 'Self Pickup' : `Delivery (${order.deliveryZone}) — ${order.deliveryAddress}`}`,
+    order.deliveryNotes ? `Notes: ${order.deliveryNotes}` : null,
+    ``,
+    `ITEMS`,
+    itemLines,
+    ``,
+    `Subtotal: ${formatKESServer(order.subtotal)}`,
+    `Delivery: ${order.deliveryFee > 0 ? formatKESServer(order.deliveryFee) : 'FREE'}`,
+    `Total: ${formatKESServer(order.totalAmount)}`,
+    `Payment: ${order.paymentMethod} (${order.paymentStatus})`,
+    order.transactionRef ? `Transaction Ref: ${order.transactionRef}` : null,
+    `================================================`,
+  ]
+    .filter((line) => line !== null)
+    .join('\n');
+
+  const [business, client] = await Promise.all([
+    sendResendEmail({
+      to: businessEmail,
+      replyTo: order.email || undefined,
+      subject: `[${order.ref}] ${headline} — ${order.customerName} (${formatKESServer(order.totalAmount)})`,
+      text: summary,
+    }),
+    order.email
+      ? sendResendEmail({
+          to: order.email,
+          replyTo: businessEmail,
+          subject: `Food Order Confirmation [${order.ref}] — Dynamite Signature Kitchen`,
+          text: `Dear ${order.customerName},\n\nThank you for ordering from Dynamite Signature Kitchen.\n\n${summary}`,
+        })
+      : Promise.resolve({ sent: false, reason: 'No client email' }),
+  ]);
+
+  return { business, client };
+}
+

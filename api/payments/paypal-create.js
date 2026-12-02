@@ -1,6 +1,15 @@
 import crypto from 'node:crypto';
 import { PRICING_POLICY } from '../../shared/catalog.js';
-import { cleanText, getSiteOrigin, readJsonBody, requireMethod, sendJson } from '../_lib/http.js';
+import {
+  allowVirtualPayments,
+  cleanText,
+  getSiteOrigin,
+  isValidEmail,
+  readJsonBody,
+  requireMethod,
+  sendJson,
+  sendServerError,
+} from '../_lib/http.js';
 import {
   ConfigError,
   getBookingByRef,
@@ -8,6 +17,7 @@ import {
   updateBookingByRef,
 } from '../_lib/db.js';
 import { sendBookingNotifications } from '../_lib/email.js';
+import { enforceRateLimit } from '../_lib/rateLimit.js';
 
 function getPayPalConfig() {
   const clientId = (process.env.PAYPAL_CLIENT_ID || '').trim();
@@ -46,20 +56,32 @@ async function fetchPayPalToken({ clientId, clientSecret, baseUrl }) {
 
 export default async function handler(req, res) {
   if (!requireMethod(req, res, ['POST'])) return;
+  if (!(await enforceRateLimit(req, res, { namespace: 'paypal_create', limit: 6, windowMs: 10 * 60_000 }))) {
+    return;
+  }
 
   try {
     const body = await readJsonBody(req);
     const bookingRef = cleanText(body.bookingRef, 40).toUpperCase();
+    const email = cleanText(body.email, 180).toLowerCase();
     const paymentPlan = body.paymentPlan === 'full' ? 'full' : 'half';
 
-    if (!bookingRef) {
-      sendJson(res, 400, { ok: false, error: 'A valid booking reference is required.' });
+    if (!bookingRef || !isValidEmail(email)) {
+      sendJson(res, 400, { ok: false, error: 'A valid booking reference and email are required.' });
       return;
     }
 
     const booking = await getBookingByRef(bookingRef);
     if (!booking) {
       sendJson(res, 404, { ok: false, error: 'Booking record not found.' });
+      return;
+    }
+    if (booking.email.toLowerCase() !== email) {
+      sendJson(res, 403, { ok: false, error: 'Booking email does not match this reservation.' });
+      return;
+    }
+    if (booking.status === 'Paid') {
+      sendJson(res, 409, { ok: false, error: 'This booking has already been paid in full.' });
       return;
     }
 
@@ -70,8 +92,16 @@ export default async function handler(req, res) {
         : Math.round(booking.totalAmount * PRICING_POLICY.depositPercentage);
     const amountUSD = Math.max(1, amountKES / cfg.fxRate).toFixed(2);
 
-    // Virtual Payment Testing Mode: runs cleanly when live PayPal API keys are not yet configured
     if (!cfg.configured) {
+      if (!allowVirtualPayments()) {
+        sendJson(res, 503, {
+          ok: false,
+          error:
+            'PayPal checkout is not enabled yet. Please pay via M-Pesa or contact our WhatsApp concierge.',
+        });
+        return;
+      }
+
       const suffix = crypto.randomBytes(3).toString('hex').toUpperCase();
       const virtualRef = `VTESTPP${suffix}`;
       const newStatus = paymentPlan === 'full' ? 'Paid' : 'Deposit Paid';
@@ -94,12 +124,7 @@ export default async function handler(req, res) {
         externalRef: virtualRef,
         amountKes: amountKES,
         status: newStatus,
-        rawPayload: {
-          virtualTest: true,
-          paymentPlan,
-          amountKES,
-          amountUSD,
-        },
+        rawPayload: { virtualTest: true, paymentPlan, amountKES, amountUSD },
       });
 
       await sendBookingNotifications(updated, `PayPal USD Virtual Test (${newStatus})`);
@@ -112,7 +137,7 @@ export default async function handler(req, res) {
         orderId: virtualRef,
         amountUSD,
         amountKES,
-        message: 'Virtual test PayPal payment confirmed (no real funds charged).',
+        message: 'Virtual test PayPal payment confirmed (staging only).',
       });
       return;
     }
@@ -183,10 +208,10 @@ export default async function handler(req, res) {
       sendJson(res, err.statusCode, { ok: false, error: err.message });
       return;
     }
-    sendJson(res, err.statusCode || 500, {
-      ok: false,
-      error: err.message || 'Unable to initialize PayPal checkout.',
-    });
+    if (err.message === 'INVALID_JSON' || err.message === 'PAYLOAD_TOO_LARGE') {
+      sendJson(res, 400, { ok: false, error: 'Invalid PayPal checkout payload.' });
+      return;
+    }
+    sendServerError(res, 'api/payments/paypal-create', err, 'Unable to initialize PayPal checkout.');
   }
 }
-

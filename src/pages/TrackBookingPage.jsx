@@ -146,6 +146,7 @@ export default function TrackBookingPage() {
         ) : (
           <div className="py-6 sm:py-8">
             <SectionHeading
+              as="h1"
               eyebrow="Client Self-Service Portal"
               title="Track Your"
               highlight="Booking or Food Order"

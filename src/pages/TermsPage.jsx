@@ -9,6 +9,7 @@ export default function TermsPage() {
     <div className="min-h-screen bg-[#0A0A0A] pt-24 pb-16 text-white">
       <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
         <SectionHeading
+          as="h1"
           eyebrow="Hospitality Agreement"
           title="Terms &"
           highlight="Conditions"

@@ -4,15 +4,13 @@ import {
   AlertCircle,
   ArrowLeft,
   ArrowRight,
-  Building2,
   CalendarCheck2,
   Check,
   CheckCircle2,
   ChevronDown,
-  Clock,
   Copy,
   CreditCard,
-  FlaskConical,
+  FileText,
   Globe,
   Loader2,
   MessageCircle,
@@ -28,6 +26,7 @@ import {
   getWhatsAppUrl,
 } from '../config/config';
 import { calculateBookingTotals, useBooking } from '../context/bookingHelpers';
+import { useCatalog } from '../context/catalogHelpers';
 import {
   capturePayPalOrder,
   createPayPalOrder,
@@ -40,7 +39,7 @@ import {
 import ReceiptView from '../components/ReceiptView';
 import SectionHeading from '../components/SectionHeading';
 
-const PAYMENT_METHODS = [
+const ALL_PAYMENT_METHODS = [
   {
     id: 'mpesa_stk',
     title: 'M-Pesa (STK Push)',
@@ -66,13 +65,12 @@ const PAYMENT_METHODS = [
     icon: Globe,
   },
   {
-    id: 'bank_transfer',
-    title: 'Bank Transfer',
-    shortTitle: 'Bank EFT',
-    subtitle: 'Corporate EFT / RTGS — Launching soon',
-    liveBadge: 'Coming Soon',
-    comingSoon: true,
-    icon: Building2,
+    id: 'concierge_invoice',
+    title: 'Reserve & Pay via Concierge Invoice',
+    shortTitle: 'Reserve / Invoice',
+    subtitle: 'Lock date now & settle via official invoice or WhatsApp',
+    liveBadge: 'Always Open',
+    icon: FileText,
   },
 ];
 
@@ -87,16 +85,21 @@ export default function CheckoutPage() {
     setActiveBooking,
     setLastConfirmedBooking,
   } = useBooking();
+  const { services: liveServices } = useCatalog();
 
   const [paymentPlan, setPaymentPlan] = useState(draft.paymentPlan || 'half');
-  const [selectedMethod, setSelectedMethod] = useState('mpesa_stk');
+  const [selectedMethod, setSelectedMethod] = useState(
+    SITE_CONFIG.payments.mpesaTill.enabled ? 'mpesa_till' : 'concierge_invoice'
+  );
   const [confirmedBooking, setConfirmedBooking] = useState(null);
   const [mobileOrderOpen, setMobileOrderOpen] = useState(false);
 
-  // Live vs Virtual Test gateway detection
+  // Live gateway readiness detection from /api/health
   const [gatewayStatus, setGatewayStatus] = useState({
+    loaded: false,
     mpesaStkLive: false,
     paypalLive: false,
+    virtualAllowed: false,
   });
 
   // Method-specific form states
@@ -118,10 +121,24 @@ export default function CheckoutPage() {
     let cancelled = false;
     fetchGatewayStatus().then((res) => {
       if (cancelled || !res?.ok || !res.configured) return;
+      const mpesaStkLive = Boolean(res.configured.mpesaStk);
+      const paypalLive = Boolean(res.configured.paypal);
+      const virtualAllowed = Boolean(res.configured.virtualPaymentsAllowed);
       setGatewayStatus({
-        mpesaStkLive: Boolean(res.configured.mpesaStk),
-        paypalLive: Boolean(res.configured.paypal),
+        loaded: true,
+        mpesaStkLive,
+        paypalLive,
+        virtualAllowed,
       });
+      if (mpesaStkLive) {
+        setSelectedMethod('mpesa_stk');
+      } else if (SITE_CONFIG.payments.mpesaTill.enabled) {
+        setSelectedMethod('mpesa_till');
+      } else if (paypalLive) {
+        setSelectedMethod('paypal');
+      } else {
+        setSelectedMethod('concierge_invoice');
+      }
     });
     return () => {
       cancelled = true;
@@ -174,7 +191,7 @@ export default function CheckoutPage() {
     };
   }, [location.search, navigate, setActiveBooking, setLastConfirmedBooking]);
 
-  const totals = calculateBookingTotals(draft);
+  const totals = calculateBookingTotals(draft, liveServices);
   const amountDueNow = paymentPlan === 'full' ? totals.totalAmount : totals.depositAmount;
   const remainingAfterPayment =
     paymentPlan === 'full' ? 0 : Math.max(0, totals.totalAmount - amountDueNow);
@@ -229,7 +246,7 @@ export default function CheckoutPage() {
     return { ok: true, booking: res.booking };
   };
 
-  // 1. M-PESA DARAJA STK PUSH HANDLER (LIVE DARAJA OR VIRTUAL TEST MODE)
+  // 1. M-PESA DARAJA STK PUSH HANDLER
   const handleMpesaStkPay = async (e) => {
     e.preventDefault();
     setErrorMessage('');
@@ -245,12 +262,11 @@ export default function CheckoutPage() {
     }
 
     setStatusMessage(
-      gatewayStatus.mpesaStkLive
-        ? `Sending M-Pesa STK Push prompt for ${created.booking.ref}... Check your phone & enter PIN.`
-        : `Running virtual M-Pesa STK test for ${created.booking.ref} (no real charge)...`
+      `Sending M-Pesa STK Push prompt for ${created.booking.ref}... Check your phone & enter PIN.`
     );
     const stkRes = await initiateMpesaStkPush({
       bookingRef: created.booking.ref,
+      email: created.booking.email,
       phone: mpesaPhone,
       paymentPlan,
     });
@@ -263,8 +279,6 @@ export default function CheckoutPage() {
     }
 
     if (stkRes.virtualTest && stkRes.booking) {
-      setStatusMessage('Simulating M-Pesa PIN approval & saving receipt...');
-      await new Promise((resolve) => setTimeout(resolve, 650));
       setProcessing(false);
       setStatusMessage('');
       setActiveBooking(null);
@@ -296,22 +310,12 @@ export default function CheckoutPage() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  // 2. M-PESA TILL NUMBER HANDLER (LIVE TILL OR VIRTUAL TEST TILL)
-  const handleFillVirtualTillCode = () => {
-    const suffix = Math.random().toString(36).slice(2, 7).toUpperCase().padEnd(5, 'X');
-    setTillCode(`VTEST${suffix}`);
-    setErrorMessage('');
-  };
-
+  // 2. M-PESA BUY GOODS TILL CODE HANDLER
   const handleMpesaTillSubmit = async (e) => {
     e.preventDefault();
     setErrorMessage('');
     setProcessing(true);
-    setStatusMessage(
-      SITE_CONFIG.payments.mpesaTill.enabled
-        ? 'Recording your booking and M-Pesa Till confirmation code...'
-        : 'Recording virtual test M-Pesa Till code in database...'
-    );
+    setStatusMessage('Recording your booking and M-Pesa Till confirmation code...');
 
     const created = await ensureServerBooking();
     if (!created.ok) {
@@ -323,9 +327,9 @@ export default function CheckoutPage() {
 
     const res = await submitMpesaTillCode({
       bookingRef: created.booking.ref,
+      email: created.booking.email,
       transactionCode: tillCode,
       paymentPlan,
-      virtualTest: !SITE_CONFIG.payments.mpesaTill.enabled,
     });
 
     setProcessing(false);
@@ -342,16 +346,12 @@ export default function CheckoutPage() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  // 3. PAYPAL ORDERS V2 HANDLER (LIVE PAYPAL OR VIRTUAL TEST MODE)
+  // 3. PAYPAL ORDERS V2 HANDLER
   const handlePayPalPay = async (e) => {
     e.preventDefault();
     setErrorMessage('');
     setProcessing(true);
-    setStatusMessage(
-      gatewayStatus.paypalLive
-        ? 'Creating verified booking and connecting to PayPal...'
-        : 'Running virtual PayPal USD test (no real charge)...'
-    );
+    setStatusMessage('Creating verified booking and connecting to PayPal...');
 
     const created = await ensureServerBooking();
     if (!created.ok) {
@@ -363,6 +363,7 @@ export default function CheckoutPage() {
 
     const res = await createPayPalOrder({
       bookingRef: created.booking.ref,
+      email: created.booking.email,
       paymentPlan,
     });
 
@@ -374,8 +375,6 @@ export default function CheckoutPage() {
     }
 
     if (res.virtualTest && res.booking) {
-      setStatusMessage('Simulating PayPal USD authorization & generating receipt...');
-      await new Promise((resolve) => setTimeout(resolve, 650));
       setProcessing(false);
       setStatusMessage('');
       setActiveBooking(null);
@@ -394,6 +393,28 @@ export default function CheckoutPage() {
 
     setStatusMessage('Redirecting securely to PayPal...');
     window.location.assign(res.approveUrl);
+  };
+
+  // 4. RESERVE & GENERATE PROFORMA INVOICE / WHATSAPP CONCIERGE SETTLEMENT
+  const handleConciergeReserve = async (e) => {
+    e.preventDefault();
+    setErrorMessage('');
+    setProcessing(true);
+    setStatusMessage('Locking your booking reference and preparing your proforma invoice...');
+
+    const created = await ensureServerBooking();
+    setProcessing(false);
+    setStatusMessage('');
+
+    if (!created.ok) {
+      setErrorMessage(created.error);
+      return;
+    }
+
+    setActiveBooking(null);
+    setLastConfirmedBooking(created.booking);
+    setConfirmedBooking(created.booking);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   // Post-Payment Confirmation, Status Badge & Printable PDF Receipt
@@ -456,20 +477,19 @@ export default function CheckoutPage() {
 
   const { mpesaTill, kesToUsdRate } = SITE_CONFIG.payments;
   const mpesaTillLive = mpesaTill.enabled;
-  const activeTillNumber = mpesaTillLive ? mpesaTill.tillNumber : '000000';
-  const activeTillBusiness = mpesaTillLive
-    ? mpesaTill.businessName
-    : 'DYNAMITE SIGNATURE (VIRTUAL TEST TILL)';
-  const anyVirtualTestMode =
-    !gatewayStatus.mpesaStkLive || !mpesaTillLive || !gatewayStatus.paypalLive;
+  const mpesaStkAvailable = gatewayStatus.mpesaStkLive || gatewayStatus.virtualAllowed;
+  const paypalAvailable = gatewayStatus.paypalLive || gatewayStatus.virtualAllowed;
 
-  const getMethodBadge = (method) => {
-    if (method.comingSoon) return 'Coming Soon';
-    if (method.id === 'mpesa_stk') return gatewayStatus.mpesaStkLive ? 'Instant' : 'Virtual Test';
-    if (method.id === 'mpesa_till') return mpesaTillLive ? 'Till Code' : 'Virtual Test';
-    if (method.id === 'paypal') return gatewayStatus.paypalLive ? 'USD' : 'Virtual Test';
-    return method.liveBadge;
-  };
+  const availableMethods = ALL_PAYMENT_METHODS.filter((method) => {
+    if (method.id === 'mpesa_stk') return mpesaStkAvailable;
+    if (method.id === 'mpesa_till') return mpesaTillLive;
+    if (method.id === 'paypal') return paypalAvailable;
+    return true;
+  });
+
+  const activeMethodId = availableMethods.some((m) => m.id === selectedMethod)
+    ? selectedMethod
+    : availableMethods[0]?.id || 'concierge_invoice';
 
   return (
     <div className="min-h-screen bg-[#0A0A0A] pt-20 sm:pt-24 pb-24 sm:pb-16 text-white">
@@ -658,27 +678,22 @@ export default function CheckoutPage() {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
                 <h2 className="text-lg font-semibold text-white">2. Payment Method</h2>
                 <p className="text-xs text-white/55">
-                  M-Pesa STK, Till Number, PayPal, or Bank Transfer
+                  Select your preferred verified settlement channel
                 </p>
               </div>
 
-              {anyVirtualTestMode && (
-                <div className="mt-3.5 flex items-start gap-2.5 rounded-xl border border-amber-400/35 bg-amber-500/10 px-3.5 py-2.5 text-[11px] sm:text-xs text-amber-100">
-                  <FlaskConical className="h-4 w-4 shrink-0 text-amber-300 mt-0.5" />
-                  <span>
-                    <strong className="text-amber-200">Virtual Payment Testing Mode:</strong> No
-                    real money is charged. Test bookings and receipts still save to your live
-                    database so you can verify checkout, receipts, and{' '}
-                    <code className="font-mono text-amber-200">/track</code> end-to-end.
-                  </span>
-                </div>
-              )}
-
-              <div className="mt-3.5 sm:mt-4 grid grid-cols-2 lg:grid-cols-4 gap-2.5">
-                {PAYMENT_METHODS.map((method) => {
+              <div
+                className={`mt-3.5 sm:mt-4 grid gap-2.5 ${
+                  availableMethods.length === 1
+                    ? 'grid-cols-1'
+                    : availableMethods.length === 2
+                      ? 'grid-cols-1 sm:grid-cols-2'
+                      : 'grid-cols-2 lg:grid-cols-4'
+                }`}
+              >
+                {availableMethods.map((method) => {
                   const Icon = method.icon;
-                  const active = selectedMethod === method.id;
-                  const badgeText = getMethodBadge(method);
+                  const active = activeMethodId === method.id;
                   return (
                     <button
                       key={method.id}
@@ -690,9 +705,7 @@ export default function CheckoutPage() {
                       className={`flex flex-col items-start gap-2 rounded-2xl border p-3 text-left transition ${
                         active
                           ? 'border-[#D4AF37] bg-[#1E1913] shadow-[0_0_20px_rgba(212,175,55,0.2)]'
-                          : method.comingSoon
-                            ? 'border-white/10 bg-[#0A0A0A]/80 opacity-80 hover:border-white/25'
-                            : 'border-white/10 bg-[#0A0A0A] hover:border-[#D4AF37]/40'
+                          : 'border-white/10 bg-[#0A0A0A] hover:border-[#D4AF37]/40'
                       }`}
                     >
                       <div className="flex w-full items-center justify-between gap-2">
@@ -700,23 +713,13 @@ export default function CheckoutPage() {
                           className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${
                             active
                               ? 'border-[#D4AF37] bg-[#D4AF37] text-[#0A0A0A]'
-                              : method.comingSoon
-                                ? 'border-white/10 bg-[#141210] text-white/50'
-                                : 'border-white/15 bg-[#141210] text-[#D4AF37]'
+                              : 'border-white/15 bg-[#141210] text-[#D4AF37]'
                           }`}
                         >
                           <Icon className="h-4 w-4" />
                         </div>
-                        <span
-                          className={`rounded-full px-2 py-0.5 text-[9px] font-medium ${
-                            method.comingSoon
-                              ? 'bg-white/10 text-white/70'
-                              : badgeText === 'Virtual Test'
-                                ? 'bg-amber-400/15 text-amber-200 border border-amber-400/30'
-                                : 'bg-white/10 text-[#F3DA82]'
-                          }`}
-                        >
-                          {badgeText}
+                        <span className="rounded-full bg-white/10 px-2 py-0.5 text-[9px] font-medium text-[#F3DA82]">
+                          {method.liveBadge}
                         </span>
                       </div>
 
@@ -734,42 +737,44 @@ export default function CheckoutPage() {
               </div>
 
               {/* Required Terms & Privacy Consent (KDPA 2019 & Deposit Policy) */}
-              {selectedMethod !== 'bank_transfer' && (
-                <div className="mt-4 rounded-xl border border-white/10 bg-[#0A0A0A] p-3.5">
-                  <label className="flex items-start gap-2.5 text-[11px] sm:text-xs text-white/75 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={termsAccepted}
-                      onChange={(e) => {
-                        setTermsAccepted(e.target.checked);
-                        setErrorMessage('');
-                      }}
-                      className="mt-0.5 rounded accent-[#D4AF37]"
-                    />
-                    <span>
-                      I confirm my event details and agree to the{' '}
-                      <Link
-                        to="/terms"
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-[#F3DA82] underline hover:text-white"
-                      >
-                        Booking Terms &amp; Cancellation Policy
-                      </Link>{' '}
-                      (50% deposit / 3-day balance due) and{' '}
-                      <Link
-                        to="/privacy"
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-[#F3DA82] underline hover:text-white"
-                      >
-                        Privacy Policy
-                      </Link>
-                      .
-                    </span>
-                  </label>
-                </div>
-              )}
+              <div className="mt-4 rounded-xl border border-white/10 bg-[#0A0A0A] p-3.5">
+                <label
+                  htmlFor="checkout-terms-checkbox"
+                  className="flex items-start gap-2.5 text-[11px] sm:text-xs text-white/75 cursor-pointer"
+                >
+                  <input
+                    id="checkout-terms-checkbox"
+                    type="checkbox"
+                    checked={termsAccepted}
+                    onChange={(e) => {
+                      setTermsAccepted(e.target.checked);
+                      setErrorMessage('');
+                    }}
+                    className="mt-0.5 rounded accent-[#D4AF37]"
+                  />
+                  <span>
+                    I confirm my event details and agree to the{' '}
+                    <Link
+                      to="/terms"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-[#F3DA82] underline hover:text-white"
+                    >
+                      Booking Terms &amp; Cancellation Policy
+                    </Link>{' '}
+                    (50% deposit / 3-day balance due) and{' '}
+                    <Link
+                      to="/privacy"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-[#F3DA82] underline hover:text-white"
+                    >
+                      Privacy Policy
+                    </Link>
+                    .
+                  </span>
+                </label>
+              </div>
 
               {/* Alerts */}
               {errorMessage && (
@@ -789,8 +794,8 @@ export default function CheckoutPage() {
                 </div>
               )}
 
-              {/* PANEL 1: M-PESA STK PUSH (LIVE OR VIRTUAL TEST) */}
-              {selectedMethod === 'mpesa_stk' && (
+              {/* PANEL 1: M-PESA STK PUSH */}
+              {activeMethodId === 'mpesa_stk' && (
                 <form
                   onSubmit={handleMpesaStkPay}
                   className="mt-5 space-y-4 sm:space-y-5 rounded-2xl border border-emerald-500/30 bg-[#0B120E] p-4 sm:p-6"
@@ -799,27 +804,10 @@ export default function CheckoutPage() {
                     <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/20 px-3 py-1 text-[11px] sm:text-xs font-semibold text-emerald-300">
                       Lipa na M-Pesa Online (STK Push)
                     </span>
-                    {!gatewayStatus.mpesaStkLive && (
-                      <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/40 bg-amber-500/15 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-amber-200">
-                        <FlaskConical className="h-3 w-3" /> Virtual Test
-                      </span>
-                    )}
                   </div>
                   <p className="text-xs text-white/65 leading-relaxed">
-                    {gatewayStatus.mpesaStkLive ? (
-                      <>
-                        Enter your Safaricom M-Pesa number to receive an instant PIN prompt for{' '}
-                        <strong className="text-white">{formatKES(amountDueNow)}</strong>.
-                      </>
-                    ) : (
-                      <>
-                        Enter any valid Kenyan phone number (e.g.{' '}
-                        <span className="font-mono text-white">0712 345 678</span>) to simulate an
-                        M-Pesa STK confirmation for{' '}
-                        <strong className="text-white">{formatKES(amountDueNow)}</strong> and
-                        generate a saved test receipt.
-                      </>
-                    )}
+                    Enter your Safaricom M-Pesa number to receive an instant PIN prompt for{' '}
+                    <strong className="text-white">{formatKES(amountDueNow)}</strong>.
                   </p>
 
                   <div>
@@ -848,52 +836,39 @@ export default function CheckoutPage() {
                     {processing ? (
                       <>
                         <Loader2 className="h-4 w-4 animate-spin" />
-                        <span>
-                          {gatewayStatus.mpesaStkLive
-                            ? 'Waiting for M-Pesa PIN...'
-                            : 'Simulating M-Pesa Test...'}
-                        </span>
+                        <span>Waiting for M-Pesa PIN...</span>
                       </>
                     ) : (
                       <>
                         <Smartphone className="h-4 w-4 shrink-0" />
-                        <span>
-                          {gatewayStatus.mpesaStkLive
-                            ? `Pay Now • ${formatKES(amountDueNow)}`
-                            : `Run Virtual M-Pesa Test • ${formatKES(amountDueNow)}`}
-                        </span>
+                        <span>Pay Now &bull; {formatKES(amountDueNow)}</span>
                       </>
                     )}
                   </button>
                 </form>
               )}
 
-              {/* PANEL 2: M-PESA TILL NUMBER (LIVE OR VIRTUAL TEST) */}
-              {selectedMethod === 'mpesa_till' && (
+              {/* PANEL 2: M-PESA BUY GOODS TILL */}
+              {activeMethodId === 'mpesa_till' && mpesaTillLive && (
                 <form
                   onSubmit={handleMpesaTillSubmit}
                   className="mt-5 space-y-4 sm:space-y-5 rounded-2xl border border-[#D4AF37]/30 bg-[#0F0E0C] p-4 sm:p-6"
                 >
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-[#D4AF37]/45 bg-[#17130D] p-3.5 sm:p-4">
                     <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <p className="text-[10px] sm:text-[11px] uppercase tracking-[0.2em] text-[#D4AF37]">
-                          M-Pesa Buy Goods Till
-                        </p>
-                        {!mpesaTillLive && (
-                          <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/40 bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-amber-200">
-                            <FlaskConical className="h-2.5 w-2.5" /> Virtual Test
-                          </span>
-                        )}
-                      </div>
-                      <p className="mt-1 text-lg sm:text-2xl font-bold font-mono tracking-wide text-white break-all">
-                        {activeTillNumber}
+                      <p className="text-[10px] sm:text-[11px] uppercase tracking-[0.2em] text-[#D4AF37]">
+                        M-Pesa Buy Goods Till
                       </p>
-                      <p className="text-[11px] sm:text-xs text-white/60">{activeTillBusiness}</p>
+                      <p className="mt-1 text-lg sm:text-2xl font-bold font-mono tracking-wide text-white break-all">
+                        {mpesaTill.tillNumber}
+                      </p>
+                      <p className="text-[11px] sm:text-xs text-white/60">
+                        {mpesaTill.businessName}
+                      </p>
                     </div>
                     <button
                       type="button"
-                      onClick={() => handleCopy(activeTillNumber, 'till')}
+                      onClick={() => handleCopy(mpesaTill.tillNumber, 'till')}
                       className="btn-outline-gold inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 text-xs font-semibold w-full sm:w-auto shrink-0"
                     >
                       {copiedKey === 'till' ? (
@@ -905,57 +880,35 @@ export default function CheckoutPage() {
                     </button>
                   </div>
 
-                  {mpesaTillLive ? (
-                    <ol className="space-y-1.5 text-xs sm:text-sm text-white/75 list-decimal list-inside rounded-xl bg-[#0A0A0A] p-3.5 sm:p-4 border border-white/10">
-                      <li>
-                        Open M-Pesa &rarr; <strong className="text-white">Lipa na M-Pesa</strong>{' '}
-                        &rarr; <strong className="text-white">Buy Goods</strong>.
-                      </li>
-                      <li>
-                        Till Number:{' '}
-                        <strong className="font-mono text-[#F3DA82] break-all">
-                          {activeTillNumber}
-                        </strong>
-                      </li>
-                      <li>
-                        Amount: <strong className="text-[#F3DA82]">{formatKES(amountDueNow)}</strong>
-                        .
-                      </li>
-                      <li>Enter PIN, then paste your M-Pesa SMS confirmation code below.</li>
-                    </ol>
-                  ) : (
-                    <p className="rounded-xl border border-white/10 bg-[#0A0A0A] p-3.5 text-xs text-white/70 leading-relaxed">
-                      Enter any 8–14 character test code (or tap{' '}
-                      <strong className="text-[#F3DA82]">Fill Test Code</strong>) to simulate
-                      submitting a Buy Goods Till receipt. Your booking will save with status{' '}
-                      <strong className="text-white">Pending Verification</strong> for quick review
-                      by our concierge operations desk.
-                    </p>
-                  )}
+                  <ol className="space-y-1.5 text-xs sm:text-sm text-white/75 list-decimal list-inside rounded-xl bg-[#0A0A0A] p-3.5 sm:p-4 border border-white/10">
+                    <li>
+                      Open M-Pesa &rarr; <strong className="text-white">Lipa na M-Pesa</strong>{' '}
+                      &rarr; <strong className="text-white">Buy Goods</strong>.
+                    </li>
+                    <li>
+                      Till Number:{' '}
+                      <strong className="font-mono text-[#F3DA82] break-all">
+                        {mpesaTill.tillNumber}
+                      </strong>
+                    </li>
+                    <li>
+                      Amount: <strong className="text-[#F3DA82]">{formatKES(amountDueNow)}</strong>.
+                    </li>
+                    <li>Enter PIN, then paste your M-Pesa SMS confirmation code below.</li>
+                  </ol>
 
                   <div>
-                    <div className="mb-1.5 sm:mb-2 flex items-center justify-between gap-2">
-                      <label
-                        htmlFor="till-code"
-                        className="block text-xs font-semibold uppercase tracking-[0.16em] text-[#D4AF37]"
-                      >
-                        M-Pesa Transaction Code *
-                      </label>
-                      {!mpesaTillLive && (
-                        <button
-                          type="button"
-                          onClick={handleFillVirtualTillCode}
-                          className="rounded-full border border-amber-400/40 bg-amber-500/15 px-2.5 py-1 text-[10px] font-semibold text-amber-200 hover:bg-amber-500/25 transition"
-                        >
-                          Fill Test Code
-                        </button>
-                      )}
-                    </div>
+                    <label
+                      htmlFor="till-code"
+                      className="mb-1.5 sm:mb-2 block text-xs font-semibold uppercase tracking-[0.16em] text-[#D4AF37]"
+                    >
+                      M-Pesa Transaction Code *
+                    </label>
                     <input
                       id="till-code"
                       type="text"
                       required
-                      placeholder={mpesaTillLive ? 'e.g., SLK84X92QP' : 'e.g., VTEST84X92'}
+                      placeholder="e.g., SLK84X92QP"
                       value={tillCode}
                       onChange={(e) => setTillCode(e.target.value.toUpperCase())}
                       className="w-full rounded-xl border border-white/15 bg-[#0A0A0A] px-3.5 py-3 sm:px-4 sm:py-3.5 text-sm sm:text-base font-mono uppercase tracking-widest text-white placeholder:text-white/35 focus:border-[#D4AF37] focus:outline-none"
@@ -972,33 +925,22 @@ export default function CheckoutPage() {
                     ) : (
                       <CheckCircle2 className="h-4 w-4 shrink-0" />
                     )}
-                    <span>
-                      {mpesaTillLive
-                        ? `Submit Code for Verification (${formatKES(amountDueNow)})`
-                        : `Submit Virtual Till Test (${formatKES(amountDueNow)})`}
-                    </span>
+                    <span>Submit Code for Verification ({formatKES(amountDueNow)})</span>
                   </button>
                 </form>
               )}
 
-              {/* PANEL 3: PAYPAL ORDERS V2 (LIVE OR VIRTUAL TEST) */}
-              {selectedMethod === 'paypal' && (
+              {/* PANEL 3: PAYPAL ORDERS V2 */}
+              {activeMethodId === 'paypal' && (
                 <form
                   onSubmit={handlePayPalPay}
                   className="mt-5 space-y-4 sm:space-y-5 rounded-2xl border border-sky-400/30 bg-[#0B1016] p-4 sm:p-6"
                 >
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 rounded-2xl border border-sky-400/30 bg-[#0F1722] p-3.5 sm:p-4">
                     <div>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <p className="text-[10px] sm:text-[11px] uppercase tracking-[0.18em] text-sky-300">
-                          KES &rarr; USD Conversion
-                        </p>
-                        {!gatewayStatus.paypalLive && (
-                          <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/40 bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-amber-200">
-                            <FlaskConical className="h-2.5 w-2.5" /> Virtual Test
-                          </span>
-                        )}
-                      </div>
+                      <p className="text-[10px] sm:text-[11px] uppercase tracking-[0.18em] text-sky-300">
+                        KES &rarr; USD Conversion
+                      </p>
                       <p className="mt-1 text-xl sm:text-2xl font-bold text-white">
                         {formatUSDFromKES(amountDueNow)}
                       </p>
@@ -1012,20 +954,9 @@ export default function CheckoutPage() {
                   </div>
 
                   <p className="text-xs text-white/65 leading-relaxed">
-                    {gatewayStatus.paypalLive ? (
-                      <>
-                        You will be redirected to PayPal&rsquo;s official checkout page to authorize{' '}
-                        <strong className="text-white">{formatUSDFromKES(amountDueNow)}</strong>,
-                        then returned here automatically for your official booking receipt.
-                      </>
-                    ) : (
-                      <>
-                        Click below to simulate an instant PayPal USD checkout for{' '}
-                        <strong className="text-white">{formatUSDFromKES(amountDueNow)}</strong>{' '}
-                        with zero real charge. Your test receipt will be saved straight to the
-                        database.
-                      </>
-                    )}
+                    You will be redirected to PayPal&rsquo;s official checkout page to authorize{' '}
+                    <strong className="text-white">{formatUSDFromKES(amountDueNow)}</strong>, then
+                    returned here automatically for your official booking receipt.
                   </p>
 
                   <button
@@ -1039,67 +970,62 @@ export default function CheckoutPage() {
                       <CreditCard className="h-4 w-4 sm:h-5 sm:w-5 shrink-0" />
                     )}
                     <span>
-                      {gatewayStatus.paypalLive ? (
-                        <>
-                          Continue to <span className="italic font-extrabold">PayPal</span> &bull;{' '}
-                          {formatUSDFromKES(amountDueNow)}
-                        </>
-                      ) : (
-                        <>
-                          Run Virtual <span className="italic font-extrabold">PayPal</span> Test
-                          &bull; {formatUSDFromKES(amountDueNow)}
-                        </>
-                      )}
+                      Continue to <span className="italic font-extrabold">PayPal</span> &bull;{' '}
+                      {formatUSDFromKES(amountDueNow)}
                     </span>
                   </button>
                 </form>
               )}
 
-              {/* PANEL 4: BANK TRANSFER — COMING SOON */}
-              {selectedMethod === 'bank_transfer' && (
-                <div className="mt-5 rounded-2xl border border-[#D4AF37]/30 bg-[#0F0E0C] p-5 sm:p-7 text-center space-y-3.5">
-                  <div className="mx-auto inline-flex items-center gap-1.5 rounded-full border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#F3DA82]">
-                    <Clock className="h-3.5 w-3.5" />
-                    <span>Coming Soon</span>
+              {/* PANEL 4: RESERVE & PAY VIA CONCIERGE INVOICE */}
+              {activeMethodId === 'concierge_invoice' && (
+                <form
+                  onSubmit={handleConciergeReserve}
+                  className="mt-5 space-y-4 rounded-2xl border border-[#D4AF37]/30 bg-[#0F0E0C] p-5 sm:p-6"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#F3DA82]">
+                      <FileText className="h-3.5 w-3.5" />
+                      <span>Official Booking &amp; Proforma Invoice</span>
+                    </span>
+                    <span className="text-xs font-bold text-[#F3DA82]">
+                      Due Now: {formatKES(amountDueNow)}
+                    </span>
                   </div>
 
-                  <h3 className="text-base sm:text-lg font-semibold text-white">
-                    Direct Bank Transfer (EFT / RTGS) Is Coming Soon
-                  </h3>
-
-                  <p className="text-xs sm:text-sm text-white/65 max-w-md mx-auto leading-relaxed">
-                    Online corporate bank transfer details and automated transfer-slip verification
-                    are launching soon. Please use M-Pesa STK, M-Pesa Till, or PayPal above — or
-                    message our Nairobi desk on WhatsApp if your company requires a stamped proforma
-                    invoice.
+                  <p className="text-xs sm:text-sm text-white/70 leading-relaxed">
+                    Lock in your booking reference immediately and generate your printable proforma
+                    invoice. Chef Daniel&rsquo;s Nairobi accounts desk will confirm payment via
+                    official M-Pesa or corporate EFT directly with you.
                   </p>
 
-                  <div className="pt-1 flex flex-col sm:flex-row items-center justify-center gap-2.5">
+                  <div className="flex flex-col sm:flex-row items-center gap-2.5 pt-1">
                     <button
-                      type="button"
-                      onClick={() => {
-                        setSelectedMethod('mpesa_stk');
-                        setErrorMessage('');
-                      }}
-                      className="btn-gold w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-xs font-semibold"
+                      type="submit"
+                      disabled={processing}
+                      className="btn-gold w-full sm:flex-1 inline-flex items-center justify-center gap-2 rounded-full py-3.5 px-5 text-sm font-semibold disabled:opacity-60"
                     >
-                      <Smartphone className="h-3.5 w-3.5" />
-                      <span>Switch to M-Pesa STK</span>
+                      {processing ? (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      ) : (
+                        <CheckCircle2 className="h-4 w-4 shrink-0" />
+                      )}
+                      <span>Generate Official Booking &amp; Invoice</span>
                     </button>
 
                     <a
                       href={getWhatsAppUrl(
-                        `Hello Chef Daniel! I would like to request a corporate proforma invoice for ${formatKES(amountDueNow)} for my event on ${draft.eventDate} (${totals.guests} guests).`
+                        `Hello Chef Daniel! I am booking catering for ${draft.eventDate} (${totals.guests} guests, ${formatKES(amountDueNow)} due now) and would like official M-Pesa / Bank payment details.`
                       )}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-full border border-white/15 bg-white/5 px-5 py-2.5 text-xs font-semibold text-white/85 hover:border-[#25D366]/60 hover:text-white transition"
+                      className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-full border border-[#25D366]/45 bg-[#25D366]/10 px-5 py-3.5 text-xs font-semibold text-[#25D366] hover:bg-[#25D366] hover:text-[#0A0A0A] transition"
                     >
-                      <MessageCircle className="h-3.5 w-3.5 text-[#25D366]" />
-                      <span>WhatsApp Proforma Desk</span>
+                      <MessageCircle className="h-4 w-4 shrink-0" />
+                      <span>WhatsApp Desk</span>
                     </a>
                   </div>
-                </div>
+                </form>
               )}
             </div>
           </div>

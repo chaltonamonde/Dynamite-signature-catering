@@ -6,6 +6,7 @@ import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import FloatingWhatsApp from './components/FloatingWhatsApp';
 import CartDrawer from './components/CartDrawer';
+import CookieNotice from './components/CookieNotice';
 import HomePage from './pages/HomePage';
 
 // Route-level code splitting for faster initial homepage load
@@ -73,6 +74,7 @@ export default function App() {
 
         <Footer />
         <CartDrawer />
+        <CookieNotice />
         <FloatingWhatsApp />
       </div>
     </ErrorBoundary>

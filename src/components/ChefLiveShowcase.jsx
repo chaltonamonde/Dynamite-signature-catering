@@ -179,7 +179,7 @@ function LuxuryReelCard({
             muted={state.muted}
             loop
             playsInline
-            preload="metadata"
+            preload="none"
             onClick={(e) => {
               e.stopPropagation();
               onFocus();

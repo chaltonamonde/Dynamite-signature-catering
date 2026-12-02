@@ -1,7 +1,14 @@
 import crypto from 'node:crypto';
 import { SERVICES_CATALOG } from '../shared/catalog.js';
 import { MENU_ADDONS, MENU_ITEMS, RESTAURANT_CONFIG } from '../shared/menuCatalog.js';
-import { cleanText, readJsonBody, requireMethod, sendJson } from './_lib/http.js';
+import {
+  cleanText,
+  detectFileMagicType,
+  readJsonBody,
+  requireMethod,
+  sendJson,
+  sendServerError,
+} from './_lib/http.js';
 import { requireAdmin } from './_lib/auth.js';
 import {
   ConfigError,
@@ -232,16 +239,8 @@ export default async function handler(req, res) {
     if (req.method === 'POST') {
       const body = await readJsonBody(req, 3.5 * 1024 * 1024);
       const fileName = cleanText(body.fileName, 120) || 'dish-photo.jpg';
-      const mimeType = cleanText(body.mimeType, 40).toLowerCase();
       const rawBase64 = String(body.base64 || '').replace(/^data:[^;]+;base64,/, '').trim();
 
-      if (!ALLOWED_IMAGE_TYPES.has(mimeType)) {
-        sendJson(res, 400, {
-          ok: false,
-          error: 'Only JPEG, PNG, or WebP images are supported.',
-        });
-        return;
-      }
       if (!rawBase64) {
         sendJson(res, 400, { ok: false, error: 'Image data is required.' });
         return;
@@ -256,8 +255,18 @@ export default async function handler(req, res) {
         return;
       }
 
+      // Inspect true binary magic bytes (prevent spoofed image uploads)
+      const detectedMime = detectFileMagicType(buffer);
+      if (!detectedMime || !ALLOWED_IMAGE_TYPES.has(detectedMime)) {
+        sendJson(res, 400, {
+          ok: false,
+          error: 'Invalid image file. Only genuine JPEG, PNG, or WebP photos are supported.',
+        });
+        return;
+      }
+
       const id = `img-${Date.now().toString(36)}-${crypto.randomBytes(4).toString('hex')}`;
-      await insertMediaAsset({ id, fileName, mimeType, buffer });
+      await insertMediaAsset({ id, fileName, mimeType: detectedMime, buffer });
 
       sendJson(res, 201, {
         ok: true,
@@ -324,10 +333,7 @@ export default async function handler(req, res) {
       });
       return;
     }
-    sendJson(res, err.statusCode || 500, {
-      ok: false,
-      error: err.message || 'Catalog operation failed.',
-    });
+    sendServerError(res, 'api/catalog', err, 'Catalog operation failed.');
   }
 }
 

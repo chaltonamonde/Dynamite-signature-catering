@@ -67,6 +67,7 @@ export default function AboutPage() {
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Reveal>
             <SectionHeading
+              as="h1"
               eyebrow="Our Story & Heritage"
               title="Crafting East Africa’s Most"
               highlight="Memorable Tables"

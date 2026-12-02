@@ -8,7 +8,7 @@ import { enforceRateLimit } from '../_lib/rateLimit.js';
 
 export default async function handler(req, res) {
   if (!requireMethod(req, res, ['POST'])) return;
-  if (!enforceRateLimit(req, res, { namespace: 'admin_login', limit: 5, windowMs: 15 * 60_000 })) {
+  if (!(await enforceRateLimit(req, res, { namespace: 'admin_login', limit: 5, windowMs: 15 * 60_000 }))) {
     return;
   }
 

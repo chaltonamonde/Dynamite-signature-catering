@@ -1,8 +1,12 @@
-import { cleanText, requireMethod, sendJson } from '../_lib/http.js';
+import { cleanText, requireMethod, sendJson, sendServerError } from '../_lib/http.js';
 import { ConfigError, getBookingByRef } from '../_lib/db.js';
+import { enforceRateLimit } from '../_lib/rateLimit.js';
 
 export default async function handler(req, res) {
   if (!requireMethod(req, res, ['GET'])) return;
+  if (!(await enforceRateLimit(req, res, { namespace: 'mpesa_status', limit: 40, windowMs: 5 * 60_000 }))) {
+    return;
+  }
 
   try {
     const bookingRef = cleanText(req.query?.bookingRef, 40).toUpperCase();
@@ -39,7 +43,6 @@ export default async function handler(req, res) {
       sendJson(res, err.statusCode, { ok: false, error: err.message });
       return;
     }
-    sendJson(res, 500, { ok: false, error: err.message || 'Status lookup failed.' });
+    sendServerError(res, 'api/payments/mpesa-status', err, 'Payment status lookup failed.');
   }
 }
-

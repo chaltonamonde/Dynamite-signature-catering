@@ -54,6 +54,7 @@ export default function GalleryPage() {
         <section className="py-8 sm:py-10">
           <Reveal>
             <SectionHeading
+              as="h1"
               eyebrow="Culinary Showcase"
               title="The Dynamite"
               highlight="Signature Gallery"
@@ -135,7 +136,7 @@ export default function GalleryPage() {
                     poster={SITE_CONFIG.images.about.chefActionPoster || undefined}
                     controls
                     playsInline
-                    preload="metadata"
+                    preload="none"
                     className="w-full h-[380px] sm:h-[430px] object-cover object-top"
                   />
                   <div className="border-t border-white/10 bg-[#0D0B09] px-4 py-2.5 flex items-center justify-between text-xs">
@@ -151,7 +152,7 @@ export default function GalleryPage() {
                       poster={SITE_CONFIG.images.about.banquetShowcasePoster || undefined}
                       controls
                       playsInline
-                      preload="metadata"
+                      preload="none"
                       className="w-full h-[380px] sm:h-[430px] object-cover object-center"
                     />
                     <div className="border-t border-white/10 bg-[#0D0B09] px-4 py-2.5 flex items-center justify-between text-xs">

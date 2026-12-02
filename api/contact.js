@@ -5,6 +5,7 @@ import {
   readJsonBody,
   requireMethod,
   sendJson,
+  sendServerError,
 } from './_lib/http.js';
 import { ConfigError, insertInquiry } from './_lib/db.js';
 import { sendContactNotifications } from './_lib/email.js';
@@ -12,7 +13,7 @@ import { enforceRateLimit } from './_lib/rateLimit.js';
 
 export default async function handler(req, res) {
   if (!requireMethod(req, res, ['POST'])) return;
-  if (!enforceRateLimit(req, res, { namespace: 'contact', limit: 6, windowMs: 10 * 60_000 })) {
+  if (!(await enforceRateLimit(req, res, { namespace: 'contact', limit: 6, windowMs: 10 * 60_000 }))) {
     return;
   }
 
@@ -82,10 +83,7 @@ export default async function handler(req, res) {
       sendJson(res, 400, { ok: false, error: 'Invalid inquiry payload.' });
       return;
     }
-    sendJson(res, err.statusCode || 500, {
-      ok: false,
-      error: err.message || 'Unable to submit inquiry right now.',
-    });
+    sendServerError(res, 'api/contact', err, 'Unable to submit inquiry right now.');
   }
 }
 

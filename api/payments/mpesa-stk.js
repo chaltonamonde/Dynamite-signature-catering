@@ -1,6 +1,14 @@
 import crypto from 'node:crypto';
 import { PRICING_POLICY, normalizeKenyanPhone } from '../../shared/catalog.js';
-import { cleanText, readJsonBody, requireMethod, sendJson } from '../_lib/http.js';
+import {
+  allowVirtualPayments,
+  cleanText,
+  isValidEmail,
+  readJsonBody,
+  requireMethod,
+  sendJson,
+  sendServerError,
+} from '../_lib/http.js';
 import {
   ConfigError,
   getBookingByRef,
@@ -8,6 +16,7 @@ import {
   updateBookingByRef,
 } from '../_lib/db.js';
 import { sendBookingNotifications } from '../_lib/email.js';
+import { enforceRateLimit } from '../_lib/rateLimit.js';
 
 function getDarajaConfig() {
   const consumerKey = (process.env.MPESA_CONSUMER_KEY || '').trim();
@@ -17,6 +26,11 @@ function getDarajaConfig() {
   const callbackBase = (process.env.MPESA_CALLBACK_URL || '').trim();
   const callbackSecret = (process.env.MPESA_CALLBACK_SECRET || '').trim();
   const env = (process.env.MPESA_ENV || 'sandbox').trim().toLowerCase();
+  const transactionType =
+    (process.env.MPESA_TRANSACTION_TYPE || '').trim() === 'CustomerBuyGoodsOnline'
+      ? 'CustomerBuyGoodsOnline'
+      : 'CustomerPayBillOnline';
+  const partyB = (process.env.MPESA_PARTY_B || '').trim() || shortcode;
 
   if (!consumerKey || !consumerSecret || !shortcode || !passkey || !callbackBase || !callbackSecret) {
     return null;
@@ -30,7 +44,16 @@ function getDarajaConfig() {
   const separator = callbackBase.includes('?') ? '&' : '?';
   const callbackUrl = `${callbackBase}${separator}token=${encodeURIComponent(callbackSecret)}`;
 
-  return { consumerKey, consumerSecret, shortcode, passkey, callbackUrl, baseUrl };
+  return {
+    consumerKey,
+    consumerSecret,
+    shortcode,
+    partyB,
+    transactionType,
+    passkey,
+    callbackUrl,
+    baseUrl,
+  };
 }
 
 function getDarajaTimestamp() {
@@ -46,15 +69,19 @@ function getDarajaTimestamp() {
 
 export default async function handler(req, res) {
   if (!requireMethod(req, res, ['POST'])) return;
+  if (!(await enforceRateLimit(req, res, { namespace: 'mpesa_stk', limit: 5, windowMs: 10 * 60_000 }))) {
+    return;
+  }
 
   try {
     const body = await readJsonBody(req);
     const bookingRef = cleanText(body.bookingRef, 40).toUpperCase();
+    const email = cleanText(body.email, 180).toLowerCase();
     const paymentPlan = body.paymentPlan === 'full' ? 'full' : 'half';
     const normalizedPhone = normalizeKenyanPhone(body.phone);
 
-    if (!bookingRef) {
-      sendJson(res, 400, { ok: false, error: 'A valid booking reference is required.' });
+    if (!bookingRef || !isValidEmail(email)) {
+      sendJson(res, 400, { ok: false, error: 'A valid booking reference and email are required.' });
       return;
     }
     if (!normalizedPhone) {
@@ -70,10 +97,17 @@ export default async function handler(req, res) {
       sendJson(res, 404, { ok: false, error: 'Booking record not found.' });
       return;
     }
+    if (booking.email.toLowerCase() !== email) {
+      sendJson(res, 403, { ok: false, error: 'Booking email does not match this reservation.' });
+      return;
+    }
+    if (booking.status === 'Paid') {
+      sendJson(res, 409, { ok: false, error: 'This booking has already been paid in full.' });
+      return;
+    }
 
     const cfg = getDarajaConfig();
 
-    // Compute authoritative amount strictly on the server
     const amountKES =
       paymentPlan === 'full'
         ? booking.totalAmount
@@ -84,8 +118,16 @@ export default async function handler(req, res) {
       return;
     }
 
-    // Virtual Payment Testing Mode: runs cleanly when live Daraja keys are not yet configured
     if (!cfg) {
+      if (!allowVirtualPayments()) {
+        sendJson(res, 503, {
+          ok: false,
+          error:
+            'M-Pesa STK Push is being finalized. Please use M-Pesa Till or message our WhatsApp concierge to complete your booking.',
+        });
+        return;
+      }
+
       const suffix = crypto.randomBytes(3).toString('hex').toUpperCase();
       const virtualRef = `VTESTSTK${suffix}`;
       const newStatus = paymentPlan === 'full' ? 'Paid' : 'Deposit Paid';
@@ -108,12 +150,7 @@ export default async function handler(req, res) {
         externalRef: virtualRef,
         amountKes: amountKES,
         status: newStatus,
-        rawPayload: {
-          virtualTest: true,
-          phone: normalizedPhone,
-          paymentPlan,
-          amountKES,
-        },
+        rawPayload: { virtualTest: true, phone: normalizedPhone, paymentPlan, amountKES },
       });
 
       await sendBookingNotifications(updated, `M-Pesa STK Virtual Test (${newStatus})`);
@@ -125,7 +162,7 @@ export default async function handler(req, res) {
         bookingRef,
         booking: updated,
         amountKES,
-        message: 'Virtual test M-Pesa STK payment confirmed (no real funds charged).',
+        message: 'Virtual test M-Pesa STK payment confirmed (staging only).',
       });
       return;
     }
@@ -149,10 +186,10 @@ export default async function handler(req, res) {
       BusinessShortCode: cfg.shortcode,
       Password: password,
       Timestamp: timestamp,
-      TransactionType: 'CustomerPayBillOnline',
+      TransactionType: cfg.transactionType,
       Amount: Math.round(amountKES),
       PartyA: normalizedPhone,
-      PartyB: cfg.shortcode,
+      PartyB: cfg.partyB,
       PhoneNumber: normalizedPhone,
       CallBackURL: cfg.callbackUrl,
       AccountReference: bookingRef.slice(0, 12),
@@ -218,10 +255,10 @@ export default async function handler(req, res) {
       sendJson(res, err.statusCode, { ok: false, error: err.message });
       return;
     }
-    sendJson(res, err.statusCode || 500, {
-      ok: false,
-      error: err.message || 'Unable to initiate M-Pesa STK Push.',
-    });
+    if (err.message === 'INVALID_JSON' || err.message === 'PAYLOAD_TOO_LARGE') {
+      sendJson(res, 400, { ok: false, error: 'Invalid payment request payload.' });
+      return;
+    }
+    sendServerError(res, 'api/payments/mpesa-stk', err, 'Unable to initiate M-Pesa STK Push.');
   }
 }
-

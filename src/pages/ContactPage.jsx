@@ -89,6 +89,7 @@ export default function ContactPage() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Reveal>
             <SectionHeading
+              as="h1"
               eyebrow="Get In Touch"
               title="Speak With"
               highlight="Chef Daniel’s Concierge"
@@ -393,8 +394,12 @@ export default function ContactPage() {
                       />
                     </div>
 
-                    <label className="flex items-start gap-2.5 text-[11px] sm:text-xs text-white/70 cursor-pointer">
+                    <label
+                      htmlFor="contact-privacy-checkbox"
+                      className="flex items-start gap-2.5 text-[11px] sm:text-xs text-white/70 cursor-pointer"
+                    >
                       <input
+                        id="contact-privacy-checkbox"
                         type="checkbox"
                         checked={privacyAccepted}
                         onChange={(e) => setPrivacyAccepted(e.target.checked)}

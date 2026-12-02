@@ -9,6 +9,7 @@ export default function PrivacyPolicyPage() {
     <div className="min-h-screen bg-[#0A0A0A] pt-24 pb-16 text-white">
       <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
         <SectionHeading
+          as="h1"
           eyebrow="Legal & Data Protection"
           title="Privacy"
           highlight="Policy"
@@ -82,10 +83,12 @@ export default function PrivacyPolicyPage() {
           <section className="space-y-2">
             <h2 className="text-lg font-semibold text-[#F3DA82]">6. Essential Storage &amp; Cookies</h2>
             <p>
-              This website uses strictly necessary browser storage (`sessionStorage`) to preserve
-              your active booking wizard draft as you move between steps, and an HTTP-only session
-              cookie strictly for authenticated staff inside the restricted Admin Portal. No
-              third-party advertising trackers are loaded.
+              This website uses strictly necessary browser storage (<code>sessionStorage</code> for
+              your active event booking wizard draft and <code>localStorage</code> for your
+              restaurant food shopping bag and cached live menu snapshot), plus an HTTP-only
+              session cookie strictly for authenticated staff inside the private Admin Studio.
+              Optional privacy-respecting analytics (such as Google Analytics) only activate if
+              enabled and explicitly accepted via our cookie consent notice.
             </p>
           </section>
 

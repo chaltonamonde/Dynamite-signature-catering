@@ -100,3 +100,60 @@ export function getSiteOrigin(req) {
   return `${proto}://${host}`;
 }
 
+/**
+ * Inspect binary magic bytes rather than trusting client-declared MIME types.
+ * Supports JPEG, PNG, WebP, and PDF.
+ */
+export function detectFileMagicType(buffer) {
+  if (!Buffer.isBuffer(buffer) || buffer.length < 12) return null;
+
+  // JPEG: FF D8 FF
+  if (buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff) {
+    return 'image/jpeg';
+  }
+  // PNG: 89 50 4E 47 0D 0A 1A 0A
+  if (
+    buffer[0] === 0x89 &&
+    buffer[1] === 0x50 &&
+    buffer[2] === 0x4e &&
+    buffer[3] === 0x47 &&
+    buffer[4] === 0x0d &&
+    buffer[5] === 0x0a &&
+    buffer[6] === 0x1a &&
+    buffer[7] === 0x0a
+  ) {
+    return 'image/png';
+  }
+  // WebP: RIFF....WEBP
+  if (
+    buffer.subarray(0, 4).toString('ascii') === 'RIFF' &&
+    buffer.subarray(8, 12).toString('ascii') === 'WEBP'
+  ) {
+    return 'image/webp';
+  }
+  // PDF: %PDF-
+  if (buffer.subarray(0, 5).toString('ascii') === '%PDF-') {
+    return 'application/pdf';
+  }
+
+  return null;
+}
+
+/**
+ * Virtual payment testing is strictly forbidden on live Vercel Production.
+ */
+export function allowVirtualPayments() {
+  return (
+    String(process.env.ALLOW_VIRTUAL_PAYMENTS || '').trim().toLowerCase() === 'true' &&
+    String(process.env.VERCEL_ENV || '').trim().toLowerCase() !== 'production'
+  );
+}
+
+/**
+ * Log internal errors on the server while returning a safe, generic message to clients.
+ */
+export function sendServerError(res, context, err, publicMessage = 'An unexpected server error occurred.') {
+  console.error(`[${context}]`, err?.stack || err?.message || err);
+  sendJson(res, 500, { ok: false, error: publicMessage });
+}
+

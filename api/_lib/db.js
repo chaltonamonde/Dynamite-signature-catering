@@ -117,6 +117,9 @@ async function getReadySql() {
 
       await sql`create index if not exists idx_bookings_created_at on bookings (created_at desc)`;
       await sql`create index if not exists idx_bookings_status on bookings (status)`;
+      await sql`create index if not exists idx_bookings_checkout_req on bookings (checkout_request_id) where checkout_request_id <> ''`;
+      await sql`create index if not exists idx_bookings_event_date on bookings (event_date)`;
+      await sql`create index if not exists idx_payment_events_booking_ref on payment_events (booking_ref)`;
       await sql`create index if not exists idx_inquiries_created_at on inquiries (created_at desc)`;
 
       await sql`create sequence if not exists order_ref_seq start with 1 increment by 1`;
@@ -148,6 +151,7 @@ async function getReadySql() {
 
       await sql`create index if not exists idx_food_orders_created_at on food_orders (created_at desc)`;
       await sql`create index if not exists idx_food_orders_status on food_orders (order_status)`;
+      await sql`create index if not exists idx_food_orders_checkout_req on food_orders (checkout_request_id) where checkout_request_id <> ''`;
 
       await sql`
         create table if not exists site_catalog (
@@ -166,6 +170,14 @@ async function getReadySql() {
           mime_type text not null,
           size_bytes integer not null,
           data_base64 text not null
+        )
+      `;
+
+      await sql`
+        create table if not exists rate_limits (
+          key text primary key,
+          hits jsonb not null default '[]'::jsonb,
+          updated_at timestamptz not null default now()
         )
       `;
     })().catch((err) => {
@@ -475,6 +487,80 @@ export async function getFoodOrderByRef(ref) {
     limit 1
   `;
   return rows[0] ? rowToFoodOrder(rows[0]) : null;
+}
+
+export async function getFoodOrderByCheckoutRequestId(checkoutRequestId) {
+  const cleanId = String(checkoutRequestId || '').trim();
+  if (!cleanId) return null;
+  const sql = await getReadySql();
+  const rows = await sql`
+    select * from food_orders
+    where checkout_request_id = ${cleanId}
+    limit 1
+  `;
+  return rows[0] ? rowToFoodOrder(rows[0]) : null;
+}
+
+export async function hasPaymentEventByExternalRef(bookingRef, externalRef) {
+  const cleanRef = String(bookingRef || '').trim();
+  const cleanExt = String(externalRef || '').trim();
+  if (!cleanRef || !cleanExt) return false;
+  const sql = await getReadySql();
+  const rows = await sql`
+    select id from payment_events
+    where booking_ref = ${cleanRef}
+      and external_ref = ${cleanExt}
+      and event_type = 'stk_callback_confirmed'
+    limit 1
+  `;
+  return Boolean(rows[0]);
+}
+
+export async function pingDatabase() {
+  if (!hasDatabaseConfig()) return false;
+  try {
+    const sql = getSqlClient();
+    await sql`select 1 as ok`;
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export async function checkDbRateLimit(key, limit, windowMs) {
+  const sql = await getReadySql();
+  const now = Date.now();
+  const windowStart = now - windowMs;
+
+  const rows = await sql`
+    select hits from rate_limits
+    where key = ${key}
+    limit 1
+  `;
+  const prevHits = Array.isArray(rows[0]?.hits) ? rows[0].hits : [];
+  const activeHits = prevHits.filter((ts) => Number(ts) > windowStart);
+
+  if (activeHits.length >= limit) {
+    const retryAfterSec = Math.max(1, Math.ceil((Number(activeHits[0]) + windowMs - now) / 1000));
+    return { allowed: false, retryAfterSec };
+  }
+
+  activeHits.push(now);
+  await sql`
+    insert into rate_limits (key, hits, updated_at)
+    values (${key}, ${JSON.stringify(activeHits)}::jsonb, now())
+    on conflict (key)
+    do update set
+      hits = excluded.hits,
+      updated_at = now()
+  `;
+
+  // Periodic lightweight pruning of stale keys (> 1 hour old)
+  if (Math.random() < 0.05) {
+    sql`delete from rate_limits where updated_at < now() - interval '1 hour'`.catch(() => {});
+  }
+
+  return { allowed: true, retryAfterSec: 0 };
 }
 
 export async function updateFoodOrderByRef(ref, patch) {

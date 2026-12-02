@@ -1,5 +1,5 @@
 import { PRICING_POLICY } from '../../shared/catalog.js';
-import { cleanText, readJsonBody, requireMethod, sendJson } from '../_lib/http.js';
+import { cleanText, readJsonBody, requireMethod, sendJson, sendServerError } from '../_lib/http.js';
 import { requireAdmin } from '../_lib/auth.js';
 import {
   ConfigError,
@@ -83,10 +83,7 @@ export default async function handler(req, res) {
       sendJson(res, err.statusCode, { ok: false, error: err.message });
       return;
     }
-    sendJson(res, err.statusCode || 500, {
-      ok: false,
-      error: err.message || 'Admin operation failed.',
-    });
+    sendServerError(res, 'api/admin/bookings', err, 'Admin booking operation failed.');
   }
 }
 

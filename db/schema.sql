@@ -73,6 +73,9 @@ create table if not exists payment_proofs (
 
 create index if not exists idx_bookings_created_at on bookings (created_at desc);
 create index if not exists idx_bookings_status on bookings (status);
+create index if not exists idx_bookings_checkout_req on bookings (checkout_request_id) where checkout_request_id <> '';
+create index if not exists idx_bookings_event_date on bookings (event_date);
+create index if not exists idx_payment_events_booking_ref on payment_events (booking_ref);
 create index if not exists idx_inquiries_created_at on inquiries (created_at desc);
 
 create sequence if not exists order_ref_seq start with 1 increment by 1;
@@ -102,6 +105,7 @@ create table if not exists food_orders (
 
 create index if not exists idx_food_orders_created_at on food_orders (created_at desc);
 create index if not exists idx_food_orders_status on food_orders (order_status);
+create index if not exists idx_food_orders_checkout_req on food_orders (checkout_request_id) where checkout_request_id <> '';
 
 create table if not exists site_catalog (
   key text primary key,
@@ -117,5 +121,11 @@ create table if not exists media_assets (
   mime_type text not null,
   size_bytes integer not null,
   data_base64 text not null
+);
+
+create table if not exists rate_limits (
+  key text primary key,
+  hits jsonb not null default '[]'::jsonb,
+  updated_at timestamptz not null default now()
 );
 

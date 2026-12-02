@@ -1,5 +1,13 @@
 import { PRICING_POLICY } from '../../shared/catalog.js';
-import { cleanText, readJsonBody, requireMethod, sendJson } from '../_lib/http.js';
+import {
+  cleanText,
+  detectFileMagicType,
+  isValidEmail,
+  readJsonBody,
+  requireMethod,
+  sendJson,
+  sendServerError,
+} from '../_lib/http.js';
 import {
   ConfigError,
   getBookingByRef,
@@ -8,6 +16,7 @@ import {
   uploadPaymentProof,
 } from '../_lib/db.js';
 import { sendBookingNotifications } from '../_lib/email.js';
+import { enforceRateLimit } from '../_lib/rateLimit.js';
 
 const ALLOWED_MIME_TYPES = new Set([
   'application/pdf',
@@ -15,37 +24,32 @@ const ALLOWED_MIME_TYPES = new Set([
   'image/jpeg',
   'image/webp',
 ]);
-// Safe ceiling below Vercel Serverless 4.5 MB JSON body limit (~3 MB binary = ~4 MB base64)
 const MAX_RAW_FILE_BYTES = 3 * 1024 * 1024;
 const MAX_JSON_BODY_BYTES = 4.4 * 1024 * 1024;
 
 export default async function handler(req, res) {
   if (!requireMethod(req, res, ['POST'])) return;
+  if (!(await enforceRateLimit(req, res, { namespace: 'bank_proof', limit: 5, windowMs: 10 * 60_000 }))) {
+    return;
+  }
 
   try {
     const body = await readJsonBody(req, MAX_JSON_BODY_BYTES);
     const bookingRef = cleanText(body.bookingRef, 40).toUpperCase();
+    const email = cleanText(body.email, 180).toLowerCase();
     const paymentPlan = body.paymentPlan === 'full' ? 'full' : 'half';
     const referenceNote = cleanText(body.referenceNote, 80);
     const fileName = cleanText(body.fileName, 140);
-    const mimeType = cleanText(body.mimeType, 80).toLowerCase();
-    const fileBase64 = String(body.fileBase64 || '');
+    const fileBase64 = String(body.fileBase64 || '').replace(/^data:[^;]+;base64,/, '').trim();
 
-    if (!bookingRef) {
-      sendJson(res, 400, { ok: false, error: 'A valid booking reference is required.' });
+    if (!bookingRef || !isValidEmail(email)) {
+      sendJson(res, 400, { ok: false, error: 'A valid booking reference and email are required.' });
       return;
     }
     if (!fileName || !fileBase64) {
       sendJson(res, 400, {
         ok: false,
         error: 'Please attach a PDF, PNG, JPG, or WEBP proof of payment file.',
-      });
-      return;
-    }
-    if (!ALLOWED_MIME_TYPES.has(mimeType)) {
-      sendJson(res, 400, {
-        ok: false,
-        error: 'Unsupported file type. Upload a PDF, PNG, JPG, or WEBP receipt.',
       });
       return;
     }
@@ -59,16 +63,34 @@ export default async function handler(req, res) {
       return;
     }
 
+    // Verify true binary magic bytes instead of trusting client-declared MIME type
+    const detectedMime = detectFileMagicType(buffer);
+    if (!detectedMime || !ALLOWED_MIME_TYPES.has(detectedMime)) {
+      sendJson(res, 400, {
+        ok: false,
+        error: 'Invalid file format detected. Upload a genuine PDF, PNG, JPG, or WEBP receipt.',
+      });
+      return;
+    }
+
     const booking = await getBookingByRef(bookingRef);
     if (!booking) {
       sendJson(res, 404, { ok: false, error: 'Booking record not found.' });
+      return;
+    }
+    if (booking.email.toLowerCase() !== email) {
+      sendJson(res, 403, { ok: false, error: 'Booking email does not match this reservation.' });
+      return;
+    }
+    if (booking.status === 'Paid') {
+      sendJson(res, 409, { ok: false, error: 'This booking has already been paid in full.' });
       return;
     }
 
     const { storagePath, safeName } = await uploadPaymentProof({
       bookingRef,
       fileName,
-      mimeType,
+      mimeType: detectedMime,
       buffer,
     });
 
@@ -94,7 +116,7 @@ export default async function handler(req, res) {
       externalRef: txRef,
       amountKes: submittedAmount,
       status: 'Pending Verification',
-      rawPayload: { safeName, storagePath, sizeBytes: buffer.length, mimeType },
+      rawPayload: { safeName, storagePath, sizeBytes: buffer.length, mimeType: detectedMime },
     });
 
     await sendBookingNotifications(updated, 'Bank Transfer Proof Uploaded (Pending Verification)');
@@ -113,10 +135,10 @@ export default async function handler(req, res) {
       sendJson(res, 413, { ok: false, error: 'Proof file exceeds the 3 MB upload limit.' });
       return;
     }
-    sendJson(res, err.statusCode || 500, {
-      ok: false,
-      error: err.message || 'Unable to upload bank transfer proof.',
-    });
+    if (err.message === 'INVALID_JSON') {
+      sendJson(res, 400, { ok: false, error: 'Invalid upload payload.' });
+      return;
+    }
+    sendServerError(res, 'api/payments/bank-proof', err, 'Unable to upload bank transfer proof.');
   }
 }
-

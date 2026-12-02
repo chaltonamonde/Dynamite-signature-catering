@@ -432,7 +432,9 @@ export default function AdminCollectionsHub({
         <div className="relative w-full lg:w-72">
           <Search className="pointer-events-none absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-white/40" />
           <input
+            id="collections-ledger-search"
             type="search"
+            aria-label="Search company collections by ref, client, or M-Pesa code"
             placeholder="Search ref, client, M-Pesa code..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}

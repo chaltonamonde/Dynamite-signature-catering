@@ -654,7 +654,9 @@ export default function AdminCatalogEditor({
         <div className="relative w-full sm:w-64">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-white/40" />
           <input
+            id={`cms-search-${mode}`}
             type="search"
+            aria-label={`Search ${isMenu ? 'meals' : 'services'}`}
             placeholder={`Search ${isMenu ? 'meals' : 'services'}...`}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -870,7 +872,9 @@ export default function AdminCatalogEditor({
                     />
                   </label>
                   <input
+                    id="cms-modal-image"
                     type="text"
+                    aria-label="Image path or uploaded photo URL"
                     placeholder="/images/..."
                     value={editingItem.image || ''}
                     onChange={(e) => setEditingItem({ ...editingItem, image: e.target.value })}
@@ -882,10 +886,14 @@ export default function AdminCatalogEditor({
               {/* Name & Category */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.16em] text-[#D4AF37]">
+                  <label
+                    htmlFor="cms-modal-name"
+                    className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.16em] text-[#D4AF37]"
+                  >
                     {isMenu ? 'Dish Name *' : 'Service Name *'}
                   </label>
                   <input
+                    id="cms-modal-name"
                     type="text"
                     required
                     value={editingItem.name}
@@ -896,10 +904,14 @@ export default function AdminCatalogEditor({
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.16em] text-[#D4AF37]">
+                  <label
+                    htmlFor="cms-modal-category"
+                    className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.16em] text-[#D4AF37]"
+                  >
                     Category *
                   </label>
                   <select
+                    id="cms-modal-category"
                     value={editingItem.category}
                     onChange={(e) => setEditingItem({ ...editingItem, category: e.target.value })}
                     className="w-full rounded-xl border border-white/15 bg-[#0A0A0A] px-3 py-2.5 text-white focus:border-[#D4AF37] focus:outline-none"
@@ -917,10 +929,14 @@ export default function AdminCatalogEditor({
               {isMenu ? (
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                   <div>
-                    <label className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.16em] text-[#D4AF37]">
+                    <label
+                      htmlFor="cms-modal-price"
+                      className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.16em] text-[#D4AF37]"
+                    >
                       Price (KES) *
                     </label>
                     <input
+                      id="cms-modal-price"
                       type="number"
                       min={0}
                       required
@@ -930,10 +946,14 @@ export default function AdminCatalogEditor({
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.16em] text-white/60">
+                    <label
+                      htmlFor="cms-modal-prep"
+                      className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.16em] text-white/60"
+                    >
                       Prep Time
                     </label>
                     <input
+                      id="cms-modal-prep"
                       type="text"
                       value={editingItem.prepTime || ''}
                       onChange={(e) => setEditingItem({ ...editingItem, prepTime: e.target.value })}
@@ -942,10 +962,14 @@ export default function AdminCatalogEditor({
                     />
                   </div>
                   <div className="col-span-2 sm:col-span-1">
-                    <label className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.16em] text-white/60">
+                    <label
+                      htmlFor="cms-modal-badge"
+                      className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.16em] text-white/60"
+                    >
                       Ribbon Badge
                     </label>
                     <input
+                      id="cms-modal-badge"
                       type="text"
                       value={editingItem.badge || ''}
                       onChange={(e) => setEditingItem({ ...editingItem, badge: e.target.value })}
@@ -957,10 +981,14 @@ export default function AdminCatalogEditor({
               ) : (
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                   <div>
-                    <label className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.16em] text-[#D4AF37]">
+                    <label
+                      htmlFor="cms-modal-starting-price"
+                      className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.16em] text-[#D4AF37]"
+                    >
                       Starting KES *
                     </label>
                     <input
+                      id="cms-modal-starting-price"
                       type="number"
                       min={0}
                       required
@@ -972,10 +1000,14 @@ export default function AdminCatalogEditor({
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.16em] text-white/60">
+                    <label
+                      htmlFor="cms-modal-pricing-model"
+                      className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.16em] text-white/60"
+                    >
                       Pricing Model
                     </label>
                     <select
+                      id="cms-modal-pricing-model"
                       value={editingItem.pricingModel}
                       onChange={(e) =>
                         setEditingItem({
@@ -991,10 +1023,14 @@ export default function AdminCatalogEditor({
                     </select>
                   </div>
                   <div>
-                    <label className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.16em] text-white/60">
+                    <label
+                      htmlFor="cms-modal-unit-label"
+                      className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.16em] text-white/60"
+                    >
                       Unit Label
                     </label>
                     <input
+                      id="cms-modal-unit-label"
                       type="text"
                       value={editingItem.unitLabel || ''}
                       onChange={(e) => setEditingItem({ ...editingItem, unitLabel: e.target.value })}
@@ -1002,10 +1038,14 @@ export default function AdminCatalogEditor({
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.16em] text-white/60">
+                    <label
+                      htmlFor="cms-modal-min-guests"
+                      className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.16em] text-white/60"
+                    >
                       Min Guests
                     </label>
                     <input
+                      id="cms-modal-min-guests"
                       type="number"
                       min={1}
                       value={editingItem.minGuests || 1}
@@ -1018,10 +1058,14 @@ export default function AdminCatalogEditor({
 
               {/* Description */}
               <div>
-                <label className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.16em] text-[#D4AF37]">
+                <label
+                  htmlFor="cms-modal-description"
+                  className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.16em] text-[#D4AF37]"
+                >
                   Description
                 </label>
                 <textarea
+                  id="cms-modal-description"
                   rows={3}
                   value={editingItem.description || ''}
                   onChange={(e) => setEditingItem({ ...editingItem, description: e.target.value })}
@@ -1066,10 +1110,14 @@ export default function AdminCatalogEditor({
                   </div>
 
                   <div>
-                    <label className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.16em] text-white/60">
+                    <label
+                      htmlFor="cms-modal-spice"
+                      className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.16em] text-white/60"
+                    >
                       Default Spice Level
                     </label>
                     <select
+                      id="cms-modal-spice"
                       value={editingItem.defaultSpice || "Chef's Medium"}
                       onChange={(e) =>
                         setEditingItem({ ...editingItem, defaultSpice: e.target.value })
@@ -1086,10 +1134,14 @@ export default function AdminCatalogEditor({
                 </div>
               ) : (
                 <div>
-                  <label className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.16em] text-white/60">
+                  <label
+                    htmlFor="cms-modal-highlights"
+                    className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.16em] text-white/60"
+                  >
                     Key Highlights (One per line)
                   </label>
                   <textarea
+                    id="cms-modal-highlights"
                     rows={3}
                     value={(editingItem.highlights || []).join('\n')}
                     onChange={(e) =>
@@ -1104,8 +1156,12 @@ export default function AdminCatalogEditor({
               )}
 
               {/* Homepage Featured Toggle */}
-              <label className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-white/10 bg-[#0A0A0A] px-3.5 py-2.5">
+              <label
+                htmlFor="cms-modal-featured"
+                className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-white/10 bg-[#0A0A0A] px-3.5 py-2.5"
+              >
                 <input
+                  id="cms-modal-featured"
                   type="checkbox"
                   checked={Boolean(editingItem.featured)}
                   onChange={(e) => setEditingItem({ ...editingItem, featured: e.target.checked })}

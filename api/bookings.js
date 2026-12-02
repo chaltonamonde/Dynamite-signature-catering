@@ -7,6 +7,7 @@ import {
   readJsonBody,
   requireMethod,
   sendJson,
+  sendServerError,
 } from './_lib/http.js';
 import {
   ConfigError,
@@ -22,7 +23,7 @@ export default async function handler(req, res) {
   if (!requireMethod(req, res, ['GET', 'POST'])) return;
   if (
     req.method === 'POST' &&
-    !enforceRateLimit(req, res, { namespace: 'bookings', limit: 10, windowMs: 10 * 60_000 })
+    !(await enforceRateLimit(req, res, { namespace: 'bookings', limit: 10, windowMs: 10 * 60_000 }))
   ) {
     return;
   }
@@ -30,6 +31,15 @@ export default async function handler(req, res) {
   try {
     // Public single-receipt lookup requires BOTH booking ref AND matching client email
     if (req.method === 'GET') {
+      if (
+        !(await enforceRateLimit(req, res, {
+          namespace: 'booking_lookup',
+          limit: 20,
+          windowMs: 10 * 60_000,
+        }))
+      ) {
+        return;
+      }
       const ref = cleanText(req.query?.ref, 40).toUpperCase();
       const email = cleanText(req.query?.email, 180).toLowerCase();
       if (!ref || !isValidEmail(email)) {
@@ -165,10 +175,7 @@ export default async function handler(req, res) {
       sendJson(res, 400, { ok: false, error: 'Invalid request payload.' });
       return;
     }
-    sendJson(res, err.statusCode || 500, {
-      ok: false,
-      error: err.message || 'Unable to process booking request.',
-    });
+    sendServerError(res, 'api/bookings', err, 'Unable to process booking request.');
   }
 }
 

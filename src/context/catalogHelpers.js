@@ -13,3 +13,4 @@ export const CatalogContext = createContext({
 export function useCatalog() {
   return useContext(CatalogContext);
 }
+

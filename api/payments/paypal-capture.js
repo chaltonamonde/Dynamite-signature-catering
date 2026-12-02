@@ -1,5 +1,5 @@
 import { PRICING_POLICY } from '../../shared/catalog.js';
-import { cleanText, readJsonBody, requireMethod, sendJson } from '../_lib/http.js';
+import { cleanText, readJsonBody, requireMethod, sendJson, sendServerError } from '../_lib/http.js';
 import {
   ConfigError,
   getBookingByRef,
@@ -7,6 +7,7 @@ import {
   updateBookingByRef,
 } from '../_lib/db.js';
 import { sendBookingNotifications } from '../_lib/email.js';
+import { enforceRateLimit } from '../_lib/rateLimit.js';
 
 function getPayPalConfig() {
   const clientId = (process.env.PAYPAL_CLIENT_ID || '').trim();
@@ -29,6 +30,9 @@ function getPayPalConfig() {
 
 export default async function handler(req, res) {
   if (!requireMethod(req, res, ['POST'])) return;
+  if (!(await enforceRateLimit(req, res, { namespace: 'paypal_capture', limit: 10, windowMs: 10 * 60_000 }))) {
+    return;
+  }
 
   try {
     const body = await readJsonBody(req);
@@ -43,6 +47,12 @@ export default async function handler(req, res) {
     const booking = await getBookingByRef(bookingRef);
     if (!booking || booking.paypalOrderId !== orderId) {
       sendJson(res, 404, { ok: false, error: 'Matching PayPal booking order not found.' });
+      return;
+    }
+
+    // Idempotency guard: if already captured with this orderId, return existing booking
+    if (booking.transactionRef === orderId && (booking.status === 'Paid' || booking.status === 'Deposit Paid')) {
+      sendJson(res, 200, { ok: true, booking });
       return;
     }
 
@@ -123,10 +133,10 @@ export default async function handler(req, res) {
       sendJson(res, err.statusCode, { ok: false, error: err.message });
       return;
     }
-    sendJson(res, err.statusCode || 500, {
-      ok: false,
-      error: err.message || 'Unable to capture PayPal payment.',
-    });
+    if (err.message === 'INVALID_JSON' || err.message === 'PAYLOAD_TOO_LARGE') {
+      sendJson(res, 400, { ok: false, error: 'Invalid capture payload.' });
+      return;
+    }
+    sendServerError(res, 'api/payments/paypal-capture', err, 'Unable to capture PayPal payment.');
   }
 }
-
