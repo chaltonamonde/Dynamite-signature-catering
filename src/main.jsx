@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, HashRouter } from 'react-router-dom';
+import { CatalogProvider } from './context/CatalogContext';
 import { BookingProvider } from './context/BookingContext';
 import { CartProvider } from './context/CartContext';
 import './index.css';
@@ -18,11 +19,13 @@ const Router = useHashRouting ? HashRouter : BrowserRouter;
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <Router>
-      <BookingProvider>
-        <CartProvider>
-          <App />
-        </CartProvider>
-      </BookingProvider>
+      <CatalogProvider>
+        <BookingProvider>
+          <CartProvider>
+            <App />
+          </CartProvider>
+        </BookingProvider>
+      </CatalogProvider>
     </Router>
   </StrictMode>
 );

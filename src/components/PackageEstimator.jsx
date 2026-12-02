@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { ArrowRight, Check, Crown, Sparkles, Users } from 'lucide-react';
 import { formatKES } from '../config/config';
 import { calculateBookingTotals, useBooking } from '../context/bookingHelpers';
+import { useCatalog } from '../context/catalogHelpers';
 import SectionHeading from './SectionHeading';
 import Reveal from './Reveal';
 
@@ -63,6 +64,7 @@ const PACKAGE_TIERS = [
 export default function PackageEstimator() {
   const navigate = useNavigate();
   const { applyPresetBooking } = useBooking();
+  const { services: liveServices } = useCatalog();
   const [selectedEventId, setSelectedEventId] = useState(EVENT_PRESETS[0].id);
   const [guests, setGuests] = useState(100);
 
@@ -135,11 +137,14 @@ export default function PackageEstimator() {
         {/* 3-Tier Side-by-Side Comparison */}
         <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4 lg:gap-5">
           {PACKAGE_TIERS.map((tier) => {
-            const totals = calculateBookingTotals({
-              selectedServiceIds: [activeEvent.id],
-              selectedExtraIds: tier.extraIds,
-              guests: effectiveGuests,
-            });
+            const totals = calculateBookingTotals(
+              {
+                selectedServiceIds: [activeEvent.id],
+                selectedExtraIds: tier.extraIds,
+                guests: effectiveGuests,
+              },
+              liveServices
+            );
             const perGuestApprox = Math.round(totals.totalAmount / effectiveGuests);
 
             return (

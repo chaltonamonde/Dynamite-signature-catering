@@ -59,11 +59,6 @@ const ROUTE_META = {
     description:
       'Review our 50% deposit terms, 3-day balance due schedule, cancellation & rescheduling tiers, and dietary safety terms.',
   },
-  '/admin': {
-    title: 'Admin Operations Portal | Dynamite Signature Catering',
-    description: 'Restricted staff booking operations portal.',
-    noindex: true,
-  },
 };
 
 function upsertMeta(attr, key, content) {

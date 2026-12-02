@@ -251,13 +251,17 @@ export function calculateAuthoritativeTotals({
   selectedServiceIds = [],
   selectedExtraIds = [],
   guests = 1,
+  servicesCatalog = SERVICES_CATALOG,
 }) {
   const safeGuests = Math.min(5000, Math.max(1, Math.round(Number(guests) || 1)));
   const uniqueServiceIds = [...new Set(Array.isArray(selectedServiceIds) ? selectedServiceIds : [])];
   const uniqueExtraIds = [...new Set(Array.isArray(selectedExtraIds) ? selectedExtraIds : [])];
+  const activeServices = Array.isArray(servicesCatalog) && servicesCatalog.length > 0
+    ? servicesCatalog
+    : SERVICES_CATALOG;
 
   const serviceLineItems = uniqueServiceIds
-    .map((id) => SERVICES_CATALOG.find((s) => s.id === id))
+    .map((id) => activeServices.find((s) => s.id === id))
     .filter(Boolean)
     .map((service) => {
       const lineTotal =

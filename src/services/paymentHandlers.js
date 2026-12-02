@@ -430,3 +430,31 @@ export async function updateAdminFoodOrder(ref, patch) {
     body: JSON.stringify({ ref, ...patch }),
   });
 }
+
+/**
+ * 11. LIVE CMS CATALOG & IMAGE UPLOAD API (SERVICES + RESTAURANT MENU)
+ */
+export async function fetchLiveCatalog() {
+  return apiRequest('/api/catalog', { method: 'GET' });
+}
+
+export async function saveAdminCatalog(target, items) {
+  return apiRequest('/api/catalog', {
+    method: 'PUT',
+    body: JSON.stringify({ target, items }),
+  });
+}
+
+export async function resetAdminCatalog(target) {
+  return apiRequest('/api/catalog', {
+    method: 'PUT',
+    body: JSON.stringify({ target, action: 'reset' }),
+  });
+}
+
+export async function uploadAdminImage({ fileName, mimeType, base64 }) {
+  return apiRequest('/api/catalog', {
+    method: 'POST',
+    body: JSON.stringify({ fileName, mimeType, base64 }),
+  });
+}

@@ -20,11 +20,11 @@ import {
   DELIVERY_ZONES,
   MENU_ADDONS,
   MENU_CATEGORIES,
-  MENU_ITEMS,
   RESTAURANT_CONFIG,
 } from '../../shared/menuCatalog.js';
 import { formatKES } from '../config/config';
 import { useCart } from '../context/cartHelpers';
+import { useCatalog } from '../context/catalogHelpers';
 import SafeImage from '../components/SafeImage';
 import Reveal from '../components/Reveal';
 
@@ -137,11 +137,10 @@ function DishCustomizerModal({ dish, onClose, onConfirmAdd }) {
                     key={level}
                     type="button"
                     onClick={() => setSpiceLevel(level)}
-                    className={`inline-flex items-center justify-center gap-1 rounded-xl border py-2 px-2 text-xs font-medium transition ${
-                      active
-                        ? 'border-[#D4AF37] bg-[#D4AF37]/15 text-[#F3DA82]'
-                        : 'border-white/10 bg-[#0A0A0A] text-white/70 hover:border-white/25'
-                    }`}
+                    className={`inline-flex items-center justify-center gap-1 rounded-xl border py-2 px-2 text-xs font-medium transition ${active
+                      ? 'border-[#D4AF37] bg-[#D4AF37]/15 text-[#F3DA82]'
+                      : 'border-white/10 bg-[#0A0A0A] text-white/70 hover:border-white/25'
+                      }`}
                   >
                     {level === 'Dynamite Hot' && <Flame className="h-3 w-3 text-[#C8102E]" />}
                     <span>{level}</span>
@@ -165,19 +164,17 @@ function DishCustomizerModal({ dish, onClose, onConfirmAdd }) {
                       key={addon.id}
                       type="button"
                       onClick={() => toggleAddon(addon.id)}
-                      className={`flex w-full items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-left text-xs transition ${
-                        checked
-                          ? 'border-[#D4AF37]/65 bg-[#D4AF37]/12 text-white'
-                          : 'border-white/10 bg-[#0A0A0A] text-white/80 hover:border-white/25'
-                      }`}
+                      className={`flex w-full items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-left text-xs transition ${checked
+                        ? 'border-[#D4AF37]/65 bg-[#D4AF37]/12 text-white'
+                        : 'border-white/10 bg-[#0A0A0A] text-white/80 hover:border-white/25'
+                        }`}
                     >
                       <span className="flex items-center gap-2.5">
                         <span
-                          className={`flex h-4 w-4 items-center justify-center rounded border ${
-                            checked
-                              ? 'border-[#D4AF37] bg-[#D4AF37] text-[#0A0A0A]'
-                              : 'border-white/30 bg-transparent'
-                          }`}
+                          className={`flex h-4 w-4 items-center justify-center rounded border ${checked
+                            ? 'border-[#D4AF37] bg-[#D4AF37] text-[#0A0A0A]'
+                            : 'border-white/30 bg-transparent'
+                            }`}
                         >
                           {checked && <Check className="h-3 w-3 stroke-[3]" />}
                         </span>
@@ -264,22 +261,33 @@ export default function OrderFoodPage() {
     getDishCount,
   } = useCart();
 
+  const { menuItems } = useCatalog();
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [selectedDietary, setSelectedDietary] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [customizingDish, setCustomizingDish] = useState(null);
 
+  const dynamicCategories = useMemo(() => {
+    const base = [...MENU_CATEGORIES];
+    menuItems.forEach((item) => {
+      if (item.category && !base.includes(item.category)) {
+        base.push(item.category);
+      }
+    });
+    return base;
+  }, [menuItems]);
+
   const categoryCounts = useMemo(() => {
-    const counts = { All: MENU_ITEMS.length };
-    MENU_ITEMS.forEach((item) => {
+    const counts = { All: menuItems.length };
+    menuItems.forEach((item) => {
       counts[item.category] = (counts[item.category] || 0) + 1;
     });
     return counts;
-  }, []);
+  }, [menuItems]);
 
   const filteredDishes = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return MENU_ITEMS.filter((dish) => {
+    return menuItems.filter((dish) => {
       if (selectedCategory !== 'All' && dish.category !== selectedCategory) return false;
       if (selectedDietary !== 'All' && !(dish.dietary || []).includes(selectedDietary)) {
         return false;
@@ -290,7 +298,7 @@ export default function OrderFoodPage() {
       }
       return true;
     });
-  }, [selectedCategory, selectedDietary, searchQuery]);
+  }, [menuItems, selectedCategory, selectedDietary, searchQuery]);
 
   return (
     <div className="min-h-screen bg-[#0A0A0A] pt-20 sm:pt-24 pb-28 sm:pb-24 text-white">
@@ -340,11 +348,10 @@ export default function OrderFoodPage() {
                 <button
                   type="button"
                   onClick={() => setFulfillmentType('delivery')}
-                  className={`inline-flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold transition ${
-                    fulfillmentType === 'delivery'
-                      ? 'bg-gold-gradient text-[#0A0A0A]'
-                      : 'text-white/70 hover:text-white'
-                  }`}
+                  className={`inline-flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold transition ${fulfillmentType === 'delivery'
+                    ? 'bg-gold-gradient text-[#0A0A0A]'
+                    : 'text-white/70 hover:text-white'
+                    }`}
                 >
                   <Truck className="h-3.5 w-3.5" />
                   <span>Delivery</span>
@@ -352,11 +359,10 @@ export default function OrderFoodPage() {
                 <button
                   type="button"
                   onClick={() => setFulfillmentType('pickup')}
-                  className={`inline-flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold transition ${
-                    fulfillmentType === 'pickup'
-                      ? 'bg-gold-gradient text-[#0A0A0A]'
-                      : 'text-white/70 hover:text-white'
-                  }`}
+                  className={`inline-flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold transition ${fulfillmentType === 'pickup'
+                    ? 'bg-gold-gradient text-[#0A0A0A]'
+                    : 'text-white/70 hover:text-white'
+                    }`}
                 >
                   <Store className="h-3.5 w-3.5" />
                   <span>Self Pickup</span>
@@ -399,7 +405,7 @@ export default function OrderFoodPage() {
               aria-label="Restaurant menu categories"
               className="flex overflow-x-auto no-scrollbar -mx-4 px-4 gap-2 md:mx-0 md:px-0"
             >
-              {MENU_CATEGORIES.map((category) => {
+              {dynamicCategories.map((category) => {
                 const active = selectedCategory === category;
                 return (
                   <button
@@ -408,17 +414,15 @@ export default function OrderFoodPage() {
                     role="tab"
                     aria-selected={active}
                     onClick={() => setSelectedCategory(category)}
-                    className={`shrink-0 inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
-                      active
-                        ? 'bg-gold-gradient text-[#0A0A0A] font-semibold shadow-[0_0_18px_rgba(212,175,55,0.4)]'
-                        : 'border border-white/15 bg-[#141210] text-white/75 hover:border-[#D4AF37]/50 hover:text-[#F3DA82]'
-                    }`}
+                    className={`shrink-0 inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition ${active
+                      ? 'bg-gold-gradient text-[#0A0A0A] font-semibold shadow-[0_0_18px_rgba(212,175,55,0.4)]'
+                      : 'border border-white/15 bg-[#141210] text-white/75 hover:border-[#D4AF37]/50 hover:text-[#F3DA82]'
+                      }`}
                   >
                     <span>{category}</span>
                     <span
-                      className={`rounded-full px-1.5 py-0.5 text-[10px] ${
-                        active ? 'bg-black/15 text-[#0A0A0A]' : 'bg-white/10 text-white/60'
-                      }`}
+                      className={`rounded-full px-1.5 py-0.5 text-[10px] ${active ? 'bg-black/15 text-[#0A0A0A]' : 'bg-white/10 text-white/60'
+                        }`}
                     >
                       {categoryCounts[category] || 0}
                     </span>
@@ -446,11 +450,10 @@ export default function OrderFoodPage() {
                     key={tag}
                     type="button"
                     onClick={() => setSelectedDietary(tag)}
-                    className={`rounded-full px-2.5 py-1 text-[11px] font-medium transition ${
-                      selectedDietary === tag
-                        ? 'border border-[#D4AF37] bg-[#D4AF37]/15 text-[#F3DA82]'
-                        : 'border border-white/10 bg-[#141210] text-white/60 hover:text-white'
-                    }`}
+                    className={`rounded-full px-2.5 py-1 text-[11px] font-medium transition ${selectedDietary === tag
+                      ? 'border border-[#D4AF37] bg-[#D4AF37]/15 text-[#F3DA82]'
+                      : 'border border-white/10 bg-[#141210] text-white/60 hover:text-white'
+                      }`}
                   >
                     {tag}
                   </button>

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ChevronDown, Flame, Mail, MapPin, Phone } from 'lucide-react';
 import BrandLogo from './BrandLogo';
 import { SITE_CONFIG, getWhatsAppUrl } from '../config/config';
+import { useCatalog } from '../context/catalogHelpers';
 
 const CURRENT_YEAR = new Date().getFullYear();
 
@@ -19,7 +20,8 @@ const FOOTER_NAV = [
 ];
 
 export default function Footer() {
-  const { brand, services } = SITE_CONFIG;
+  const { brand } = SITE_CONFIG;
+  const { services } = useCatalog();
   const [openSection, setOpenSection] = useState('');
 
   const toggleSection = (key) => {

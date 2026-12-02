@@ -103,3 +103,19 @@ create table if not exists food_orders (
 create index if not exists idx_food_orders_created_at on food_orders (created_at desc);
 create index if not exists idx_food_orders_status on food_orders (order_status);
 
+create table if not exists site_catalog (
+  key text primary key,
+  data jsonb not null,
+  updated_at timestamptz not null default now(),
+  updated_by text not null default ''
+);
+
+create table if not exists media_assets (
+  id text primary key,
+  created_at timestamptz not null default now(),
+  file_name text not null,
+  mime_type text not null,
+  size_bytes integer not null,
+  data_base64 text not null
+);
+

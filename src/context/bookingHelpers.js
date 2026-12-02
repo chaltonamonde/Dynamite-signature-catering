@@ -6,11 +6,12 @@ export const BookingContext = createContext(null);
 /**
  * Pure pricing calculator shared with server-side /api/bookings & /api/payments/*
  */
-export function calculateBookingTotals(draft) {
+export function calculateBookingTotals(draft, servicesCatalog) {
   return calculateAuthoritativeTotals({
     selectedServiceIds: draft?.selectedServiceIds || [],
     selectedExtraIds: draft?.selectedExtraIds || [],
     guests: draft?.guests ?? 1,
+    servicesCatalog,
   });
 }
 

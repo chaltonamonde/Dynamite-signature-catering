@@ -5,6 +5,7 @@ import {
   getMenuItemById,
 } from '../../shared/menuCatalog.js';
 import { CartContext, buildCartKey } from './cartHelpers';
+import { useCatalog } from './catalogHelpers';
 
 const STORAGE_KEY = 'dsc_restaurant_cart_v1';
 
@@ -19,7 +20,7 @@ function loadInitialCart() {
     }
     const parsed = JSON.parse(raw);
     const items = Array.isArray(parsed.items)
-      ? parsed.items.filter((entry) => Boolean(getMenuItemById(entry?.itemId)))
+      ? parsed.items.filter((entry) => Boolean(entry?.itemId))
       : [];
     const fulfillmentType = parsed.fulfillmentType === 'pickup' ? 'pickup' : 'delivery';
     const deliveryZoneId =
@@ -31,6 +32,7 @@ function loadInitialCart() {
 }
 
 export function CartProvider({ children }) {
+  const { menuItems } = useCatalog();
   const [state, setState] = useState(loadInitialCart);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [lastOrder, setLastOrder] = useState(null);
@@ -45,7 +47,7 @@ export function CartProvider({ children }) {
 
   const addItem = useCallback(
     ({ itemId, quantity = 1, addonIds = [], spiceLevel = '', notes = '' }) => {
-      const dish = getMenuItemById(itemId);
+      const dish = getMenuItemById(itemId, menuItems);
       if (!dish) return;
       const safeSpice = spiceLevel || dish.defaultSpice;
       const cleanNotes = String(notes || '').trim().slice(0, 220);
@@ -77,7 +79,7 @@ export function CartProvider({ children }) {
         };
       });
     },
-    []
+    [menuItems]
   );
 
   const updateQuantity = useCallback((cartKey, delta) => {
@@ -147,8 +149,9 @@ export function CartProvider({ children }) {
         items: state.items,
         fulfillmentType: state.fulfillmentType,
         deliveryZoneId: state.deliveryZoneId,
+        menuItems,
       }),
-    [state.items, state.fulfillmentType, state.deliveryZoneId]
+    [state.items, state.fulfillmentType, state.deliveryZoneId, menuItems]
   );
 
   // Merge cartKey onto computed line items so UI stepper/remove map 1-to-1

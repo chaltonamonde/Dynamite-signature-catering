@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { SITE_CONFIG } from '../config/config';
 import { BookingContext } from './bookingHelpers';
+import { useCatalog } from './catalogHelpers';
 
 const STORAGE_KEYS = {
   DRAFT: 'dsc_booking_draft_v2',
@@ -25,6 +25,7 @@ const DEFAULT_DRAFT = {
 };
 
 export function BookingProvider({ children }) {
+  const { services: liveServices } = useCatalog();
   const [draft, setDraft] = useState(() => {
     try {
       const saved = sessionStorage.getItem(STORAGE_KEYS.DRAFT);
@@ -95,7 +96,7 @@ export function BookingProvider({ children }) {
   };
 
   const preselectService = (serviceId) => {
-    const svc = SITE_CONFIG.services.find((s) => s.id === serviceId);
+    const svc = liveServices.find((s) => s.id === serviceId);
     setDraft((prev) => ({
       ...prev,
       selectedServiceIds: [serviceId],
@@ -113,7 +114,7 @@ export function BookingProvider({ children }) {
     eventOccasion = '',
     specialRequests = '',
   }) => {
-    const svc = SITE_CONFIG.services.find((s) => s.id === serviceId);
+    const svc = liveServices.find((s) => s.id === serviceId);
     setDraft((prev) => ({
       ...prev,
       selectedServiceIds: serviceId ? [serviceId] : prev.selectedServiceIds,

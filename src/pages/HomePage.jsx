@@ -16,10 +16,10 @@ import {
   Sparkles,
   UtensilsCrossed,
 } from 'lucide-react';
-import { MENU_ITEMS } from '../../shared/menuCatalog.js';
 import { SITE_CONFIG, formatKES, getWhatsAppUrl } from '../config/config';
 import { useBooking } from '../context/bookingHelpers';
 import { useCart } from '../context/cartHelpers';
+import { useCatalog } from '../context/catalogHelpers';
 import SectionHeading from '../components/SectionHeading';
 import Reveal from '../components/Reveal';
 import TestimonialsSlider from '../components/TestimonialsSlider';
@@ -65,13 +65,18 @@ export default function HomePage() {
   const navigate = useNavigate();
   const { preselectService } = useBooking();
   const { addItem, quickDecrementDish, getDishCount, openDrawer, totals: cartTotals } = useCart();
+  const { services: liveServices, menuItems: liveMenuItems } = useCatalog();
   const [lightboxIdx, setLightboxIdx] = useState(null);
   const backdropWrapperRef = useRef(null);
   const parallaxLayerRef = useRef(null);
 
-  const featuredServices = SITE_CONFIG.services.slice(0, 4);
+  const featuredServices = liveServices.slice(0, 4);
   const featuredGallery = SITE_CONFIG.gallery.slice(0, 6);
-  const featuredDishes = MENU_ITEMS.filter((dish) => dish.featured).slice(0, 6);
+  const featuredDishes = (
+    liveMenuItems.filter((dish) => dish.featured).length > 0
+      ? liveMenuItems.filter((dish) => dish.featured)
+      : liveMenuItems
+  ).slice(0, 6);
 
   useEffect(() => {
     if (
@@ -471,7 +476,7 @@ export default function HomePage() {
               className="btn-gold w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full px-7 py-3.5 text-sm sm:text-base"
             >
               <UtensilsCrossed className="h-4 w-4" />
-              <span>View Full Menu ({MENU_ITEMS.length} Dishes)</span>
+              <span>View Full Menu ({liveMenuItems.length} Dishes)</span>
               <ArrowRight className="h-4 w-4" />
             </Link>
 
@@ -572,7 +577,7 @@ export default function HomePage() {
                   Custom Event Hosting, Production &amp; Advisory
                 </p>
                 <div className="mt-2.5 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
-                  {SITE_CONFIG.services.slice(4).map((svc) => (
+                  {liveServices.slice(4).map((svc) => (
                     <button
                       key={svc.id}
                       type="button"

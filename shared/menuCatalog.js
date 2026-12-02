@@ -284,8 +284,9 @@ export const ORDER_STATUS_STEPS = {
   pickup: ['Received', 'Preparing', 'Ready for Pickup', 'Delivered'],
 };
 
-export function getMenuItemById(id) {
-  return MENU_ITEMS.find((item) => item.id === id) || null;
+export function getMenuItemById(id, menuItems = MENU_ITEMS) {
+  const source = Array.isArray(menuItems) && menuItems.length > 0 ? menuItems : MENU_ITEMS;
+  return source.find((item) => item.id === id) || null;
 }
 
 export function getDeliveryZoneById(id) {
@@ -294,15 +295,17 @@ export function getDeliveryZoneById(id) {
 
 /**
  * Authoritative order pricing calculator shared identically by client & server.
- * @param {{ items: Array<{ itemId: string, quantity: number, addonIds?: string[], spiceLevel?: string, notes?: string }>, fulfillmentType?: 'delivery' | 'pickup', deliveryZoneId?: string }} input
+ * @param {{ items: Array<{ itemId: string, quantity: number, addonIds?: string[], spiceLevel?: string, notes?: string }>, fulfillmentType?: 'delivery' | 'pickup', deliveryZoneId?: string, menuItems?: Array }} input
  */
 export function calculateOrderTotals({
   items = [],
   fulfillmentType = 'delivery',
   deliveryZoneId = DELIVERY_ZONES[0].id,
+  menuItems = MENU_ITEMS,
 }) {
   const safeFulfillment = fulfillmentType === 'pickup' ? 'pickup' : 'delivery';
   const zone = getDeliveryZoneById(deliveryZoneId);
+  const catalogSource = Array.isArray(menuItems) && menuItems.length > 0 ? menuItems : MENU_ITEMS;
 
   const lineItems = [];
   let subtotal = 0;
@@ -310,7 +313,7 @@ export function calculateOrderTotals({
 
   if (Array.isArray(items)) {
     for (const raw of items.slice(0, 30)) {
-      const dish = getMenuItemById(raw?.itemId);
+      const dish = getMenuItemById(raw?.itemId, catalogSource);
       if (!dish) continue;
 
       const quantity = Math.min(25, Math.max(1, Math.round(Number(raw?.quantity) || 1)));

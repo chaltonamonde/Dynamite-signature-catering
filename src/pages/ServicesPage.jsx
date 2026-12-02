@@ -9,8 +9,9 @@ import {
   Flame,
   Sparkles,
 } from 'lucide-react';
-import { SITE_CONFIG, formatKES } from '../config/config';
+import { formatKES } from '../config/config';
 import { useBooking } from '../context/bookingHelpers';
+import { useCatalog } from '../context/catalogHelpers';
 import SectionHeading from '../components/SectionHeading';
 import Reveal from '../components/Reveal';
 import SafeImage from '../components/SafeImage';
@@ -19,8 +20,8 @@ import SampleMenusSection from '../components/SampleMenusSection';
 const FILTER_GROUPS = [
   {
     id: 'all',
-    label: `All Services (${SITE_CONFIG.services.length})`,
-    shortLabel: `All (${SITE_CONFIG.services.length})`,
+    label: 'All Services',
+    shortLabel: 'All',
   },
   {
     id: 'events',
@@ -47,6 +48,7 @@ export default function ServicesPage() {
   const [searchParams] = useSearchParams();
   const highlightedServiceId = searchParams.get('service') || '';
   const { preselectService } = useBooking();
+  const { services: liveServices } = useCatalog();
   const [activeGroup, setActiveGroup] = useState('all');
   const [expandedCards, setExpandedCards] = useState({});
 
@@ -60,8 +62,8 @@ export default function ServicesPage() {
 
   const filteredServices =
     activeGroup === 'all'
-      ? SITE_CONFIG.services
-      : SITE_CONFIG.services.filter((svc) => {
+      ? liveServices
+      : liveServices.filter((svc) => {
         const group = FILTER_GROUPS.find((g) => g.id === activeGroup);
         return group?.categories?.includes(svc.category);
       });

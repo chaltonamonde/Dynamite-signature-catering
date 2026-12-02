@@ -1,6 +1,8 @@
 User-agent: *
 Allow: /
 Disallow: /admin
+Disallow: /chef-portal
+Disallow: /portal.html
 Disallow: /api/
 Disallow: /checkout
 

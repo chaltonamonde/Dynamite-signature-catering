@@ -16,6 +16,7 @@ import {
 } from './_lib/db.js';
 import { sendBookingNotifications } from './_lib/email.js';
 import { enforceRateLimit } from './_lib/rateLimit.js';
+import { getLiveCatalog } from './catalog.js';
 
 export default async function handler(req, res) {
   if (!requireMethod(req, res, ['GET', 'POST'])) return;
@@ -73,10 +74,12 @@ export default async function handler(req, res) {
       ? body.paymentPlan
       : 'half';
 
+    const { services: liveServices } = await getLiveCatalog();
     const totals = calculateAuthoritativeTotals({
       selectedServiceIds,
       selectedExtraIds,
       guests,
+      servicesCatalog: liveServices,
     });
 
     if (totals.serviceLineItems.length === 0) {

@@ -148,6 +148,26 @@ async function getReadySql() {
 
       await sql`create index if not exists idx_food_orders_created_at on food_orders (created_at desc)`;
       await sql`create index if not exists idx_food_orders_status on food_orders (order_status)`;
+
+      await sql`
+        create table if not exists site_catalog (
+          key text primary key,
+          data jsonb not null,
+          updated_at timestamptz not null default now(),
+          updated_by text not null default ''
+        )
+      `;
+
+      await sql`
+        create table if not exists media_assets (
+          id text primary key,
+          created_at timestamptz not null default now(),
+          file_name text not null,
+          mime_type text not null,
+          size_bytes integer not null,
+          data_base64 text not null
+        )
+      `;
     })().catch((err) => {
       schemaReadyPromise = null;
       throw err;
@@ -487,5 +507,61 @@ export async function listAllFoodOrders(limit = 200) {
   const safeLimit = Math.min(400, Math.max(1, Number(limit) || 200));
   const rows = await sql`select * from food_orders order by created_at desc limit ${safeLimit}`;
   return rows.map(rowToFoodOrder);
+}
+
+export async function getCatalogEntry(key) {
+  const sql = await getReadySql();
+  const rows = await sql`
+    select key, data, updated_at, updated_by
+    from site_catalog
+    where key = ${String(key || '').trim()}
+    limit 1
+  `;
+  return rows[0] || null;
+}
+
+export async function upsertCatalogEntry({ key, data, updatedBy = '' }) {
+  const sql = await getReadySql();
+  const rows = await sql`
+    insert into site_catalog (key, data, updated_at, updated_by)
+    values (${key}, ${JSON.stringify(data)}::jsonb, now(), ${updatedBy})
+    on conflict (key)
+    do update set
+      data = excluded.data,
+      updated_at = now(),
+      updated_by = excluded.updated_by
+    returning key, data, updated_at, updated_by
+  `;
+  return rows[0] || null;
+}
+
+export async function deleteCatalogEntry(key) {
+  const sql = await getReadySql();
+  await sql`delete from site_catalog where key = ${String(key || '').trim()}`;
+}
+
+export async function insertMediaAsset({ id, fileName, mimeType, buffer }) {
+  const sql = await getReadySql();
+  const safeName = String(fileName || 'upload.jpg')
+    .replace(/[^a-zA-Z0-9._-]/g, '_')
+    .slice(0, 120);
+  const dataBase64 = buffer.toString('base64');
+
+  await sql`
+    insert into media_assets (id, file_name, mime_type, size_bytes, data_base64)
+    values (${id}, ${safeName}, ${mimeType}, ${buffer.length}, ${dataBase64})
+  `;
+  return { id, fileName: safeName, mimeType, sizeBytes: buffer.length };
+}
+
+export async function getMediaAssetById(id) {
+  const sql = await getReadySql();
+  const rows = await sql`
+    select id, file_name, mime_type, size_bytes, data_base64
+    from media_assets
+    where id = ${String(id || '').trim()}
+    limit 1
+  `;
+  return rows[0] || null;
 }
 

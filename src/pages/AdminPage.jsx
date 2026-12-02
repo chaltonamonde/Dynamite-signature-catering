@@ -2,11 +2,13 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   AlertCircle,
   AlertTriangle,
+  Briefcase,
   Calendar,
   CalendarDays,
   CheckCircle2,
   ChefHat,
   Clock,
+  ExternalLink,
   Eye,
   FileText,
   Inbox,
@@ -21,12 +23,15 @@ import {
   Search,
   Shield,
   ShieldCheck,
+  SlidersHorizontal,
   Truck,
   Users,
   UtensilsCrossed,
   Wallet,
   X,
 } from 'lucide-react';
+import { SERVICES_CATALOG } from '../../shared/catalog.js';
+import { MENU_ITEMS } from '../../shared/menuCatalog.js';
 import { formatKES, getBalanceDueDate, getWhatsAppUrl } from '../config/config';
 import {
   adminLogin,
@@ -35,10 +40,13 @@ import {
   fetchAdminBookings,
   fetchAdminFoodOrders,
   fetchAdminInquiries,
+  fetchLiveCatalog,
   updateAdminBookingStatus,
   updateAdminFoodOrder,
   updateAdminInquiryStatus,
 } from '../services/paymentHandlers';
+import AdminCatalogEditor from '../components/AdminCatalogEditor';
+import BrandLogo from '../components/BrandLogo';
 import StatusBadge from '../components/StatusBadge';
 import ReceiptView from '../components/ReceiptView';
 
@@ -55,11 +63,13 @@ export default function AdminPage() {
   const [loginSubmitting, setLoginSubmitting] = useState(false);
   const [loginError, setLoginError] = useState('');
 
-  // Live operations state
-  const [activeTab, setActiveTab] = useState('bookings'); // 'bookings' | 'orders' | 'inquiries' | 'schedule'
+  // Live operations & CMS catalog state
+  const [activeTab, setActiveTab] = useState('bookings'); // 'bookings' | 'orders' | 'menu' | 'services' | 'inquiries' | 'schedule'
   const [bookings, setBookings] = useState([]);
   const [foodOrders, setFoodOrders] = useState([]);
   const [inquiries, setInquiries] = useState([]);
+  const [menuItems, setMenuItems] = useState(MENU_ITEMS);
+  const [services, setServices] = useState(SERVICES_CATALOG);
   const [dataLoading, setDataLoading] = useState(false);
   const [actionError, setActionError] = useState('');
   const [busyRef, setBusyRef] = useState('');
@@ -71,10 +81,11 @@ export default function AdminPage() {
   const loadAllOperations = useCallback(async () => {
     setDataLoading(true);
     setActionError('');
-    const [bRes, iRes, oRes] = await Promise.all([
+    const [bRes, iRes, oRes, cRes] = await Promise.all([
       fetchAdminBookings(),
       fetchAdminInquiries(),
       fetchAdminFoodOrders(),
+      fetchLiveCatalog(),
     ]);
     setDataLoading(false);
 
@@ -98,6 +109,15 @@ export default function AdminPage() {
 
     if (oRes.ok) {
       setFoodOrders(Array.isArray(oRes.orders) ? oRes.orders : []);
+    }
+
+    if (cRes.ok) {
+      if (Array.isArray(cRes.menuItems) && cRes.menuItems.length > 0) {
+        setMenuItems(cRes.menuItems);
+      }
+      if (Array.isArray(cRes.services) && cRes.services.length > 0) {
+        setServices(cRes.services);
+      }
     }
   }, []);
 
@@ -275,7 +295,8 @@ export default function AdminPage() {
 
   if (authLoading) {
     return (
-      <div className="min-h-screen bg-[#0A0A0A] pt-28 flex items-center justify-center text-white">
+      <div className="min-h-screen bg-[#0A0A0A] flex flex-col items-center justify-center gap-4 px-4 text-white">
+        <BrandLogo compact />
         <div className="inline-flex items-center gap-2.5 text-sm text-[#F3DA82]">
           <Loader2 className="h-5 w-5 animate-spin" />
           <span>Verifying admin session...</span>
@@ -284,17 +305,25 @@ export default function AdminPage() {
     );
   }
 
-  // Server-Enforced Admin Sign-In Gate
+  // Server-Enforced Admin Sign-In Gate (Standalone Private Portal)
   if (!authenticated) {
     return (
-      <div className="min-h-screen bg-[#0A0A0A] pt-28 pb-20 px-4 text-white flex items-start justify-center">
+      <div className="min-h-screen bg-[#0A0A0A] py-10 px-4 text-white flex flex-col items-center justify-center">
+        <div className="mb-6 flex flex-col items-center gap-2">
+          <BrandLogo />
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D4AF37]/30 bg-[#D4AF37]/10 px-3 py-0.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#F3DA82]">
+            <Shield className="h-3 w-3" />
+            <span>Private Executive Studio</span>
+          </span>
+        </div>
+
         <div className="w-full max-w-md rounded-3xl border border-[#D4AF37]/35 bg-[#141210] p-6 sm:p-8 shadow-2xl">
           <div className="text-center">
             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-[#D4AF37]/40 bg-[#D4AF37]/10 text-[#F3DA82]">
               <Lock className="h-5 w-5" />
             </div>
             <p className="mt-3 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#D4AF37]">
-              Restricted Operations Portal
+              Restricted Operations &amp; CMS
             </p>
             <h1 className="mt-1 text-2xl font-semibold text-white">Admin Sign In</h1>
             <p className="mt-1 text-xs text-white/60">
@@ -365,48 +394,82 @@ export default function AdminPage() {
             </button>
           </form>
         </div>
+
+        <a
+          href="/"
+          target="_blank"
+          rel="noreferrer"
+          className="mt-6 inline-flex items-center gap-1.5 text-xs text-white/45 hover:text-[#F3DA82] transition"
+        >
+          <span>Open Live Customer Website</span>
+          <ExternalLink className="h-3.5 w-3.5" />
+        </a>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#0A0A0A] pt-20 sm:pt-24 pb-24 sm:pb-16 text-white">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Admin Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 border-b border-white/10 pb-5 sm:pb-4 pt-4 sm:pt-0">
-          <div>
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-3 py-1 text-[10px] sm:text-[11px] font-semibold tracking-widest text-[#F3DA82] uppercase">
+    <div className="min-h-screen bg-[#0A0A0A] pb-24 sm:pb-16 text-white">
+      {/* Standalone Private Executive Portal Top Bar */}
+      <header className="sticky top-0 z-40 border-b border-[#D4AF37]/25 bg-[#0B0A09]/95 backdrop-blur-xl">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center gap-3 min-w-0">
+            <BrandLogo compact />
+            <span className="hidden md:inline-flex items-center gap-1.5 rounded-full border border-[#D4AF37]/35 bg-[#D4AF37]/10 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3DA82]">
               <Shield className="h-3 w-3" />
-              <span>Admin Portal &bull; {adminEmail}</span>
-            </div>
-
-            <h1 className="mt-2.5 sm:mt-2 text-2xl sm:text-3xl font-semibold text-white leading-tight">
-              Hospitality Operations Hub
-            </h1>
-            <p className="mt-1 text-xs text-white/60">
-              Manage bookings, verify M-Pesa &amp; bank receipts, reply to inquiries, and prevent
-              date clashes.
-            </p>
+              <span>Admin Studio</span>
+            </span>
           </div>
 
-          <div className="flex items-center gap-2 self-start md:self-end">
+          <div className="flex items-center gap-2 shrink-0">
+            <a
+              href="/"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#141210] px-3 py-1.5 text-xs font-medium text-white/75 hover:border-[#D4AF37]/60 hover:text-[#F3DA82] transition"
+            >
+              <span className="hidden sm:inline">Live Website</span>
+              <span className="sm:hidden">Site</span>
+              <ExternalLink className="h-3.5 w-3.5" />
+            </a>
             <button
               type="button"
               onClick={loadAllOperations}
               disabled={dataLoading}
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#141210] px-3.5 py-2 text-xs font-medium text-white/80 hover:border-[#D4AF37] hover:text-[#F3DA82] transition disabled:opacity-50"
+              aria-label="Refresh operations data"
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#141210] px-3 py-1.5 text-xs font-medium text-white/80 hover:border-[#D4AF37] hover:text-[#F3DA82] transition disabled:opacity-50"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${dataLoading ? 'animate-spin' : ''}`} />
-              <span>Refresh</span>
+              <span className="hidden sm:inline">Refresh</span>
             </button>
             <button
               type="button"
               onClick={handleLogout}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#C8102E]/45 bg-[#C8102E]/15 px-3.5 py-2 text-xs font-medium text-rose-200 hover:bg-[#C8102E] hover:text-white transition"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#C8102E]/45 bg-[#C8102E]/15 px-3 py-1.5 text-xs font-medium text-rose-200 hover:bg-[#C8102E] hover:text-white transition"
             >
               <LogOut className="h-3.5 w-3.5" />
-              <span>Sign Out</span>
+              <span className="hidden sm:inline">Sign Out</span>
             </button>
+          </div>
+        </div>
+      </header>
+
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8">
+        {/* Admin Header */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 border-b border-white/10 pb-5 sm:pb-4">
+          <div>
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-3 py-1 text-[10px] sm:text-[11px] font-semibold tracking-widest text-[#F3DA82] uppercase">
+              <Shield className="h-3 w-3" />
+              <span>Signed In &bull; {adminEmail}</span>
+            </div>
+
+            <h1 className="mt-2.5 sm:mt-2 text-2xl sm:text-3xl font-semibold text-white leading-tight">
+              Hospitality Operations &amp; Catalog Studio
+            </h1>
+            <p className="mt-1 text-xs text-white/60">
+              Manage bookings, kitchen orders, live food &amp; service prices, dish photos,
+              inquiries, and event schedules.
+            </p>
           </div>
         </div>
 
@@ -469,7 +532,7 @@ export default function AdminPage() {
           </div>
         </div>
 
-        {/* 4-Tab Executive Operations Switcher */}
+        {/* 6-Tab Executive Operations & Live Catalog Switcher */}
         <div className="mt-5 flex overflow-x-auto no-scrollbar gap-2 border-b border-white/10 pb-3">
           {[
             { id: 'bookings', label: 'Bookings & Payments', count: bookings.length, icon: FileText },
@@ -482,6 +545,18 @@ export default function AdminPage() {
                 foodOrders.filter((o) => !['Delivered', 'Cancelled'].includes(o.orderStatus))
                   .length > 0,
               icon: UtensilsCrossed,
+            },
+            {
+              id: 'menu',
+              label: 'Food Menu & Prices',
+              count: menuItems.length,
+              icon: SlidersHorizontal,
+            },
+            {
+              id: 'services',
+              label: 'Services & Prices',
+              count: services.length,
+              icon: Briefcase,
             },
             {
               id: 'inquiries',
@@ -1209,6 +1284,36 @@ export default function AdminPage() {
                 );
               })
             )}
+          </div>
+        )}
+
+        {/* ===================================================================
+            TAB 5: LIVE FOOD MENU & DISH IMAGES CMS
+           =================================================================== */}
+        {activeTab === 'menu' && (
+          <div className="mt-5">
+            <AdminCatalogEditor
+              key="menu"
+              mode="menu"
+              items={menuItems}
+              onItemsUpdated={setMenuItems}
+              onUnauthorized={() => setAuthenticated(false)}
+            />
+          </div>
+        )}
+
+        {/* ===================================================================
+            TAB 6: LIVE CATERING SERVICES & PRICING CMS
+           =================================================================== */}
+        {activeTab === 'services' && (
+          <div className="mt-5">
+            <AdminCatalogEditor
+              key="services"
+              mode="services"
+              items={services}
+              onItemsUpdated={setServices}
+              onUnauthorized={() => setAuthenticated(false)}
+            />
           </div>
         )}
       </div>

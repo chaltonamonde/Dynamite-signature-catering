@@ -928,8 +928,8 @@ export default function CheckoutPage() {
                       Enter any 8–14 character test code (or tap{' '}
                       <strong className="text-[#F3DA82]">Fill Test Code</strong>) to simulate
                       submitting a Buy Goods Till receipt. Your booking will save with status{' '}
-                      <strong className="text-white">Pending Verification</strong> so you can test
-                      approval inside <code className="font-mono text-[#F3DA82]">/admin</code>.
+                      <strong className="text-white">Pending Verification</strong> for quick review
+                      by our concierge operations desk.
                     </p>
                   )}
 

@@ -26,6 +26,7 @@ import {
   getBalanceDueDate,
 } from '../config/config';
 import { calculateBookingTotals, useBooking } from '../context/bookingHelpers';
+import { useCatalog } from '../context/catalogHelpers';
 import { createServerBooking } from '../services/paymentHandlers';
 import DatePickerCalendar from '../components/DatePickerCalendar';
 import ReceiptView from '../components/ReceiptView';
@@ -63,6 +64,7 @@ const QUICK_VENUES = [
 export default function BookingPage() {
   const navigate = useNavigate();
   const { draft, updateDraft, resetDraft, setLastConfirmedBooking } = useBooking();
+  const { services: liveServices } = useCatalog();
 
   const [step, setStep] = useState(1);
   const [error, setError] = useState('');
@@ -70,9 +72,9 @@ export default function BookingPage() {
   const [confirmedQuote, setConfirmedQuote] = useState(null);
   const [mobileSummaryOpen, setMobileSummaryOpen] = useState(false);
 
-  const totals = calculateBookingTotals(draft);
+  const totals = calculateBookingTotals(draft, liveServices);
   const requiredMinGuests = (draft.selectedServiceIds || []).reduce((minVal, id) => {
-    const svc = SITE_CONFIG.services.find((s) => s.id === id);
+    const svc = liveServices.find((s) => s.id === id);
     if (svc && svc.pricingModel === 'per_guest' && svc.minGuests) {
       return Math.max(minVal, svc.minGuests);
     }
@@ -366,7 +368,7 @@ export default function BookingPage() {
                 </div>
 
                 <div className="mt-4 sm:mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3">
-                  {SITE_CONFIG.services.map((service) => {
+                  {liveServices.map((service) => {
                     const selected = draft.selectedServiceIds.includes(service.id);
                     return (
                       <button

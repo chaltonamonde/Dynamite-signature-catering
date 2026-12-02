@@ -20,6 +20,7 @@ import {
   updateFoodOrderByRef,
 } from './_lib/db.js';
 import { enforceRateLimit } from './_lib/rateLimit.js';
+import { getLiveCatalog } from './catalog.js';
 
 const VALID_ORDER_STATUSES = [
   'Received',
@@ -238,10 +239,12 @@ export default async function handler(req, res) {
     const mpesaPhoneInput = cleanText(body.mpesaPhone || phone, 40);
     const mpesaCode = cleanText(body.mpesaCode, 24).toUpperCase();
 
+    const { menuItems: liveMenuItems } = await getLiveCatalog();
     const totals = calculateOrderTotals({
       items: body.items,
       fulfillmentType,
       deliveryZoneId,
+      menuItems: liveMenuItems,
     });
 
     if (totals.lineItems.length === 0 || totals.totalAmount < 1) {
