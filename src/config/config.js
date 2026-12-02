@@ -103,7 +103,7 @@ export const SITE_CONFIG = {
       secondary: '/images/banquet-seared-fish-chafing.jpg',
     },
     about: {
-      chefPortrait: '/images/chef-daniel-founder-portrait.jpg',
+      chefPortrait: '/images/chef-daniel-studio-portrait.jpg',
       chefActionVideo: '/videos/chef-daniel-live-cooking.mp4',
       chefActionPoster: '/images/chef-daniel-live-poster.jpg',
       banquetShowcaseVideo: '/videos/banquet-buffet-showcase.mp4',

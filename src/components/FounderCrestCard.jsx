@@ -49,7 +49,7 @@ export default function FounderCrestCard({
           src={portraitSrc}
           alt={`${brand.founderName} — ${brand.founderTitle}`}
           loading={loading}
-          className="h-[360px] sm:h-[430px] lg:h-[470px] w-full object-cover object-[50%_18%] transition duration-700 hover:scale-105"
+          className="h-[420px] sm:h-[480px] lg:h-[520px] w-full object-cover object-[50%_28%] transition duration-700 hover:scale-105"
         />
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0A0C14]/88 via-[#0A0C14]/10 to-transparent" />
 
