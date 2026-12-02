@@ -7,7 +7,6 @@ import {
   CalendarDays,
   CheckCircle2,
   ChefHat,
-  Clock,
   ExternalLink,
   Eye,
   FileText,
@@ -46,6 +45,7 @@ import {
   updateAdminInquiryStatus,
 } from '../services/paymentHandlers';
 import AdminCatalogEditor from '../components/AdminCatalogEditor';
+import AdminCollectionsHub from '../components/AdminCollectionsHub';
 import BrandLogo from '../components/BrandLogo';
 import StatusBadge from '../components/StatusBadge';
 import ReceiptView from '../components/ReceiptView';
@@ -64,7 +64,8 @@ export default function AdminPage() {
   const [loginError, setLoginError] = useState('');
 
   // Live operations & CMS catalog state
-  const [activeTab, setActiveTab] = useState('bookings'); // 'bookings' | 'orders' | 'menu' | 'services' | 'inquiries' | 'schedule'
+  // Collections: 'collections' | Services ('services','bookings','schedule','inquiries') | Foods ('menu','orders')
+  const [activeTab, setActiveTab] = useState('collections');
   const [bookings, setBookings] = useState([]);
   const [foodOrders, setFoodOrders] = useState([]);
   const [inquiries, setInquiries] = useState([]);
@@ -231,18 +232,35 @@ export default function AdminPage() {
 
   const stats = useMemo(() => {
     const totalBookings = bookings.length;
-    const collectedRevenue = bookings.reduce((sum, b) => {
+    const serviceCollected = bookings.reduce((sum, b) => {
       if (b.status === 'Paid' || b.status === 'Deposit Paid') {
         return sum + (Number(b.amountPaid) || 0);
       }
       return sum;
     }, 0);
-    const outstandingBalance = bookings.reduce(
-      (sum, b) => sum + (Number(b.remainingBalance) || 0),
-      0
-    );
+    const foodCollected = foodOrders.reduce((sum, o) => {
+      if (o.orderStatus !== 'Cancelled' && o.paymentStatus === 'Paid') {
+        return sum + (Number(o.totalAmount) || 0);
+      }
+      return sum;
+    }, 0);
+    const grandTotalCollected = serviceCollected + foodCollected;
+
+    const serviceOutstanding = bookings.reduce((sum, b) => {
+      if (b.status === 'Cancelled' || b.status === 'Paid') return sum;
+      return sum + (Number(b.remainingBalance) || 0);
+    }, 0);
+    const foodPendingRevenue = foodOrders.reduce((sum, o) => {
+      if (o.orderStatus === 'Cancelled' || o.paymentStatus === 'Paid') return sum;
+      return sum + (Number(o.totalAmount) || 0);
+    }, 0);
+    const totalOutstanding = serviceOutstanding + foodPendingRevenue;
+
     const pendingVerifyCount = bookings.filter(
       (b) => b.status === 'Pending Verification'
+    ).length;
+    const activeKitchenOrders = foodOrders.filter(
+      (o) => !['Delivered', 'Cancelled'].includes(o.orderStatus)
     ).length;
     const newInquiriesCount = inquiries.filter((i) => i.status === 'New').length;
 
@@ -256,13 +274,23 @@ export default function AdminPage() {
 
     return {
       totalBookings,
-      collectedRevenue,
-      outstandingBalance,
+      serviceCollected,
+      foodCollected,
+      grandTotalCollected,
+      totalOutstanding,
       pendingVerifyCount,
+      activeKitchenOrders,
       newInquiriesCount,
       statusCounts,
     };
-  }, [bookings, inquiries]);
+  }, [bookings, foodOrders, inquiries]);
+
+  const activeCollection =
+    activeTab === 'collections'
+      ? 'collections'
+      : activeTab === 'menu' || activeTab === 'orders'
+        ? 'foods'
+        : 'services';
 
   const filteredBookings = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -483,125 +511,231 @@ export default function AdminPage() {
           </div>
         )}
 
-        {/* Executive KPI Grid */}
-        <div className="mt-5 grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5">
-          <div className="rounded-2xl border border-white/10 bg-[#141210] p-3.5 sm:p-4">
-            <div className="flex items-center justify-between text-[10px] sm:text-[11px] uppercase tracking-wider text-white/50">
-              <span>Bookings</span>
-              <FileText className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-[#D4AF37]" />
+        {/* 3 Separate Executive Collections Selector */}
+        <div className="mt-5 grid grid-cols-1 md:grid-cols-3 gap-3">
+          {/* COLLECTION 1: SERVICES */}
+          <button
+            type="button"
+            onClick={() =>
+              setActiveTab(activeCollection === 'services' ? activeTab : 'services')
+            }
+            className={`text-left rounded-2xl border p-4 transition-all ${
+              activeCollection === 'services'
+                ? 'border-[#D4AF37] bg-gradient-to-br from-[#211B11] via-[#171410] to-[#12100D] shadow-[0_0_24px_rgba(212,175,55,0.2)]'
+                : 'border-white/10 bg-[#141210] hover:border-[#D4AF37]/45'
+            }`}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#D4AF37]/35 bg-[#D4AF37]/12 text-[#F3DA82]">
+                <Briefcase className="h-4 w-4" />
+              </span>
+              <span className="rounded-full border border-[#D4AF37]/30 bg-[#0A0A0A] px-2.5 py-0.5 text-[10px] font-semibold text-[#F3DA82]">
+                {services.length} Services &bull; {stats.totalBookings} Bookings
+              </span>
             </div>
-            <p className="mt-2 text-xl sm:text-2xl font-bold tabular-nums text-white">
-              {stats.totalBookings}
+            <h2 className="mt-3 text-base font-semibold text-white">Services Collection</h2>
+            <p className="mt-0.5 text-xs text-white/60">
+              Edit service prices &amp; photos, manage event bookings, schedule &amp; inquiries.
             </p>
-            <p className="mt-0.5 text-[10px] sm:text-[11px] text-white/45">Active &amp; quotes</p>
-          </div>
+            <p className="mt-2.5 text-xs font-bold tabular-nums text-[#F3DA82]">
+              Collected: {formatKES(stats.serviceCollected)}
+            </p>
+          </button>
 
-          <div className="rounded-2xl border border-emerald-500/25 bg-[#141210] p-3.5 sm:p-4">
-            <div className="flex items-center justify-between text-[10px] sm:text-[11px] uppercase tracking-wider text-white/50">
-              <span>Collected</span>
-              <Wallet className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-emerald-400" />
-            </div>
-            <p className="mt-2 text-base sm:text-xl lg:text-2xl font-bold tabular-nums text-emerald-300 leading-tight">
-              {formatKES(stats.collectedRevenue)}
-            </p>
-            <p className="mt-0.5 text-[10px] sm:text-[11px] text-white/45">Verified revenue</p>
-          </div>
-
-          <div className="rounded-2xl border border-[#D4AF37]/30 bg-[#141210] p-3.5 sm:p-4">
-            <div className="flex items-center justify-between text-[10px] sm:text-[11px] uppercase tracking-wider text-white/50">
-              <span>Balances</span>
-              <Clock className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-[#D4AF37]" />
-            </div>
-            <p className="mt-2 text-base sm:text-xl lg:text-2xl font-bold tabular-nums text-[#F3DA82] leading-tight">
-              {formatKES(stats.outstandingBalance)}
-            </p>
-            <p className="mt-0.5 text-[10px] sm:text-[11px] text-white/45">Due 3 days prior</p>
-          </div>
-
-          <div className="rounded-2xl border border-[#C8102E]/40 bg-[#141210] p-3.5 sm:p-4">
-            <div className="flex items-center justify-between text-[10px] sm:text-[11px] uppercase tracking-wider text-white/50">
-              <span>Pending / New</span>
-              <ShieldCheck className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-[#C8102E]" />
-            </div>
-            <p className="mt-2 text-xl sm:text-2xl font-bold tabular-nums text-rose-200">
-              {stats.pendingVerifyCount + stats.newInquiriesCount}
-            </p>
-            <p className="mt-0.5 text-[10px] sm:text-[11px] text-white/45">
-              {stats.pendingVerifyCount} payments &bull; {stats.newInquiriesCount} inquiries
-            </p>
-          </div>
-        </div>
-
-        {/* 6-Tab Executive Operations & Live Catalog Switcher */}
-        <div className="mt-5 flex overflow-x-auto no-scrollbar gap-2 border-b border-white/10 pb-3">
-          {[
-            { id: 'bookings', label: 'Bookings & Payments', count: bookings.length, icon: FileText },
-            {
-              id: 'orders',
-              label: 'Kitchen Orders',
-              count: foodOrders.filter((o) => !['Delivered', 'Cancelled'].includes(o.orderStatus))
-                .length,
-              badgeHighlight:
-                foodOrders.filter((o) => !['Delivered', 'Cancelled'].includes(o.orderStatus))
-                  .length > 0,
-              icon: UtensilsCrossed,
-            },
-            {
-              id: 'menu',
-              label: 'Food Menu & Prices',
-              count: menuItems.length,
-              icon: SlidersHorizontal,
-            },
-            {
-              id: 'services',
-              label: 'Services & Prices',
-              count: services.length,
-              icon: Briefcase,
-            },
-            {
-              id: 'inquiries',
-              label: 'Inquiries Inbox',
-              count: stats.newInquiriesCount,
-              badgeHighlight: stats.newInquiriesCount > 0,
-              icon: Inbox,
-            },
-            {
-              id: 'schedule',
-              label: 'Upcoming Events',
-              count: upcomingSchedule.length,
-              icon: CalendarDays,
-            },
-          ].map((tab) => {
-            const Icon = tab.icon;
-            const active = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setActiveTab(tab.id)}
-                className={`shrink-0 inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition ${
-                  active
-                    ? 'bg-gold-gradient text-[#0A0A0A]'
-                    : 'border border-white/15 bg-[#141210] text-white/75 hover:border-[#D4AF37]/50 hover:text-[#F3DA82]'
+          {/* COLLECTION 2: FOODS BEING SOLD */}
+          <button
+            type="button"
+            onClick={() => setActiveTab(activeCollection === 'foods' ? activeTab : 'menu')}
+            className={`text-left rounded-2xl border p-4 transition-all ${
+              activeCollection === 'foods'
+                ? 'border-sky-400/75 bg-gradient-to-br from-[#111A22] via-[#131518] to-[#11100E] shadow-[0_0_24px_rgba(56,189,248,0.18)]'
+                : 'border-white/10 bg-[#141210] hover:border-sky-400/45'
+            }`}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-sky-400/35 bg-sky-500/12 text-sky-300">
+                <UtensilsCrossed className="h-4 w-4" />
+              </span>
+              <span
+                className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold ${
+                  stats.activeKitchenOrders > 0
+                    ? 'bg-[#C8102E] text-white'
+                    : 'border border-sky-400/30 bg-[#0A0A0A] text-sky-200'
                 }`}
               >
-                <Icon className="h-3.5 w-3.5" />
-                <span>{tab.label}</span>
-                <span
-                  className={`rounded-full px-1.5 py-0.5 text-[10px] ${
+                {menuItems.length} Dishes &bull; {stats.activeKitchenOrders} Active Orders
+              </span>
+            </div>
+            <h2 className="mt-3 text-base font-semibold text-white">Foods Being Sold</h2>
+            <p className="mt-0.5 text-xs text-white/60">
+              Edit meal prices, upload dish photos, add meals &amp; manage live kitchen orders.
+            </p>
+            <p className="mt-2.5 text-xs font-bold tabular-nums text-sky-200">
+              Collected: {formatKES(stats.foodCollected)}
+            </p>
+          </button>
+
+          {/* COLLECTION 3: EVERYTHING THE COMPANY COLLECTS */}
+          <button
+            type="button"
+            onClick={() => setActiveTab('collections')}
+            className={`text-left rounded-2xl border p-4 transition-all ${
+              activeCollection === 'collections'
+                ? 'border-emerald-400/75 bg-gradient-to-br from-[#0F1F18] via-[#121714] to-[#11100E] shadow-[0_0_24px_rgba(52,211,153,0.18)]'
+                : 'border-white/10 bg-[#141210] hover:border-emerald-400/45'
+            }`}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-emerald-400/35 bg-emerald-500/12 text-emerald-300">
+                <Wallet className="h-4 w-4" />
+              </span>
+              <span className="rounded-full border border-emerald-400/35 bg-[#0A0A0A] px-2.5 py-0.5 text-[10px] font-semibold text-emerald-300">
+                All Revenue
+              </span>
+            </div>
+            <h2 className="mt-3 text-base font-semibold text-white">Company Collections</h2>
+            <p className="mt-0.5 text-xs text-white/60">
+              Everything the company collects across Services &amp; Food Sales + balances &amp; CSV.
+            </p>
+            <div className="mt-2.5 flex items-center justify-between gap-2 text-xs tabular-nums">
+              <span className="font-bold text-emerald-300">
+                Total: {formatKES(stats.grandTotalCollected)}
+              </span>
+              {stats.totalOutstanding > 0 && (
+                <span className="text-[11px] text-rose-300">
+                  Bal: {formatKES(stats.totalOutstanding)}
+                </span>
+              )}
+            </div>
+          </button>
+        </div>
+
+        {/* Contextual Sub-Navigation Inside Services Collection */}
+        {activeCollection === 'services' && (
+          <div className="mt-4 flex overflow-x-auto no-scrollbar gap-2 border-b border-white/10 pb-3">
+            {[
+              {
+                id: 'services',
+                label: 'Service Prices & Photos',
+                count: services.length,
+                icon: SlidersHorizontal,
+              },
+              {
+                id: 'bookings',
+                label: 'Service Bookings',
+                count: bookings.length,
+                badgeHighlight: stats.pendingVerifyCount > 0,
+                icon: FileText,
+              },
+              {
+                id: 'schedule',
+                label: 'Upcoming Events',
+                count: upcomingSchedule.length,
+                icon: CalendarDays,
+              },
+              {
+                id: 'inquiries',
+                label: 'Client Inquiries',
+                count: stats.newInquiriesCount,
+                badgeHighlight: stats.newInquiriesCount > 0,
+                icon: Inbox,
+              },
+            ].map((tab) => {
+              const Icon = tab.icon;
+              const active = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`shrink-0 inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition ${
                     active
-                      ? 'bg-black/15 text-[#0A0A0A]'
-                      : tab.badgeHighlight
-                        ? 'bg-[#C8102E] text-white'
-                        : 'bg-white/10 text-white/70'
+                      ? 'bg-gold-gradient text-[#0A0A0A]'
+                      : 'border border-white/15 bg-[#141210] text-white/75 hover:border-[#D4AF37]/50 hover:text-[#F3DA82]'
                   }`}
                 >
-                  {tab.count}
-                </span>
-              </button>
-            );
-          })}
-        </div>
+                  <Icon className="h-3.5 w-3.5" />
+                  <span>{tab.label}</span>
+                  <span
+                    className={`rounded-full px-1.5 py-0.5 text-[10px] ${
+                      active
+                        ? 'bg-black/15 text-[#0A0A0A]'
+                        : tab.badgeHighlight
+                          ? 'bg-[#C8102E] text-white'
+                          : 'bg-white/10 text-white/70'
+                    }`}
+                  >
+                    {tab.count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        {/* Contextual Sub-Navigation Inside Foods Being Sold Collection */}
+        {activeCollection === 'foods' && (
+          <div className="mt-4 flex overflow-x-auto no-scrollbar gap-2 border-b border-white/10 pb-3">
+            {[
+              {
+                id: 'menu',
+                label: 'Food Menu, Prices & Photos',
+                count: menuItems.length,
+                icon: SlidersHorizontal,
+              },
+              {
+                id: 'orders',
+                label: 'Live Kitchen Orders',
+                count: stats.activeKitchenOrders,
+                badgeHighlight: stats.activeKitchenOrders > 0,
+                icon: UtensilsCrossed,
+              },
+            ].map((tab) => {
+              const Icon = tab.icon;
+              const active = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`shrink-0 inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition ${
+                    active
+                      ? 'bg-gold-gradient text-[#0A0A0A]'
+                      : 'border border-white/15 bg-[#141210] text-white/75 hover:border-[#D4AF37]/50 hover:text-[#F3DA82]'
+                  }`}
+                >
+                  <Icon className="h-3.5 w-3.5" />
+                  <span>{tab.label}</span>
+                  <span
+                    className={`rounded-full px-1.5 py-0.5 text-[10px] ${
+                      active
+                        ? 'bg-black/15 text-[#0A0A0A]'
+                        : tab.badgeHighlight
+                          ? 'bg-[#C8102E] text-white'
+                          : 'bg-white/10 text-white/70'
+                    }`}
+                  >
+                    {tab.count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        {/* ===================================================================
+            COLLECTION 3: EVERYTHING THE COMPANY COLLECTS (UNIFIED REVENUE HUB)
+           =================================================================== */}
+        {activeTab === 'collections' && (
+          <AdminCollectionsHub
+            bookings={bookings}
+            foodOrders={foodOrders}
+            busyRef={busyRef}
+            onInspectBooking={setInspectBooking}
+            onMarkBookingPaid={(ref) => handleStatusUpdate(ref, 'mark_paid')}
+            onMarkFoodOrderPaid={(ref) => handleFoodOrderUpdate(ref, { paymentStatus: 'Paid' })}
+          />
+        )}
 
         {/* ===================================================================
             TAB 1: BOOKINGS & PAYMENTS LEDGER

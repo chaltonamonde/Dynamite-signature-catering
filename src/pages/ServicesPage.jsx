@@ -9,7 +9,7 @@ import {
   Flame,
   Sparkles,
 } from 'lucide-react';
-import { formatKES } from '../config/config';
+import { SITE_CONFIG, formatKES } from '../config/config';
 import { useBooking } from '../context/bookingHelpers';
 import { useCatalog } from '../context/catalogHelpers';
 import SectionHeading from '../components/SectionHeading';
@@ -217,31 +217,33 @@ export default function ServicesPage() {
                       </p>
 
                       {/* Mobile collapsible "What's included" trigger */}
-                      <button
-                        type="button"
-                        onClick={() => toggleHighlights(service.id)}
-                        aria-expanded={isExpanded}
-                        className="mt-2.5 inline-flex md:hidden items-center gap-1.5 text-xs font-medium text-[#D4AF37] self-start"
-                      >
-                        <span>
-                          {isExpanded
-                            ? 'Hide details'
-                            : `What’s included (${service.highlights.length})`}
-                        </span>
-                        <ChevronDown
-                          className={`h-3.5 w-3.5 transition-transform ${isExpanded ? 'rotate-180' : ''
-                            }`}
-                        />
-                      </button>
+                      {(service.highlights || []).length > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => toggleHighlights(service.id)}
+                          aria-expanded={isExpanded}
+                          className="mt-2.5 inline-flex md:hidden items-center gap-1.5 text-xs font-medium text-[#D4AF37] self-start"
+                        >
+                          <span>
+                            {isExpanded
+                              ? 'Hide details'
+                              : `What’s included (${(service.highlights || []).length})`}
+                          </span>
+                          <ChevronDown
+                            className={`h-3.5 w-3.5 transition-transform ${isExpanded ? 'rotate-180' : ''
+                              }`}
+                          />
+                        </button>
+                      )}
 
                       {/* Highlights List */}
                       <ul
                         className={`mt-3 space-y-1.5 flex-1 ${isExpanded ? 'block' : 'hidden md:block'
                           }`}
                       >
-                        {service.highlights.map((item) => (
+                        {(service.highlights || []).map((item, hIdx) => (
                           <li
-                            key={item}
+                            key={`${service.id}-hl-${hIdx}`}
                             className="flex items-start gap-2 text-xs text-white/80 leading-snug"
                           >
                             <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#D4AF37]" />
