@@ -132,19 +132,28 @@ export default function ReceiptView({ booking, onStartNew }) {
         )}
         {/* Receipt Header */}
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 sm:gap-6 border-b-2 border-[#D4AF37]/50 pb-5 sm:pb-6">
-          <div>
-            <p
-              className="text-[11px] sm:text-xs font-bold tracking-[0.22em] text-[#9E771A] uppercase"
-              style={{ fontFamily: 'var(--font-crest)' }}
-            >
-              {SITE_CONFIG.brand.name}
-            </p>
-            <h3 className="mt-1 text-xl sm:text-3xl font-bold text-[#0A0A0A]">
-              Official Booking Receipt
-            </h3>
-            <p className="mt-1 text-[11px] sm:text-xs text-neutral-600">
-              {SITE_CONFIG.brand.phoneDisplay} &bull; {SITE_CONFIG.brand.email}
-            </p>
+          <div className="flex items-start gap-3.5">
+            <div className="h-14 w-14 sm:h-16 sm:w-16 shrink-0 overflow-hidden rounded-xl border border-[#D4AF37]/65 bg-[#0E0E0E] shadow-md">
+              <img
+                src="/images/logo.png"
+                alt="Dynamite Signature Catering official logo"
+                className="h-full w-full object-cover"
+              />
+            </div>
+            <div>
+              <p
+                className="text-[11px] sm:text-xs font-bold tracking-[0.22em] text-[#9E771A] uppercase"
+                style={{ fontFamily: 'var(--font-crest)' }}
+              >
+                {SITE_CONFIG.brand.name}
+              </p>
+              <h3 className="mt-1 text-xl sm:text-3xl font-bold text-[#0A0A0A]">
+                Official Booking Receipt
+              </h3>
+              <p className="mt-1 text-[11px] sm:text-xs text-neutral-600">
+                {SITE_CONFIG.brand.phoneDisplay} &bull; {SITE_CONFIG.brand.email}
+              </p>
+            </div>
           </div>
 
           <div className="flex sm:flex-col items-center sm:items-end justify-between gap-2 sm:text-right border-t border-neutral-200 pt-3 sm:border-t-0 sm:pt-0">

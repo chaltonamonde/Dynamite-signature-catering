@@ -35,7 +35,7 @@ export default function Footer() {
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-8 lg:grid-cols-12 lg:gap-8">
           {/* Brand Column */}
           <div className="lg:col-span-3 space-y-4">
-            <BrandLogo showSubtitleOnMobile />
+            <BrandLogo showSubtitleOnMobile size="lg" />
             <p className="text-xs sm:text-[13px] leading-relaxed text-white/65">
               {brand.tagline} Crafted in Nairobi under{' '}
               <span className="text-white/90">{brand.founderName}</span> — bespoke weddings,
