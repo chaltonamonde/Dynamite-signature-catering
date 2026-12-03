@@ -135,8 +135,10 @@ export default function ReceiptView({ booking, onStartNew }) {
           <div className="flex items-start gap-3.5">
             <div className="h-14 w-14 sm:h-16 sm:w-16 shrink-0 overflow-hidden rounded-xl border border-[#D4AF37]/65 bg-[#0E0E0E] shadow-md">
               <img
-                src="/images/logo.png"
+                src="/images/logo-icon.png"
                 alt="Dynamite Signature Catering official logo"
+                width={64}
+                height={64}
                 className="h-full w-full object-cover"
               />
             </div>

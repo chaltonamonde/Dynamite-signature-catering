@@ -129,3 +129,15 @@ create table if not exists rate_limits (
   updated_at timestamptz not null default now()
 );
 
+create table if not exists schema_migrations (
+  id text primary key,
+  applied_at timestamptz not null default now()
+);
+
+insert into schema_migrations (id)
+values
+  ('001_core_bookings_and_inquiries'),
+  ('002_food_orders_and_cms_catalog'),
+  ('003_indexes_and_rate_limits')
+on conflict (id) do nothing;
+

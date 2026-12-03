@@ -174,11 +174,27 @@ async function getReadySql() {
       `;
 
       await sql`
+        create table if not exists schema_migrations (
+          id text primary key,
+          applied_at timestamptz not null default now()
+        )
+      `;
+
+      await sql`
         create table if not exists rate_limits (
           key text primary key,
           hits jsonb not null default '[]'::jsonb,
           updated_at timestamptz not null default now()
         )
+      `;
+
+      await sql`
+        insert into schema_migrations (id)
+        values
+          ('001_core_bookings_and_inquiries'),
+          ('002_food_orders_and_cms_catalog'),
+          ('003_indexes_and_rate_limits')
+        on conflict (id) do nothing
       `;
     })().catch((err) => {
       schemaReadyPromise = null;

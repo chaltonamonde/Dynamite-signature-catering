@@ -65,7 +65,7 @@
       "destination": "/portal.html"
     },
     {
-      "source": "/((?!api/|assets/|images/|videos/|portal\\.html|chef-portal(?:/.*)?|favicon\\.png|apple-touch-icon\\.png|icon-192\\.png|icon-512\\.png|robots\\.txt|sitemap\\.xml|site\\.webmanifest).*)",
+      "source": "/(about|services|order|gallery|booking|checkout|contact|track|privacy|terms)",
       "destination": "/index.html"
     }
   ]
