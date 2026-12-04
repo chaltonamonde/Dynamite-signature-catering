@@ -65,11 +65,11 @@ export default function DatePickerCalendar({ value, onChange }) {
   }
 
   return (
-    <div className="rounded-2xl border border-line bg-card p-4 sm:p-5">
+    <div className="rounded-2xl border border-[#D4AF37]/30 bg-[#12100E] p-3.5 sm:p-5">
       <div className="flex items-center justify-between mb-3 sm:mb-4">
         <div className="flex items-center gap-2">
-          <Calendar className="h-4 w-4 text-goldtext" />
-          <span className="text-sm font-semibold tracking-wide text-ink">{monthLabel}</span>
+          <Calendar className="h-4 w-4 text-[#D4AF37]" />
+          <span className="text-sm font-semibold tracking-wide text-white">{monthLabel}</span>
         </div>
 
         <div className="flex items-center gap-1.5">
@@ -78,7 +78,7 @@ export default function DatePickerCalendar({ value, onChange }) {
             disabled={!canGoPrev}
             onClick={() => setViewMonth(new Date(year, month - 1, 1))}
             aria-label="Previous month"
-            className="flex h-10 w-10 items-center justify-center rounded-lg border border-line bg-bg text-ink transition enabled:hover:border-gold enabled:hover:text-goldtext disabled:opacity-35 disabled:cursor-not-allowed"
+            className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/15 text-white/80 transition enabled:hover:border-[#D4AF37] enabled:hover:text-[#F3DA82] disabled:opacity-30 disabled:cursor-not-allowed"
           >
             <ChevronLeft className="h-4 w-4" />
           </button>
@@ -86,14 +86,15 @@ export default function DatePickerCalendar({ value, onChange }) {
             type="button"
             onClick={() => setViewMonth(new Date(year, month + 1, 1))}
             aria-label="Next month"
-            className="flex h-10 w-10 items-center justify-center rounded-lg border border-line bg-bg text-ink transition hover:border-gold hover:text-goldtext"
+            className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/15 text-white/80 transition hover:border-[#D4AF37] hover:text-[#F3DA82]"
           >
             <ChevronRight className="h-4 w-4" />
           </button>
         </div>
       </div>
 
-      <div className="grid grid-cols-7 gap-1 text-center text-[10px] sm:text-[11px] font-medium uppercase tracking-wider text-muted mb-1.5 sm:mb-2">
+      {/* Weekday header */}
+      <div className="grid grid-cols-7 gap-1 text-center text-[10px] sm:text-[11px] font-medium uppercase tracking-wider text-white/45 mb-1.5 sm:mb-2">
         {WEEKDAYS.map((day) => (
           <div key={day} className="py-1">
             {day}
@@ -101,6 +102,7 @@ export default function DatePickerCalendar({ value, onChange }) {
         ))}
       </div>
 
+      {/* Date cells */}
       <div className="grid grid-cols-7 gap-1">
         {cells.map((cell, index) => {
           if (!cell) return <div key={`blank-${index}`} />;
@@ -113,14 +115,14 @@ export default function DatePickerCalendar({ value, onChange }) {
               onClick={() => onChange(cell.iso)}
               aria-label={`Select ${cell.iso}`}
               aria-pressed={cell.isSelected}
-              className={`relative flex h-10 sm:h-11 items-center justify-center rounded-xl text-xs sm:text-sm font-medium transition ${
+              className={`relative flex h-9 sm:h-10 items-center justify-center rounded-xl text-xs sm:text-sm font-medium transition ${
                 cell.isPast
-                  ? 'text-muted/35 line-through cursor-not-allowed'
+                  ? 'text-white/20 line-through cursor-not-allowed'
                   : cell.isSelected
-                    ? 'bg-gold text-ink font-bold'
+                    ? 'bg-gold-gradient text-[#0A0A0A] font-bold shadow-[0_0_16px_rgba(212,175,55,0.5)]'
                     : cell.isToday
-                      ? 'border border-gold text-goldtext font-semibold hover:bg-bg'
-                      : 'text-ink hover:bg-bg hover:text-goldtext'
+                      ? 'border border-[#D4AF37]/60 text-[#F3DA82] hover:bg-[#D4AF37]/20'
+                      : 'text-white/85 hover:bg-white/10 hover:text-[#F3DA82]'
               }`}
             >
               {cell.day}
@@ -129,12 +131,13 @@ export default function DatePickerCalendar({ value, onChange }) {
         })}
       </div>
 
-      <div className="mt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-1 border-t border-line pt-3 text-[11px] sm:text-xs text-muted">
+      {/* Stacked cleanly on small phones so text never collides */}
+      <div className="mt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-1 border-t border-white/10 pt-3 text-[11px] sm:text-xs text-white/55">
         <span>Past dates are automatically blocked</span>
         {value ? (
-          <span className="font-semibold text-goldtext">Selected: {value}</span>
+          <span className="font-semibold text-[#F3DA82]">Selected: {value}</span>
         ) : (
-          <span className="font-medium text-ink">Tap a future date</span>
+          <span className="text-rose-300">Tap a future date</span>
         )}
       </div>
     </div>

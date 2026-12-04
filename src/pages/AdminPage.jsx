@@ -323,9 +323,9 @@ export default function AdminPage() {
 
   if (authLoading) {
     return (
-      <div className="min-h-screen bg-bg flex flex-col items-center justify-center gap-4 px-4 text-ink">
+      <div className="min-h-screen bg-[#0A0A0A] flex flex-col items-center justify-center gap-4 px-4 text-white">
         <BrandLogo compact />
-        <div className="inline-flex items-center gap-2.5 text-sm text-goldtext">
+        <div className="inline-flex items-center gap-2.5 text-sm text-[#F3DA82]">
           <Loader2 className="h-5 w-5 animate-spin" />
           <span>Verifying admin session...</span>
         </div>
@@ -336,25 +336,25 @@ export default function AdminPage() {
   // Server-Enforced Admin Sign-In Gate (Standalone Private Portal)
   if (!authenticated) {
     return (
-      <div className="min-h-screen bg-bg py-10 px-4 text-ink flex flex-col items-center justify-center">
+      <div className="min-h-screen bg-[#0A0A0A] py-10 px-4 text-white flex flex-col items-center justify-center">
         <div className="mb-6 flex flex-col items-center gap-2">
           <BrandLogo />
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-gold bg-gold/15 px-3 py-0.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-goldtext">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D4AF37]/30 bg-[#D4AF37]/10 px-3 py-0.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#F3DA82]">
             <Shield className="h-3 w-3" />
             <span>Private Executive Studio</span>
           </span>
         </div>
 
-        <div className="w-full max-w-md rounded-3xl border border-gold bg-card p-6 sm:p-8 ">
+        <div className="w-full max-w-md rounded-3xl border border-[#D4AF37]/35 bg-[#141210] p-6 sm:p-8 shadow-2xl">
           <div className="text-center">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-gold bg-gold/15 text-goldtext">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-[#D4AF37]/40 bg-[#D4AF37]/10 text-[#F3DA82]">
               <Lock className="h-5 w-5" />
             </div>
-            <p className="mt-3 text-[11px] font-semibold uppercase tracking-[0.22em] text-goldtext">
+            <p className="mt-3 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#D4AF37]">
               Restricted Operations &amp; CMS
             </p>
-            <h1 className="mt-1 text-2xl font-semibold text-ink">Admin Sign In</h1>
-            <p className="mt-1 text-xs text-muted">
+            <h1 className="mt-1 text-2xl font-semibold text-white">Admin Sign In</h1>
+            <p className="mt-1 text-xs text-white/60">
               Authorized Dynamite Signature hospitality staff only.
             </p>
           </div>
@@ -362,9 +362,9 @@ export default function AdminPage() {
           {loginError && (
             <div
               role="alert"
-              className="mt-5 flex items-start gap-2.5 rounded-xl border border-ink bg-bg p-3.5 text-xs text-rose-100"
+              className="mt-5 flex items-start gap-2.5 rounded-xl border border-[#C8102E]/60 bg-[#C8102E]/15 p-3.5 text-xs text-rose-100"
             >
-              <AlertCircle className="h-4 w-4 shrink-0 text-goldtext mt-0.5" />
+              <AlertCircle className="h-4 w-4 shrink-0 text-[#C8102E] mt-0.5" />
               <span>{loginError}</span>
             </div>
           )}
@@ -373,7 +373,7 @@ export default function AdminPage() {
             <div>
               <label
                 htmlFor="admin-email"
-                className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.16em] text-goldtext"
+                className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.16em] text-[#D4AF37]"
               >
                 Staff Email
               </label>
@@ -385,14 +385,14 @@ export default function AdminPage() {
                 placeholder="chef-danielevans@hotmail.com"
                 value={loginEmail}
                 onChange={(e) => setLoginEmail(e.target.value)}
-                className="w-full rounded-xl border border-line bg-bg px-3.5 py-2.5 text-sm text-ink placeholder:text-muted focus:border-gold focus:outline-none"
+                className="w-full rounded-xl border border-white/15 bg-[#0A0A0A] px-3.5 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#D4AF37] focus:outline-none"
               />
             </div>
 
             <div>
               <label
                 htmlFor="admin-password"
-                className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.16em] text-goldtext"
+                className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.16em] text-[#D4AF37]"
               >
                 Password
               </label>
@@ -404,7 +404,7 @@ export default function AdminPage() {
                 placeholder="Enter admin password"
                 value={loginPassword}
                 onChange={(e) => setLoginPassword(e.target.value)}
-                className="w-full rounded-xl border border-line bg-bg px-3.5 py-2.5 text-sm text-ink placeholder:text-muted focus:border-gold focus:outline-none"
+                className="w-full rounded-xl border border-white/15 bg-[#0A0A0A] px-3.5 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#D4AF37] focus:outline-none"
               />
             </div>
 
@@ -427,7 +427,7 @@ export default function AdminPage() {
           href="/"
           target="_blank"
           rel="noreferrer"
-          className="mt-6 inline-flex items-center gap-1.5 text-xs text-muted hover:text-goldtext transition"
+          className="mt-6 inline-flex items-center gap-1.5 text-xs text-white/45 hover:text-[#F3DA82] transition"
         >
           <span>Open Live Customer Website</span>
           <ExternalLink className="h-3.5 w-3.5" />
@@ -437,13 +437,13 @@ export default function AdminPage() {
   }
 
   return (
-    <div className="min-h-screen bg-bg pb-24 sm:pb-16 text-ink">
+    <div className="min-h-screen bg-[#0A0A0A] pb-24 sm:pb-16 text-white">
       {/* Standalone Private Executive Portal Top Bar */}
-      <header className="sticky top-0 z-40 border-b border-gold bg-bg backdrop-blur-xl">
+      <header className="sticky top-0 z-40 border-b border-[#D4AF37]/25 bg-[#0B0A09]/95 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3 min-w-0">
             <BrandLogo compact />
-            <span className="hidden md:inline-flex items-center gap-1.5 rounded-full border border-gold bg-gold/15 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-goldtext">
+            <span className="hidden md:inline-flex items-center gap-1.5 rounded-full border border-[#D4AF37]/35 bg-[#D4AF37]/10 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3DA82]">
               <Shield className="h-3 w-3" />
               <span>Admin Studio</span>
             </span>
@@ -454,7 +454,7 @@ export default function AdminPage() {
               href="/"
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-full border border-line bg-card px-3 py-1.5 text-xs font-medium text-muted hover:border-gold hover:text-goldtext transition"
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#141210] px-3 py-1.5 text-xs font-medium text-white/75 hover:border-[#D4AF37]/60 hover:text-[#F3DA82] transition"
             >
               <span className="hidden sm:inline">Live Website</span>
               <span className="sm:hidden">Site</span>
@@ -465,7 +465,7 @@ export default function AdminPage() {
               onClick={loadAllOperations}
               disabled={dataLoading}
               aria-label="Refresh operations data"
-              className="inline-flex items-center gap-1.5 rounded-full border border-line bg-card px-3 py-1.5 text-xs font-medium text-ink hover:border-gold hover:text-goldtext transition disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#141210] px-3 py-1.5 text-xs font-medium text-white/80 hover:border-[#D4AF37] hover:text-[#F3DA82] transition disabled:opacity-50"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${dataLoading ? 'animate-spin' : ''}`} />
               <span className="hidden sm:inline">Refresh</span>
@@ -473,7 +473,7 @@ export default function AdminPage() {
             <button
               type="button"
               onClick={handleLogout}
-              className="inline-flex items-center gap-1.5 rounded-full border border-ink bg-bg px-3 py-1.5 text-xs font-medium text-rose-200 hover:bg-bg hover:text-ink transition"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#C8102E]/45 bg-[#C8102E]/15 px-3 py-1.5 text-xs font-medium text-rose-200 hover:bg-[#C8102E] hover:text-white transition"
             >
               <LogOut className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Sign Out</span>
@@ -484,17 +484,17 @@ export default function AdminPage() {
 
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8">
         {/* Admin Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 border-b border-line pb-5 sm:pb-4">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 border-b border-white/10 pb-5 sm:pb-4">
           <div>
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-gold bg-gold/15 px-3 py-1 text-[10px] sm:text-[11px] font-semibold tracking-widest text-goldtext uppercase">
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-3 py-1 text-[10px] sm:text-[11px] font-semibold tracking-widest text-[#F3DA82] uppercase">
               <Shield className="h-3 w-3" />
               <span>Signed In &bull; {adminEmail}</span>
             </div>
 
-            <h1 className="mt-2.5 sm:mt-2 text-2xl sm:text-3xl font-semibold text-ink leading-tight">
+            <h1 className="mt-2.5 sm:mt-2 text-2xl sm:text-3xl font-semibold text-white leading-tight">
               Hospitality Operations &amp; Catalog Studio
             </h1>
-            <p className="mt-1 text-xs text-muted">
+            <p className="mt-1 text-xs text-white/60">
               Manage bookings, kitchen orders, live food &amp; service prices, dish photos,
               inquiries, and event schedules.
             </p>
@@ -504,9 +504,9 @@ export default function AdminPage() {
         {actionError && (
           <div
             role="alert"
-            className="mt-4 flex items-start gap-2.5 rounded-xl border border-ink bg-bg p-3.5 text-xs text-rose-100"
+            className="mt-4 flex items-start gap-2.5 rounded-xl border border-[#C8102E]/60 bg-[#C8102E]/15 p-3.5 text-xs text-rose-100"
           >
-            <AlertCircle className="h-4 w-4 shrink-0 text-goldtext mt-0.5" />
+            <AlertCircle className="h-4 w-4 shrink-0 text-[#C8102E] mt-0.5" />
             <span>{actionError}</span>
           </div>
         )}
@@ -521,23 +521,23 @@ export default function AdminPage() {
             }
             className={`text-left rounded-2xl border p-4 transition-all ${
               activeCollection === 'services'
-                ? 'border-gold bg-bg ring-1 ring-gold'
-                : 'border-line bg-card hover:border-gold'
+                ? 'border-[#D4AF37] bg-gradient-to-br from-[#211B11] via-[#171410] to-[#12100D] shadow-[0_0_24px_rgba(212,175,55,0.2)]'
+                : 'border-white/10 bg-[#141210] hover:border-[#D4AF37]/45'
             }`}
           >
             <div className="flex items-center justify-between gap-2">
-              <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-gold bg-gold/15 text-goldtext">
+              <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#D4AF37]/35 bg-[#D4AF37]/12 text-[#F3DA82]">
                 <Briefcase className="h-4 w-4" />
               </span>
-              <span className="rounded-full border border-gold bg-bg px-2.5 py-0.5 text-[10px] font-semibold text-goldtext">
+              <span className="rounded-full border border-[#D4AF37]/30 bg-[#0A0A0A] px-2.5 py-0.5 text-[10px] font-semibold text-[#F3DA82]">
                 {services.length} Services &bull; {stats.totalBookings} Bookings
               </span>
             </div>
-            <h2 className="mt-3 text-base font-semibold text-ink">Services Collection</h2>
-            <p className="mt-0.5 text-xs text-muted">
+            <h2 className="mt-3 text-base font-semibold text-white">Services Collection</h2>
+            <p className="mt-0.5 text-xs text-white/60">
               Edit service prices &amp; photos, manage event bookings, schedule &amp; inquiries.
             </p>
-            <p className="mt-2.5 text-xs font-bold tabular-nums text-goldtext">
+            <p className="mt-2.5 text-xs font-bold tabular-nums text-[#F3DA82]">
               Collected: {formatKES(stats.serviceCollected)}
             </p>
           </button>
@@ -548,23 +548,29 @@ export default function AdminPage() {
             onClick={() => setActiveTab(activeCollection === 'foods' ? activeTab : 'menu')}
             className={`text-left rounded-2xl border p-4 transition-all ${
               activeCollection === 'foods'
-                ? 'border-gold bg-bg ring-1 ring-gold'
-                : 'border-line bg-card hover:border-gold'
+                ? 'border-sky-400/75 bg-gradient-to-br from-[#111A22] via-[#131518] to-[#11100E] shadow-[0_0_24px_rgba(56,189,248,0.18)]'
+                : 'border-white/10 bg-[#141210] hover:border-sky-400/45'
             }`}
           >
             <div className="flex items-center justify-between gap-2">
-              <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-line bg-bg text-goldtext">
+              <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-sky-400/35 bg-sky-500/12 text-sky-300">
                 <UtensilsCrossed className="h-4 w-4" />
               </span>
-              <span className="rounded-full border border-line bg-bg px-2.5 py-0.5 text-[10px] font-semibold text-goldtext">
+              <span
+                className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold ${
+                  stats.activeKitchenOrders > 0
+                    ? 'bg-[#C8102E] text-white'
+                    : 'border border-sky-400/30 bg-[#0A0A0A] text-sky-200'
+                }`}
+              >
                 {menuItems.length} Dishes &bull; {stats.activeKitchenOrders} Active Orders
               </span>
             </div>
-            <h2 className="mt-3 text-base font-semibold text-ink">Foods Being Sold</h2>
-            <p className="mt-0.5 text-xs text-muted">
+            <h2 className="mt-3 text-base font-semibold text-white">Foods Being Sold</h2>
+            <p className="mt-0.5 text-xs text-white/60">
               Edit meal prices, upload dish photos, add meals &amp; manage live kitchen orders.
             </p>
-            <p className="mt-2.5 text-xs font-bold tabular-nums text-goldtext">
+            <p className="mt-2.5 text-xs font-bold tabular-nums text-sky-200">
               Collected: {formatKES(stats.foodCollected)}
             </p>
           </button>
@@ -575,20 +581,20 @@ export default function AdminPage() {
             onClick={() => setActiveTab('collections')}
             className={`text-left rounded-2xl border p-4 transition-all ${
               activeCollection === 'collections'
-                ? 'border-gold bg-bg ring-1 ring-gold'
-                : 'border-line bg-card hover:border-gold'
+                ? 'border-emerald-400/75 bg-gradient-to-br from-[#0F1F18] via-[#121714] to-[#11100E] shadow-[0_0_24px_rgba(52,211,153,0.18)]'
+                : 'border-white/10 bg-[#141210] hover:border-emerald-400/45'
             }`}
           >
             <div className="flex items-center justify-between gap-2">
-              <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-line bg-bg text-goldtext">
+              <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-emerald-400/35 bg-emerald-500/12 text-emerald-300">
                 <Wallet className="h-4 w-4" />
               </span>
-              <span className="rounded-full border border-gold bg-bg px-2.5 py-0.5 text-[10px] font-semibold text-goldtext">
+              <span className="rounded-full border border-emerald-400/35 bg-[#0A0A0A] px-2.5 py-0.5 text-[10px] font-semibold text-emerald-300">
                 All Revenue
               </span>
             </div>
-            <h2 className="mt-3 text-base font-semibold text-ink">Company Collections</h2>
-            <p className="mt-0.5 text-xs text-muted">
+            <h2 className="mt-3 text-base font-semibold text-white">Company Collections</h2>
+            <p className="mt-0.5 text-xs text-white/60">
               Everything the company collects across Services &amp; Food Sales + balances &amp; CSV.
             </p>
             <div className="mt-2.5 flex items-center justify-between gap-2 text-xs tabular-nums">
@@ -606,7 +612,7 @@ export default function AdminPage() {
 
         {/* Contextual Sub-Navigation Inside Services Collection */}
         {activeCollection === 'services' && (
-          <div className="mt-4 flex overflow-x-auto no-scrollbar gap-2 border-b border-line pb-3">
+          <div className="mt-4 flex overflow-x-auto no-scrollbar gap-2 border-b border-white/10 pb-3">
             {[
               {
                 id: 'services',
@@ -644,8 +650,8 @@ export default function AdminPage() {
                   onClick={() => setActiveTab(tab.id)}
                   className={`shrink-0 inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition ${
                     active
-                      ? 'bg-gold-gradient text-ink'
-                      : 'border border-line bg-card text-muted hover:border-gold hover:text-goldtext'
+                      ? 'bg-gold-gradient text-[#0A0A0A]'
+                      : 'border border-white/15 bg-[#141210] text-white/75 hover:border-[#D4AF37]/50 hover:text-[#F3DA82]'
                   }`}
                 >
                   <Icon className="h-3.5 w-3.5" />
@@ -653,10 +659,10 @@ export default function AdminPage() {
                   <span
                     className={`rounded-full px-1.5 py-0.5 text-[10px] ${
                       active
-                        ? 'bg-ink/75 text-ink'
+                        ? 'bg-black/15 text-[#0A0A0A]'
                         : tab.badgeHighlight
-                          ? 'bg-bg text-ink'
-                          : 'bg-bg text-muted'
+                          ? 'bg-[#C8102E] text-white'
+                          : 'bg-white/10 text-white/70'
                     }`}
                   >
                     {tab.count}
@@ -669,7 +675,7 @@ export default function AdminPage() {
 
         {/* Contextual Sub-Navigation Inside Foods Being Sold Collection */}
         {activeCollection === 'foods' && (
-          <div className="mt-4 flex overflow-x-auto no-scrollbar gap-2 border-b border-line pb-3">
+          <div className="mt-4 flex overflow-x-auto no-scrollbar gap-2 border-b border-white/10 pb-3">
             {[
               {
                 id: 'menu',
@@ -694,8 +700,8 @@ export default function AdminPage() {
                   onClick={() => setActiveTab(tab.id)}
                   className={`shrink-0 inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition ${
                     active
-                      ? 'bg-gold-gradient text-ink'
-                      : 'border border-line bg-card text-muted hover:border-gold hover:text-goldtext'
+                      ? 'bg-gold-gradient text-[#0A0A0A]'
+                      : 'border border-white/15 bg-[#141210] text-white/75 hover:border-[#D4AF37]/50 hover:text-[#F3DA82]'
                   }`}
                 >
                   <Icon className="h-3.5 w-3.5" />
@@ -703,10 +709,10 @@ export default function AdminPage() {
                   <span
                     className={`rounded-full px-1.5 py-0.5 text-[10px] ${
                       active
-                        ? 'bg-ink/75 text-ink'
+                        ? 'bg-black/15 text-[#0A0A0A]'
                         : tab.badgeHighlight
-                          ? 'bg-bg text-ink'
-                          : 'bg-bg text-muted'
+                          ? 'bg-[#C8102E] text-white'
+                          : 'bg-white/10 text-white/70'
                     }`}
                   >
                     {tab.count}
@@ -745,8 +751,8 @@ export default function AdminPage() {
                     onClick={() => setStatusFilter(status)}
                     className={`shrink-0 rounded-full px-3.5 py-2 lg:py-1.5 text-xs font-medium transition ${
                       statusFilter === status
-                        ? 'bg-gold-gradient text-ink font-semibold'
-                        : 'border border-line bg-card text-muted hover:border-gold hover:text-ink'
+                        ? 'bg-gold-gradient text-[#0A0A0A] font-semibold'
+                        : 'border border-white/15 bg-[#141210] text-white/70 hover:border-[#D4AF37]/50 hover:text-white'
                     }`}
                   >
                     <span>{status}</span>
@@ -758,7 +764,7 @@ export default function AdminPage() {
               </div>
 
               <div className="relative w-full lg:w-72">
-                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted" />
+                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-white/40" />
                 <input
                   id="admin-booking-search"
                   type="text"
@@ -766,7 +772,7 @@ export default function AdminPage() {
                   placeholder="Search ref, client, venue, service..."
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  className="w-full rounded-full border border-line bg-card py-2.5 lg:py-2 pl-9 pr-4 text-xs text-ink placeholder:text-muted focus:border-gold focus:outline-none"
+                  className="w-full rounded-full border border-white/15 bg-[#141210] py-2.5 lg:py-2 pl-9 pr-4 text-xs text-white placeholder:text-white/40 focus:border-[#D4AF37] focus:outline-none"
                 />
               </div>
             </div>
@@ -774,7 +780,7 @@ export default function AdminPage() {
             {/* MOBILE TOUCH-FIRST BOOKING CARDS */}
             <div className="mt-5 lg:hidden space-y-3">
               {filteredBookings.length === 0 ? (
-                <div className="rounded-2xl border border-line bg-card py-10 px-4 text-center text-xs text-muted">
+                <div className="rounded-2xl border border-white/10 bg-[#141210] py-10 px-4 text-center text-xs text-white/50">
                   {dataLoading
                     ? 'Loading live bookings...'
                     : 'No bookings match the current search or status filter.'}
@@ -783,55 +789,55 @@ export default function AdminPage() {
                 filteredBookings.map((booking) => (
                   <article
                     key={booking.ref}
-                    className="rounded-2xl border border-line bg-card p-4 shadow-xl space-y-3"
+                    className="rounded-2xl border border-white/10 bg-[#141210] p-4 shadow-xl space-y-3"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-xs font-bold text-goldtext">
+                      <span className="font-mono text-xs font-bold text-[#F3DA82]">
                         {booking.ref}
                       </span>
                       <StatusBadge status={booking.status} size="sm" />
                     </div>
 
                     <div>
-                      <h2 className="text-base font-semibold text-ink leading-snug">
+                      <h2 className="text-base font-semibold text-white leading-snug">
                         {booking.clientName}
                       </h2>
-                      <p className="text-xs text-muted">{booking.phone}</p>
-                      <p className="mt-1.5 text-xs font-medium text-ink">
+                      <p className="text-xs text-white/55">{booking.phone}</p>
+                      <p className="mt-1.5 text-xs font-medium text-white/85">
                         {(booking.services || []).map((s) => s.name).join(', ')}
                       </p>
                       {booking.eventOccasion && (
-                        <p className="mt-0.5 text-[11px] text-goldtext">
+                        <p className="mt-0.5 text-[11px] text-[#F3DA82]">
                           Occasion: {booking.eventOccasion}
                         </p>
                       )}
-                      <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted">
+                      <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-white/55">
                         <span className="inline-flex items-center gap-1">
-                          <Calendar className="h-3 w-3 text-goldtext" />
+                          <Calendar className="h-3 w-3 text-[#D4AF37]" />
                           {booking.eventDate} &bull; {booking.guests} guests
                         </span>
                         <span className="inline-flex items-center gap-1">
-                          <MapPin className="h-3 w-3 text-goldtext" />
+                          <MapPin className="h-3 w-3 text-[#C8102E]" />
                           {booking.venue}
                         </span>
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-3 gap-2 rounded-xl border border-line bg-bg p-2.5 text-center">
+                    <div className="grid grid-cols-3 gap-2 rounded-xl border border-white/10 bg-[#0A0A0A] p-2.5 text-center">
                       <div>
-                        <p className="text-[9px] uppercase tracking-wider text-muted">Total</p>
-                        <p className="mt-0.5 text-xs font-bold text-ink">
+                        <p className="text-[9px] uppercase tracking-wider text-white/45">Total</p>
+                        <p className="mt-0.5 text-xs font-bold text-white">
                           {formatKES(booking.totalAmount)}
                         </p>
                       </div>
-                      <div className="border-x border-line px-1">
-                        <p className="text-[9px] uppercase tracking-wider text-muted">Paid</p>
+                      <div className="border-x border-white/10 px-1">
+                        <p className="text-[9px] uppercase tracking-wider text-white/45">Paid</p>
                         <p className="mt-0.5 text-xs font-bold text-emerald-300">
                           {formatKES(booking.amountPaid)}
                         </p>
                       </div>
                       <div>
-                        <p className="text-[9px] uppercase tracking-wider text-muted">Balance</p>
+                        <p className="text-[9px] uppercase tracking-wider text-white/45">Balance</p>
                         <p
                           className={`mt-0.5 text-xs font-bold ${
                             booking.remainingBalance > 0 ? 'text-rose-300' : 'text-emerald-300'
@@ -842,11 +848,11 @@ export default function AdminPage() {
                       </div>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-2 border-t border-line pt-3">
+                    <div className="flex flex-wrap items-center gap-2 border-t border-white/10 pt-3">
                       <button
                         type="button"
                         onClick={() => setInspectBooking(booking)}
-                        className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-full border border-line bg-bg px-3 py-2 text-xs font-medium text-ink hover:border-gold hover:text-goldtext transition"
+                        className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-full border border-white/15 bg-[#0A0A0A] px-3 py-2 text-xs font-medium text-white/85 hover:border-[#D4AF37] hover:text-[#F3DA82] transition"
                       >
                         <Eye className="h-3.5 w-3.5" />
                         <span>Receipt / PDF</span>
@@ -858,7 +864,7 @@ export default function AdminPage() {
                             type="button"
                             disabled={busyRef === booking.ref}
                             onClick={() => handleStatusUpdate(booking.ref, 'verify_deposit')}
-                            className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-full border border-gold bg-gold/15 px-3 py-2 text-xs font-semibold text-goldtext hover:bg-gold/15 hover:text-black transition disabled:opacity-50"
+                            className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-full border border-[#D4AF37]/50 bg-[#D4AF37]/15 px-3 py-2 text-xs font-semibold text-[#F3DA82] hover:bg-[#D4AF37] hover:text-black transition disabled:opacity-50"
                           >
                             <ShieldCheck className="h-3.5 w-3.5" />
                             <span>Verify 50%</span>
@@ -883,11 +889,11 @@ export default function AdminPage() {
             </div>
 
             {/* DESKTOP COMPACT 6-COLUMN TABLE */}
-            <div className="hidden lg:block mt-4 overflow-hidden rounded-2xl border border-line bg-card ">
+            <div className="hidden lg:block mt-4 overflow-hidden rounded-2xl border border-white/10 bg-[#141210] shadow-2xl">
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs border-collapse">
                   <thead>
-                    <tr className="border-b border-line bg-bg text-[10px] uppercase tracking-wider text-muted">
+                    <tr className="border-b border-white/10 bg-[#0F0E0C] text-[10px] uppercase tracking-wider text-white/50">
                       <th className="py-3 px-4">Ref &amp; Client</th>
                       <th className="py-3 px-3.5">Service(s) &amp; Event</th>
                       <th className="py-3 px-3.5">Payment Channel</th>
@@ -896,10 +902,10 @@ export default function AdminPage() {
                       <th className="py-3 px-4 text-right">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-line">
+                  <tbody className="divide-y divide-white/10">
                     {filteredBookings.length === 0 ? (
                       <tr>
-                        <td colSpan={6} className="py-10 text-center text-xs text-muted">
+                        <td colSpan={6} className="py-10 text-center text-xs text-white/50">
                           {dataLoading
                             ? 'Loading live bookings...'
                             : 'No bookings match the current search or status filter.'}
@@ -907,38 +913,38 @@ export default function AdminPage() {
                       </tr>
                     ) : (
                       filteredBookings.map((booking) => (
-                        <tr key={booking.ref} className="transition hover:bg-bg/[0.025]">
+                        <tr key={booking.ref} className="transition hover:bg-white/[0.025]">
                           <td className="py-3 px-4 align-top">
-                            <p className="font-mono text-[11px] font-bold text-goldtext">
+                            <p className="font-mono text-[11px] font-bold text-[#F3DA82]">
                               {booking.ref}
                             </p>
-                            <p className="mt-0.5 text-xs font-semibold text-ink">
+                            <p className="mt-0.5 text-xs font-semibold text-white">
                               {booking.clientName}
                             </p>
-                            <p className="text-[11px] text-muted">{booking.phone}</p>
+                            <p className="text-[11px] text-white/50">{booking.phone}</p>
                           </td>
 
                           <td className="py-3 px-3.5 align-top max-w-[260px]">
-                            <p className="text-xs font-medium text-ink leading-snug">
+                            <p className="text-xs font-medium text-white/90 leading-snug">
                               {(booking.services || []).map((s) => s.name).join(', ')}
                             </p>
                             {booking.eventOccasion && (
-                              <p className="mt-0.5 text-[11px] text-goldtext">
+                              <p className="mt-0.5 text-[11px] text-[#F3DA82]">
                                 Occasion: {booking.eventOccasion}
                               </p>
                             )}
-                            <p className="mt-0.5 text-[11px] text-muted">
+                            <p className="mt-0.5 text-[11px] text-white/55">
                               {booking.eventDate} &bull; {booking.guests} guests &bull;{' '}
                               {booking.venue}
                             </p>
                           </td>
 
                           <td className="py-3 px-3.5 align-top">
-                            <p className="text-xs font-medium text-ink">
+                            <p className="text-xs font-medium text-white">
                               {booking.paymentMethod}
                             </p>
                             {booking.transactionRef && (
-                              <p className="mt-0.5 font-mono text-[11px] text-goldtext">
+                              <p className="mt-0.5 font-mono text-[11px] text-[#D4AF37]">
                                 Code: {booking.transactionRef}
                               </p>
                             )}
@@ -955,7 +961,7 @@ export default function AdminPage() {
                           </td>
 
                           <td className="py-3 px-3.5 align-top text-right whitespace-nowrap tabular-nums">
-                            <p className="font-semibold text-ink">
+                            <p className="font-semibold text-white">
                               {formatKES(booking.totalAmount)}
                             </p>
                             <p className="text-[11px] text-emerald-300">
@@ -964,7 +970,7 @@ export default function AdminPage() {
                             {booking.remainingBalance > 0 && (
                               <p className="text-[11px] text-rose-300">
                                 Bal: {formatKES(booking.remainingBalance)}
-                                <span className="block text-[10px] text-muted">
+                                <span className="block text-[10px] text-white/40">
                                   Due {getBalanceDueDate(booking.eventDate)}
                                 </span>
                               </p>
@@ -981,7 +987,7 @@ export default function AdminPage() {
                                 type="button"
                                 onClick={() => setInspectBooking(booking)}
                                 title="View printable receipt or proforma invoice"
-                                className="inline-flex items-center gap-1 rounded-full border border-line px-2.5 py-1 text-[11px] text-ink hover:border-gold hover:text-goldtext transition"
+                                className="inline-flex items-center gap-1 rounded-full border border-white/15 px-2.5 py-1 text-[11px] text-white/80 hover:border-[#D4AF37] hover:text-[#F3DA82] transition"
                               >
                                 <Eye className="h-3 w-3" />
                                 <span>Receipt</span>
@@ -995,7 +1001,7 @@ export default function AdminPage() {
                                     onClick={() =>
                                       handleStatusUpdate(booking.ref, 'verify_deposit')
                                     }
-                                    className="inline-flex items-center gap-1 rounded-full border border-gold bg-gold/15 px-2.5 py-1 text-[11px] font-semibold text-goldtext hover:bg-gold/15 hover:text-black transition disabled:opacity-50"
+                                    className="inline-flex items-center gap-1 rounded-full border border-[#D4AF37]/50 bg-[#D4AF37]/15 px-2.5 py-1 text-[11px] font-semibold text-[#F3DA82] hover:bg-[#D4AF37] hover:text-black transition disabled:opacity-50"
                                   >
                                     <ShieldCheck className="h-3 w-3" />
                                     <span>Verify 50%</span>
@@ -1031,33 +1037,33 @@ export default function AdminPage() {
         {activeTab === 'inquiries' && (
           <div className="mt-5 space-y-3">
             {inquiries.length === 0 ? (
-              <div className="rounded-2xl border border-line bg-card py-12 px-4 text-center text-xs text-muted">
+              <div className="rounded-2xl border border-white/10 bg-[#141210] py-12 px-4 text-center text-xs text-white/55">
                 {dataLoading ? 'Loading contact inquiries...' : 'No contact inquiries received yet.'}
               </div>
             ) : (
               inquiries.map((inq) => (
                 <article
                   key={inq.ticket_id}
-                  className="rounded-2xl border border-line bg-card p-4 sm:p-5 space-y-3"
+                  className="rounded-2xl border border-white/10 bg-[#141210] p-4 sm:p-5 space-y-3"
                 >
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-line pb-3">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/10 pb-3">
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-mono text-xs font-bold text-goldtext">
+                        <span className="font-mono text-xs font-bold text-[#F3DA82]">
                           {inq.ticket_id}
                         </span>
                         <span
                           className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold ${
                             inq.status === 'New'
-                              ? 'bg-bg border border-ink text-rose-200'
+                              ? 'bg-[#C8102E]/25 border border-[#C8102E]/50 text-rose-200'
                               : inq.status === 'Replied'
-                                ? 'bg-gold/15 border border-gold text-goldtext'
+                                ? 'bg-[#D4AF37]/20 border border-[#D4AF37]/50 text-[#F3DA82]'
                                 : 'bg-emerald-500/20 border border-emerald-400/40 text-emerald-300'
                           }`}
                         >
                           {inq.status}
                         </span>
-                        <span className="text-[11px] text-muted">
+                        <span className="text-[11px] text-white/50">
                           {new Date(inq.created_at).toLocaleDateString('en-KE', {
                             day: 'numeric',
                             month: 'short',
@@ -1065,8 +1071,8 @@ export default function AdminPage() {
                           })}
                         </span>
                       </div>
-                      <h2 className="mt-1 text-base font-semibold text-ink">{inq.name}</h2>
-                      <p className="text-xs text-muted">
+                      <h2 className="mt-1 text-base font-semibold text-white">{inq.name}</h2>
+                      <p className="text-xs text-white/60">
                         {inq.topic} &bull; {inq.phone} &bull; {inq.email}
                       </p>
                     </div>
@@ -1080,8 +1086,8 @@ export default function AdminPage() {
                           onClick={() => handleInquiryStatus(inq.ticket_id, st)}
                           className={`rounded-full px-2.5 py-1 text-[11px] font-medium transition ${
                             inq.status === st
-                              ? 'bg-gold/15 text-ink font-semibold'
-                              : 'border border-line bg-bg text-muted hover:border-gold'
+                              ? 'bg-[#D4AF37] text-[#0A0A0A] font-semibold'
+                              : 'border border-white/15 bg-[#0A0A0A] text-white/70 hover:border-[#D4AF37]/50'
                           }`}
                         >
                           {st}
@@ -1090,14 +1096,14 @@ export default function AdminPage() {
                     </div>
                   </div>
 
-                  <p className="text-xs sm:text-sm text-ink leading-relaxed whitespace-pre-wrap">
+                  <p className="text-xs sm:text-sm text-white/80 leading-relaxed whitespace-pre-wrap">
                     {inq.message}
                   </p>
 
                   <div className="flex flex-wrap items-center gap-2 pt-1">
                     <a
                       href={`mailto:${inq.email}?subject=${encodeURIComponent(`Re: [${inq.ticket_id}] ${inq.topic} — Dynamite Signature Catering`)}`}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-gold bg-bg px-3.5 py-1.5 text-xs text-goldtext hover:bg-gold/15 hover:text-black transition"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-[#D4AF37]/40 bg-[#0A0A0A] px-3.5 py-1.5 text-xs text-[#F3DA82] hover:bg-[#D4AF37] hover:text-black transition"
                     >
                       <Mail className="h-3.5 w-3.5" />
                       <span>Reply by Email</span>
@@ -1108,7 +1114,7 @@ export default function AdminPage() {
                       )}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-full bg-gold border border-gold px-3.5 py-1.5 text-xs font-medium text-goldtext hover:bg-gold hover:text-black transition"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-[#25D366]/20 border border-[#25D366]/45 px-3.5 py-1.5 text-xs font-medium text-[#25D366] hover:bg-[#25D366] hover:text-black transition"
                     >
                       <MessageCircle className="h-3.5 w-3.5" />
                       <span>WhatsApp Reply</span>
@@ -1126,7 +1132,7 @@ export default function AdminPage() {
         {activeTab === 'schedule' && (
           <div className="mt-5 space-y-4">
             {upcomingSchedule.length === 0 ? (
-              <div className="rounded-2xl border border-line bg-card py-12 px-4 text-center text-xs text-muted">
+              <div className="rounded-2xl border border-white/10 bg-[#141210] py-12 px-4 text-center text-xs text-white/55">
                 No upcoming scheduled events found yet.
               </div>
             ) : (
@@ -1138,22 +1144,22 @@ export default function AdminPage() {
                     key={dateIso}
                     className={`rounded-2xl border p-4 sm:p-5 ${
                       hasClash
-                        ? 'border-ink bg-bg'
-                        : 'border-line bg-card'
+                        ? 'border-[#C8102E]/55 bg-gradient-to-br from-[#1C1012] to-[#141210]'
+                        : 'border-white/10 bg-[#141210]'
                     }`}
                   >
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
                       <div className="flex items-center gap-2.5">
-                        <Calendar className="h-4 w-4 text-goldtext" />
-                        <h2 className="text-base font-semibold text-ink">{dateIso}</h2>
-                        <span className="rounded-full bg-bg px-2.5 py-0.5 text-[11px] text-muted">
+                        <Calendar className="h-4 w-4 text-[#D4AF37]" />
+                        <h2 className="text-base font-semibold text-white">{dateIso}</h2>
+                        <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-[11px] text-white/75">
                           {dayEvents.length} {dayEvents.length === 1 ? 'Event' : 'Events'} &bull;{' '}
                           {totalGuestsDay} Total Guests
                         </span>
                       </div>
 
                       {hasClash && (
-                        <span className="inline-flex items-center gap-1.5 rounded-full bg-bg border border-ink px-3 py-1 text-[11px] font-semibold text-rose-200">
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#C8102E]/25 border border-[#C8102E]/55 px-3 py-1 text-[11px] font-semibold text-rose-200">
                           <AlertTriangle className="h-3.5 w-3.5" />
                           <span>Multiple Events Same Day — Check Brigade Allocation</span>
                         </span>
@@ -1164,38 +1170,38 @@ export default function AdminPage() {
                       {dayEvents.map((ev) => (
                         <div
                           key={ev.ref}
-                          className="rounded-xl border border-line bg-bg p-3.5 flex flex-col justify-between gap-2.5"
+                          className="rounded-xl border border-white/10 bg-[#0A0A0A] p-3.5 flex flex-col justify-between gap-2.5"
                         >
                           <div>
                             <div className="flex items-center justify-between gap-2">
-                              <span className="font-mono text-[11px] font-bold text-goldtext">
+                              <span className="font-mono text-[11px] font-bold text-[#F3DA82]">
                                 {ev.ref} &bull; {ev.eventTime}
                               </span>
                               <StatusBadge status={ev.status} size="sm" />
                             </div>
-                            <p className="mt-1 text-sm font-semibold text-ink">{ev.clientName}</p>
-                            <p className="text-xs text-muted">
+                            <p className="mt-1 text-sm font-semibold text-white">{ev.clientName}</p>
+                            <p className="text-xs text-white/75">
                               {(ev.services || []).map((s) => s.name).join(', ')}
                             </p>
-                            <div className="mt-1.5 flex flex-wrap items-center gap-3 text-[11px] text-muted">
+                            <div className="mt-1.5 flex flex-wrap items-center gap-3 text-[11px] text-white/55">
                               <span className="inline-flex items-center gap-1">
-                                <Users className="h-3 w-3 text-goldtext" />
+                                <Users className="h-3 w-3 text-[#D4AF37]" />
                                 {ev.guests} guests
                               </span>
                               <span className="inline-flex items-center gap-1">
-                                <MapPin className="h-3 w-3 text-goldtext" />
+                                <MapPin className="h-3 w-3 text-[#C8102E]" />
                                 {ev.venue}
                               </span>
                             </div>
                           </div>
-                          <div className="flex items-center justify-between border-t border-line pt-2 text-xs">
-                            <span className="text-muted">
-                              Total: <strong className="text-ink">{formatKES(ev.totalAmount)}</strong>
+                          <div className="flex items-center justify-between border-t border-white/10 pt-2 text-xs">
+                            <span className="text-white/60">
+                              Total: <strong className="text-white">{formatKES(ev.totalAmount)}</strong>
                             </span>
                             <button
                               type="button"
                               onClick={() => setInspectBooking(ev)}
-                              className="text-goldtext hover:underline font-medium"
+                              className="text-[#F3DA82] hover:underline font-medium"
                             >
                               Open Receipt / PDF &rarr;
                             </button>
@@ -1216,10 +1222,10 @@ export default function AdminPage() {
         {activeTab === 'orders' && (
           <div className="mt-5 space-y-3.5">
             {foodOrders.length === 0 ? (
-              <div className="rounded-3xl border border-line bg-card p-10 text-center">
-                <UtensilsCrossed className="mx-auto h-8 w-8 text-goldtext" />
-                <p className="mt-3 text-base font-semibold text-ink">No Kitchen Orders Yet</p>
-                <p className="mt-1 text-xs text-muted">
+              <div className="rounded-3xl border border-white/10 bg-[#141210] p-10 text-center">
+                <UtensilsCrossed className="mx-auto h-8 w-8 text-[#D4AF37]" />
+                <p className="mt-3 text-base font-semibold text-white">No Kitchen Orders Yet</p>
+                <p className="mt-1 text-xs text-white/60">
                   Incoming restaurant delivery &amp; pickup orders from /order will appear here live.
                 </p>
               </div>
@@ -1233,46 +1239,46 @@ export default function AdminPage() {
                 return (
                   <div
                     key={order.ref}
-                    className="rounded-2xl border border-line bg-card p-4 sm:p-5 space-y-3.5 hover:border-gold transition"
+                    className="rounded-2xl border border-white/10 bg-[#141210] p-4 sm:p-5 space-y-3.5 hover:border-[#D4AF37]/35 transition"
                   >
-                    <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line pb-3">
+                    <div className="flex flex-wrap items-start justify-between gap-3 border-b border-white/10 pb-3">
                       <div>
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-mono text-sm font-bold text-goldtext">
+                          <span className="font-mono text-sm font-bold text-[#F3DA82]">
                             {order.ref}
                           </span>
                           <StatusBadge status={order.orderStatus} size="sm" />
                           <StatusBadge status={order.paymentStatus} size="sm" />
                         </div>
-                        <p className="mt-1.5 text-sm font-semibold text-ink">
+                        <p className="mt-1.5 text-sm font-semibold text-white">
                           {order.customerName}{' '}
-                          <span className="font-normal text-xs text-muted">
+                          <span className="font-normal text-xs text-white/60">
                             &bull; {order.phone}
                           </span>
                         </p>
-                        <p className="mt-0.5 text-xs text-muted">
-                          <span className="text-goldtext">
+                        <p className="mt-0.5 text-xs text-white/65">
+                          <span className="text-[#D4AF37]">
                             {isPickup ? 'Self Pickup' : `Delivery (${order.deliveryZone})`}
                           </span>
                           {!isPickup && order.deliveryAddress ? ` — ${order.deliveryAddress}` : ''}
                         </p>
                         {order.deliveryNotes && (
-                          <p className="mt-0.5 text-[11px] italic text-muted">
+                          <p className="mt-0.5 text-[11px] italic text-white/55">
                             Note: {order.deliveryNotes}
                           </p>
                         )}
                       </div>
 
                       <div className="text-left sm:text-right">
-                        <p className="text-base sm:text-lg font-bold text-goldtext tabular-nums">
+                        <p className="text-base sm:text-lg font-bold text-[#F3DA82] tabular-nums">
                           {formatKES(order.totalAmount)}
                         </p>
-                        <p className="text-[11px] text-muted">
+                        <p className="text-[11px] text-white/60">
                           {order.paymentMethod}
                           {order.transactionRef ? ` (${order.transactionRef})` : ''}
                         </p>
                         {order.createdAt && (
-                          <p className="text-[10px] text-muted mt-0.5">
+                          <p className="text-[10px] text-white/45 mt-0.5">
                             {new Date(order.createdAt).toLocaleString('en-KE', {
                               dateStyle: 'medium',
                               timeStyle: 'short',
@@ -1287,21 +1293,21 @@ export default function AdminPage() {
                       {(order.items || []).map((item, idx) => (
                         <div
                           key={`${order.ref}-${item.itemId || idx}-${idx}`}
-                          className="rounded-xl border border-line bg-bg px-3 py-2 text-xs"
+                          className="rounded-xl border border-white/10 bg-[#0A0A0A] px-3 py-2 text-xs"
                         >
                           <div className="flex items-center justify-between gap-2">
-                            <span className="font-medium text-ink">
-                              <strong className="text-goldtext">{item.quantity}x</strong>{' '}
+                            <span className="font-medium text-white">
+                              <strong className="text-[#F3DA82]">{item.quantity}x</strong>{' '}
                               {item.name}
                             </span>
-                            <span className="font-semibold text-ink tabular-nums shrink-0">
+                            <span className="font-semibold text-white/80 tabular-nums shrink-0">
                               {formatKES(item.lineTotal)}
                             </span>
                           </div>
-                          <div className="mt-1 flex flex-wrap gap-1 text-[10px] text-muted">
+                          <div className="mt-1 flex flex-wrap gap-1 text-[10px] text-white/55">
                             {item.spiceLevel && <span>[{item.spiceLevel}]</span>}
                             {(item.addons || []).map((a) => (
-                              <span key={a.id || a.name} className="text-goldtext">
+                              <span key={a.id || a.name} className="text-[#D4AF37]">
                                 + {a.name}
                               </span>
                             ))}
@@ -1312,7 +1318,7 @@ export default function AdminPage() {
                     </div>
 
                     {/* Kitchen Progression Controls */}
-                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-line">
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-white/10">
                       <div className="flex flex-wrap items-center gap-1.5">
                         {!isClosed && order.orderStatus === 'Received' && (
                           <button
@@ -1338,7 +1344,7 @@ export default function AdminPage() {
                                   orderStatus: nextDispatchStatus,
                                 })
                               }
-                              className="inline-flex items-center gap-1.5 rounded-full border border-gold bg-gold/15 px-3.5 py-1.5 text-xs font-semibold text-goldtext hover:bg-gold/15 hover:text-ink transition disabled:opacity-50"
+                              className="inline-flex items-center gap-1.5 rounded-full border border-[#D4AF37]/50 bg-[#D4AF37]/15 px-3.5 py-1.5 text-xs font-semibold text-[#F3DA82] hover:bg-[#D4AF37] hover:text-[#0A0A0A] transition disabled:opacity-50"
                             >
                               <Truck className="h-3.5 w-3.5" />
                               <span>{nextDispatchStatus}</span>
@@ -1355,7 +1361,7 @@ export default function AdminPage() {
                                 paymentStatus: 'Paid',
                               })
                             }
-                            className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/50 bg-emerald-500/15 px-3.5 py-1.5 text-xs font-semibold text-emerald-300 hover:bg-emerald-500 hover:text-ink transition disabled:opacity-50"
+                            className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/50 bg-emerald-500/15 px-3.5 py-1.5 text-xs font-semibold text-emerald-300 hover:bg-emerald-500 hover:text-[#0A0A0A] transition disabled:opacity-50"
                           >
                             <CheckCircle2 className="h-3.5 w-3.5" />
                             <span>Mark Delivered &amp; Paid</span>
@@ -1369,7 +1375,7 @@ export default function AdminPage() {
                             onClick={() =>
                               handleFoodOrderUpdate(order.ref, { paymentStatus: 'Paid' })
                             }
-                            className="rounded-full border border-line bg-bg px-3 py-1.5 text-xs text-ink hover:border-gold hover:text-goldtext transition disabled:opacity-50"
+                            className="rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-xs text-white/80 hover:border-[#D4AF37] hover:text-[#F3DA82] transition disabled:opacity-50"
                           >
                             Verify Paid
                           </button>
@@ -1382,7 +1388,7 @@ export default function AdminPage() {
                             onClick={() =>
                               handleFoodOrderUpdate(order.ref, { orderStatus: 'Cancelled' })
                             }
-                            className="rounded-full border border-rose-500/35 bg-rose-500/10 px-3 py-1.5 text-xs text-rose-200 hover:bg-rose-500 hover:text-ink transition disabled:opacity-50"
+                            className="rounded-full border border-rose-500/35 bg-rose-500/10 px-3 py-1.5 text-xs text-rose-200 hover:bg-rose-500 hover:text-white transition disabled:opacity-50"
                           >
                             Cancel
                           </button>
@@ -1392,7 +1398,7 @@ export default function AdminPage() {
                       <div className="flex items-center gap-2">
                         <a
                           href={`tel:${String(order.phone || '').replace(/\s+/g, '')}`}
-                          className="inline-flex items-center gap-1 rounded-full border border-line bg-bg px-3 py-1.5 text-xs text-ink hover:border-gold hover:text-goldtext transition"
+                          className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-[#0A0A0A] px-3 py-1.5 text-xs text-white/80 hover:border-[#D4AF37] hover:text-[#F3DA82] transition"
                         >
                           <Phone className="h-3 w-3" />
                           <span>Call</span>
@@ -1403,7 +1409,7 @@ export default function AdminPage() {
                           )}
                           target="_blank"
                           rel="noreferrer"
-                          className="inline-flex items-center gap-1 rounded-full bg-gold border border-gold px-3 py-1.5 text-xs font-medium text-goldtext hover:bg-gold hover:text-ink transition"
+                          className="inline-flex items-center gap-1 rounded-full bg-[#25D366]/15 border border-[#25D366]/45 px-3 py-1.5 text-xs font-medium text-[#25D366] hover:bg-[#25D366] hover:text-[#0A0A0A] transition"
                         >
                           <MessageCircle className="h-3 w-3" />
                           <span>WhatsApp</span>
@@ -1454,7 +1460,7 @@ export default function AdminPage() {
           role="dialog"
           aria-modal="true"
           aria-label={`Receipt preview for ${inspectBooking.ref}`}
-          className="fixed inset-0 z-50 overflow-y-auto bg-ink/75 backdrop-blur-md p-3 sm:p-6"
+          className="fixed inset-0 z-50 overflow-y-auto bg-black/88 backdrop-blur-md p-3 sm:p-6"
           onClick={() => setInspectBooking(null)}
         >
           <div className="mx-auto max-w-6xl relative" onClick={(e) => e.stopPropagation()}>
@@ -1462,7 +1468,7 @@ export default function AdminPage() {
               <button
                 type="button"
                 onClick={() => setInspectBooking(null)}
-                className="inline-flex items-center gap-1.5 rounded-full border border-gold bg-card px-4 py-2 text-xs font-semibold text-goldtext hover:bg-gold/15 hover:text-black transition"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#D4AF37]/40 bg-[#141210] px-4 py-2 text-xs font-semibold text-[#F3DA82] hover:bg-[#D4AF37] hover:text-black transition"
               >
                 <X className="h-4 w-4" />
                 <span>Close Preview</span>
