@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import {
   AlertCircle,
   ArrowLeft,
@@ -63,14 +63,10 @@ const QUICK_VENUES = [
 
 export default function BookingPage() {
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
   const { draft, updateDraft, resetDraft, setLastConfirmedBooking } = useBooking();
   const { services: liveServices } = useCatalog();
 
-  const hasPrefillParams = Boolean(
-    searchParams.get('date') && (searchParams.get('service') || searchParams.get('type'))
-  );
-  const [step, setStep] = useState(() => (hasPrefillParams ? 2 : 1));
+  const [step, setStep] = useState(1);
   const [error, setError] = useState('');
   const [submittingQuote, setSubmittingQuote] = useState(false);
   const [confirmedQuote, setConfirmedQuote] = useState(null);
@@ -168,9 +164,6 @@ export default function BookingPage() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  /**
-   * Request a Custom Quote via authoritative server booking endpoint (POST /api/bookings)
-   */
   const handleRequestQuote = async () => {
     setError('');
     setSubmittingQuote(true);
@@ -180,7 +173,7 @@ export default function BookingPage() {
     if (!res.ok || !res.booking) {
       setError(
         res.error ||
-        'Unable to submit your custom quote right now. Please try again or reach Chef Daniel on WhatsApp.'
+          'Unable to submit your custom quote right now. Please try again or reach Chef Daniel on WhatsApp.'
       );
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
@@ -196,10 +189,9 @@ export default function BookingPage() {
     navigate('/checkout');
   };
 
-  // Show Booking Confirmation & Printable Receipt if user submitted a Quote Request
   if (confirmedQuote) {
     return (
-      <div className="min-h-screen bg-[#0A0A0A] pt-20 sm:pt-24 pb-20 sm:pb-24 text-white">
+      <div className="min-h-screen bg-bg py-10 sm:py-14 pb-24 text-ink">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <ReceiptView
             booking={confirmedQuote}
@@ -217,10 +209,9 @@ export default function BookingPage() {
   const progressPercent = ((step - 1) / (STEPS.length - 1)) * 100;
 
   return (
-    <div className="min-h-screen bg-[#0A0A0A] pt-20 sm:pt-24 pb-24 sm:pb-16 text-white">
+    <div className="min-h-screen bg-bg pt-4 sm:pt-12 pb-24 sm:pb-16 text-ink">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Header */}
-        <div className="py-5 sm:py-6">
+        <div className="py-3 sm:py-6">
           <SectionHeading
             as="h1"
             eyebrow="Instant Reservation & Estimate"
@@ -228,24 +219,14 @@ export default function BookingPage() {
             highlight="Culinary Experience"
             subtitle="Pick your services, choose your date and guest count, and view live KES pricing instantly."
           />
-          {hasPrefillParams && (
-            <div className="mt-3 inline-flex flex-wrap items-center gap-2 rounded-full border border-[#D4AF37]/40 bg-[#161412] px-4 py-1.5 text-xs text-[#F3DA82]">
-              <span className="h-2 w-2 rounded-full bg-[#D4AF37]" aria-hidden="true" />
-              <span>
-                Reservation prefilled{draft.eventOccasion ? ` · ${draft.eventOccasion}` : ''}
-                {draft.eventDate ? ` · ${draft.eventDate}` : ''}
-                {draft.guests ? ` · ${draft.guests} guests` : ''}
-              </span>
-            </div>
-          )}
         </div>
 
         {/* Multi-Step Progress Bar */}
         <div className="mx-auto max-w-4xl mb-6 sm:mb-7">
           <div className="relative">
-            <div className="h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
+            <div className="h-1.5 w-full rounded-full bg-line overflow-hidden">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-[#C8102E] via-[#D4AF37] to-[#F3DA82] transition-all duration-500"
+                className="h-full rounded-full bg-gold transition-all duration-500"
                 style={{ width: `${Math.max(12, progressPercent)}%` }}
               />
             </div>
@@ -260,22 +241,25 @@ export default function BookingPage() {
                     type="button"
                     disabled={item.id > step}
                     onClick={() => item.id < step && setStep(item.id)}
-                    className={`flex flex-col items-center text-center transition ${item.id > step ? 'cursor-default opacity-50' : 'cursor-pointer'
-                      }`}
+                    className={`flex flex-col items-center text-center transition ${
+                      item.id > step ? 'cursor-default opacity-50' : 'cursor-pointer'
+                    }`}
                   >
                     <span
-                      className={`flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full border text-xs font-bold transition ${isDone
-                          ? 'border-[#D4AF37] bg-[#D4AF37] text-[#0A0A0A]'
+                      className={`flex h-9 w-9 items-center justify-center rounded-full border text-xs font-bold transition ${
+                        isDone
+                          ? 'border-gold bg-gold text-ink'
                           : isActive
-                            ? 'border-[#D4AF37] bg-[#D4AF37]/20 text-[#F3DA82] shadow-[0_0_16px_rgba(212,175,55,0.4)]'
-                            : 'border-white/20 bg-[#141210] text-white/50'
-                        }`}
+                            ? 'border-gold bg-card text-goldtext'
+                            : 'border-line bg-card text-muted'
+                      }`}
                     >
-                      {isDone ? <Check className="h-3.5 w-3.5 sm:h-4 sm:w-4" /> : item.id}
+                      {isDone ? <Check className="h-4 w-4" /> : item.id}
                     </span>
                     <span
-                      className={`mt-1.5 sm:mt-2 text-[10px] sm:text-xs font-medium leading-tight ${isActive ? 'text-[#F3DA82]' : isDone ? 'text-white/85' : 'text-white/45'
-                        }`}
+                      className={`mt-1.5 text-[10px] sm:text-xs font-medium leading-tight ${
+                        isActive ? 'text-goldtext font-semibold' : isDone ? 'text-ink' : 'text-muted'
+                      }`}
                     >
                       <span className="hidden sm:inline">{item.title}</span>
                       <span className="sm:hidden">{item.short}</span>
@@ -287,16 +271,16 @@ export default function BookingPage() {
           </div>
         </div>
 
-        {/* MOBILE TOP COLLAPSIBLE LIVE KES SUMMARY BAR (Replaces buried bottom sidebar) */}
-        <div className="lg:hidden mb-5 rounded-2xl border border-[#D4AF37]/35 bg-[#141210] shadow-xl overflow-hidden">
+        {/* Mobile Top Collapsible Summary */}
+        <div className="lg:hidden mb-5 rounded-2xl border border-line bg-card overflow-hidden">
           <button
             type="button"
             onClick={() => setMobileSummaryOpen((v) => !v)}
             aria-expanded={mobileSummaryOpen}
-            className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left"
+            className="flex min-h-[60px] w-full items-center justify-between gap-3 px-4 py-3.5 text-left"
           >
             <div className="min-w-0">
-              <div className="flex items-center gap-2 text-[11px] uppercase tracking-wider text-[#D4AF37]">
+              <div className="flex items-center gap-2 text-[11px] uppercase tracking-wider text-goldtext font-semibold">
                 <UtensilsCrossed className="h-3.5 w-3.5 shrink-0" />
                 <span>
                   {totals.serviceLineItems.length}{' '}
@@ -304,31 +288,32 @@ export default function BookingPage() {
                   {totals.guests} Guests
                 </span>
               </div>
-              <p className="mt-0.5 text-base font-bold text-gold-gradient">
+              <p className="mt-0.5 text-base font-bold text-ink tabular-nums">
                 {formatKES(totals.totalAmount)}{' '}
-                <span className="text-[11px] font-normal text-white/60">
+                <span className="text-[11px] font-normal text-muted">
                   (50% dep: {formatKES(totals.depositAmount)})
                 </span>
               </p>
             </div>
-            <span className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-[#0A0A0A] px-3 py-1.5 text-[11px] font-medium text-[#F3DA82] shrink-0">
+            <span className="inline-flex items-center gap-1 rounded-full border border-line bg-bg px-3 py-1.5 text-[11px] font-medium text-ink shrink-0">
               <span>{mobileSummaryOpen ? 'Hide' : 'Details'}</span>
               <ChevronDown
-                className={`h-3.5 w-3.5 transition-transform ${mobileSummaryOpen ? 'rotate-180' : ''
-                  }`}
+                className={`h-3.5 w-3.5 transition-transform ${
+                  mobileSummaryOpen ? 'rotate-180' : ''
+                }`}
               />
             </span>
           </button>
 
           {mobileSummaryOpen && (
-            <div className="border-t border-white/10 bg-[#0F0E0C] px-4 py-3.5 space-y-2.5 text-xs">
+            <div className="border-t border-line bg-bg px-4 py-3.5 space-y-2.5 text-xs">
               {totals.serviceLineItems.length === 0 ? (
-                <p className="text-white/45 italic">No services selected yet.</p>
+                <p className="text-muted italic">No services selected yet.</p>
               ) : (
                 totals.serviceLineItems.map((item) => (
                   <div key={item.id} className="flex items-start justify-between gap-2">
-                    <span className="text-white/85">{item.name}</span>
-                    <span className="font-semibold text-[#F3DA82] shrink-0">
+                    <span className="text-ink">{item.name}</span>
+                    <span className="font-semibold text-goldtext shrink-0">
                       {formatKES(item.cost)}
                     </span>
                   </div>
@@ -336,11 +321,11 @@ export default function BookingPage() {
               )}
               {totals.extraLineItems.map((extra) => (
                 <div key={extra.id} className="flex items-start justify-between gap-2">
-                  <span className="text-white/60">+ {extra.name}</span>
-                  <span className="text-white/80 shrink-0">{formatKES(extra.cost)}</span>
+                  <span className="text-muted">+ {extra.name}</span>
+                  <span className="text-ink shrink-0">{formatKES(extra.cost)}</span>
                 </div>
               ))}
-              <div className="flex flex-wrap justify-between gap-2 border-t border-white/10 pt-2.5 text-[11px] text-white/55">
+              <div className="flex flex-wrap justify-between gap-2 border-t border-line pt-2.5 text-[11px] text-muted">
                 <span>Date: {draft.eventDate || 'Not set'}</span>
                 <span>Venue: {draft.venue || 'Nairobi'}</span>
                 <span>{formatUSDFromKES(totals.totalAmount)}</span>
@@ -349,40 +334,38 @@ export default function BookingPage() {
           )}
         </div>
 
-        {/* Main Content Grid: Wizard + Desktop Sticky Summary */}
+        {/* Main Content Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Left Wizard Form */}
-          <div className="lg:col-span-8 rounded-2xl border border-white/10 bg-[#141210] p-4 sm:p-6 shadow-2xl">
+          <div className="lg:col-span-8 rounded-2xl border border-line bg-card p-4 sm:p-6">
             {error && (
               <div
                 role="alert"
-                className="mb-5 flex items-start gap-2.5 rounded-xl sm:rounded-2xl border border-[#C8102E]/60 bg-[#C8102E]/15 p-3.5 sm:p-4 text-xs sm:text-sm text-rose-100"
+                className="mb-5 flex items-start gap-2.5 rounded-xl border border-ink bg-bg p-3.5 sm:p-4 text-xs sm:text-sm text-ink"
               >
-                <AlertCircle className="h-4 w-4 sm:h-5 sm:w-5 shrink-0 text-[#C8102E] mt-0.5" />
+                <AlertCircle className="h-4 w-4 sm:h-5 sm:w-5 shrink-0 text-goldtext mt-0.5" />
                 <span>{error}</span>
               </div>
             )}
 
-            {/* ===============================================================
-                STEP 1: CHOOSE SERVICE(S) — COMPACT HORIZONTAL ROWS ON MOBILE
-               =============================================================== */}
+            {/* STEP 1 */}
             {step === 1 && (
               <div>
-                <div className="flex items-center justify-between gap-3 pb-4 sm:pb-5 border-b border-white/10">
+                <div className="flex items-center justify-between gap-3 pb-4 sm:pb-5 border-b border-line">
                   <div>
-                    <h2 className="text-xl sm:text-2xl font-semibold text-white">
+                    <h2 className="text-xl sm:text-2xl font-semibold text-ink">
                       Step 1: Choose Service(s)
                     </h2>
-                    <p className="mt-1 text-xs sm:text-sm text-white/60">
+                    <p className="mt-1 text-xs sm:text-sm text-muted">
                       Multi-select allowed — tap one or more culinary experiences.
                     </p>
                   </div>
-                  <span className="shrink-0 inline-flex items-center rounded-full border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-3 py-1 text-[11px] sm:text-xs font-semibold text-[#F3DA82]">
+                  <span className="shrink-0 inline-flex items-center rounded-full border border-gold bg-bg px-3 py-1 text-[11px] sm:text-xs font-semibold text-goldtext">
                     {draft.selectedServiceIds.length} Selected
                   </span>
                 </div>
 
-                <div className="mt-4 sm:mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3">
+                <div className="mt-4 sm:mt-5 grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3">
                   {liveServices.map((service) => {
                     const selected = draft.selectedServiceIds.includes(service.id);
                     return (
@@ -390,72 +373,52 @@ export default function BookingPage() {
                         key={service.id}
                         type="button"
                         onClick={() => toggleService(service.id)}
-                        className={`group relative flex sm:flex-col items-center sm:items-stretch gap-3 sm:gap-0 overflow-hidden rounded-2xl border p-2.5 sm:p-0 text-left transition duration-300 ${selected
-                            ? 'border-[#D4AF37] bg-[#1D1812] shadow-[0_0_22px_rgba(212,175,55,0.2)]'
-                            : 'border-white/10 bg-[#0F0E0C] hover:border-[#D4AF37]/40'
-                          }`}
+                        className={`group relative flex flex-col items-stretch overflow-hidden rounded-xl border text-left transition ${
+                          selected
+                            ? 'border-gold bg-bg ring-1 ring-gold'
+                            : 'border-line bg-card hover:border-gold/70'
+                        }`}
                       >
-                        {/* Mobile Thumbnail / Laptop Compact Banner */}
-                        <div className="relative h-16 w-16 shrink-0 sm:h-24 sm:w-full overflow-hidden rounded-xl sm:rounded-none">
+                        <div className="relative h-[76px] sm:h-24 w-full overflow-hidden bg-bg">
                           <SafeImage
                             src={service.image}
                             alt={service.name}
                             loading="lazy"
-                            className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                            className="h-full w-full object-cover"
                           />
-                          <div className="hidden sm:block absolute inset-0 bg-gradient-to-t from-[#0F0E0C] via-[#0F0E0C]/35 to-transparent" />
-
-                          {/* Desktop Selection Check Circle */}
                           <span
-                            className={`hidden sm:flex absolute right-2.5 top-2.5 h-6 w-6 items-center justify-center rounded-full border transition ${selected
-                                ? 'border-[#D4AF37] bg-[#D4AF37] text-[#0A0A0A]'
-                                : 'border-white/40 bg-black/50 text-transparent'
-                              }`}
+                            className={`flex absolute right-2 top-2 sm:right-2.5 sm:top-2.5 h-6 w-6 items-center justify-center rounded-full border transition ${
+                              selected
+                                ? 'border-gold bg-gold text-ink'
+                                : 'border-line bg-card/90 text-transparent'
+                            }`}
                           >
                             <Check className="h-3.5 w-3.5" />
                           </span>
 
                           {service.quoteEligible && (
-                            <span className="hidden sm:inline-block absolute left-2.5 top-2.5 rounded-full bg-[#C8102E]/90 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-white">
+                            <span className="hidden sm:inline-block absolute left-2.5 top-2.5 rounded-full border border-line bg-card/95 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-goldtext">
                               Quote / Pay
                             </span>
                           )}
                         </div>
 
-                        {/* Content */}
-                        <div className="min-w-0 flex-1 sm:flex sm:flex-col sm:p-3">
-                          <div className="flex items-center gap-1.5 sm:block">
-                            <h3 className="text-sm sm:text-[13px] xl:text-sm font-semibold text-white group-hover:text-[#F3DA82] transition leading-snug">
-                              {service.name}
-                            </h3>
-                          </div>
-                          <p className="hidden sm:block mt-1 text-[11px] text-white/55 line-clamp-1 flex-1">
+                        <div className="min-w-0 flex-1 flex flex-col p-2.5 sm:p-3.5">
+                          <h3 className="text-xs sm:text-sm font-semibold text-ink group-hover:text-goldtext transition leading-snug line-clamp-2">
+                            {service.name}
+                          </h3>
+                          <p className="hidden sm:block mt-1 text-[11px] text-muted line-clamp-1 flex-1">
                             {service.tagline}
                           </p>
-                          <div className="mt-1 sm:mt-2 flex flex-wrap items-baseline justify-between gap-x-2 sm:border-t sm:border-white/10 sm:pt-2">
-                            <span className="text-xs font-bold text-[#F3DA82]">
+                          <div className="mt-1.5 sm:mt-2 flex flex-wrap items-baseline justify-between gap-x-2 border-t border-line pt-1.5 sm:pt-2">
+                            <span className="text-[11px] sm:text-xs font-bold text-goldtext tabular-nums">
                               from {formatKES(service.startingPrice)}{' '}
-                              <span className="text-[10px] font-normal text-white/50">
+                              <span className="hidden sm:inline text-[10px] font-normal text-muted">
                                 {service.unitLabel}
                               </span>
                             </span>
-                            {service.quoteEligible && (
-                              <span className="sm:hidden rounded-full bg-[#C8102E]/25 border border-[#C8102E]/45 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-rose-200">
-                                Quote
-                              </span>
-                            )}
                           </div>
                         </div>
-
-                        {/* Mobile Right Selection Circle */}
-                        <span
-                          className={`sm:hidden flex h-6 w-6 shrink-0 items-center justify-center rounded-full border transition ${selected
-                              ? 'border-[#D4AF37] bg-[#D4AF37] text-[#0A0A0A]'
-                              : 'border-white/30 bg-black/40 text-transparent'
-                            }`}
-                        >
-                          <Check className="h-3.5 w-3.5" />
-                        </span>
                       </button>
                     );
                   })}
@@ -463,24 +426,21 @@ export default function BookingPage() {
               </div>
             )}
 
-            {/* ===============================================================
-                STEP 2: EVENT DATE, TIME, VENUE, GUEST STEPPER & SWIPE EXTRAS
-               =============================================================== */}
+            {/* STEP 2 */}
             {step === 2 && (
               <div className="space-y-6">
-                <div className="pb-4 sm:pb-5 border-b border-white/10">
-                  <h2 className="text-xl sm:text-2xl font-semibold text-white">
+                <div className="pb-4 sm:pb-5 border-b border-line">
+                  <h2 className="text-xl sm:text-2xl font-semibold text-ink">
                     Step 2: Event Date, Venue &amp; Guests
                   </h2>
-                  <p className="mt-1 text-xs sm:text-sm text-white/60">
+                  <p className="mt-1 text-xs sm:text-sm text-muted">
                     Pick an available date, share your venue, and set your guest count.
                   </p>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
-                  {/* Calendar blocking past dates */}
                   <div>
-                    <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.18em] text-[#D4AF37]">
+                    <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.16em] text-goldtext">
                       Event Date *
                     </label>
                     <DatePickerCalendar
@@ -492,12 +452,11 @@ export default function BookingPage() {
                     />
                   </div>
 
-                  {/* Time, Occasion, Venue, Guests */}
-                  <div className="space-y-3.5">
+                  <div className="space-y-4">
                     <div>
                       <label
                         htmlFor="event-occasion"
-                        className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-[#D4AF37]"
+                        className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-goldtext"
                       >
                         <Sparkles className="h-3.5 w-3.5" />
                         <span>Event Type / Your Own Occasion</span>
@@ -508,18 +467,19 @@ export default function BookingPage() {
                         placeholder="e.g., 30th Birthday, Graduation, Ruracio, Product Launch..."
                         value={draft.eventOccasion || ''}
                         onChange={(e) => updateDraft({ eventOccasion: e.target.value })}
-                        className="w-full rounded-xl border border-white/15 bg-[#0A0A0A] px-3.5 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#D4AF37] focus:outline-none"
+                        className="min-h-[46px] w-full rounded-xl border border-line bg-bg px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/60 focus:border-gold focus:outline-none"
                       />
-                      <div className="mt-1.5 flex overflow-x-auto no-scrollbar gap-1.5 pb-1">
+                      <div className="mt-2 flex overflow-x-auto no-scrollbar gap-1.5 pb-1">
                         {SITE_CONFIG.eventOccasions.map((occ) => (
                           <button
                             key={occ}
                             type="button"
                             onClick={() => updateDraft({ eventOccasion: occ })}
-                            className={`shrink-0 rounded-full border px-2.5 py-1 text-[11px] transition ${draft.eventOccasion === occ
-                                ? 'border-[#D4AF37] bg-[#D4AF37]/20 text-[#F3DA82] font-medium'
-                                : 'border-white/10 bg-white/5 text-white/75 hover:border-[#D4AF37]/50 hover:text-[#F3DA82]'
-                              }`}
+                            className={`shrink-0 min-h-[36px] rounded-full border px-3 py-1 text-[11px] transition ${
+                              draft.eventOccasion === occ
+                                ? 'border-gold bg-bg text-goldtext font-semibold'
+                                : 'border-line bg-card text-muted hover:border-gold hover:text-ink'
+                            }`}
                           >
                             {occ}
                           </button>
@@ -530,7 +490,7 @@ export default function BookingPage() {
                     <div>
                       <label
                         htmlFor="event-time"
-                        className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-[#D4AF37]"
+                        className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-goldtext"
                       >
                         <Clock className="h-3.5 w-3.5" />
                         <span>Preferred Service Time *</span>
@@ -540,14 +500,14 @@ export default function BookingPage() {
                         type="time"
                         value={draft.eventTime}
                         onChange={(e) => updateDraft({ eventTime: e.target.value })}
-                        className="w-full rounded-xl border border-white/15 bg-[#0A0A0A] px-3.5 py-2.5 text-sm text-white focus:border-[#D4AF37] focus:outline-none"
+                        className="min-h-[46px] w-full rounded-xl border border-line bg-bg px-3.5 py-2.5 text-sm text-ink focus:border-gold focus:outline-none"
                       />
                     </div>
 
                     <div>
                       <label
                         htmlFor="event-venue"
-                        className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-[#D4AF37]"
+                        className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-goldtext"
                       >
                         <MapPin className="h-3.5 w-3.5" />
                         <span>Venue / Location *</span>
@@ -558,16 +518,15 @@ export default function BookingPage() {
                         placeholder="e.g., Karen Gardens, Westlands GTC, Runda..."
                         value={draft.venue}
                         onChange={(e) => updateDraft({ venue: e.target.value })}
-                        className="w-full rounded-xl border border-white/15 bg-[#0A0A0A] px-3.5 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#D4AF37] focus:outline-none"
+                        className="min-h-[46px] w-full rounded-xl border border-line bg-bg px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/60 focus:border-gold focus:outline-none"
                       />
-                      {/* Single-line scrollable quick-venue chips across mobile & laptop */}
-                      <div className="mt-1.5 flex overflow-x-auto no-scrollbar gap-1.5 pb-1">
+                      <div className="mt-2 flex overflow-x-auto no-scrollbar gap-1.5 pb-1">
                         {QUICK_VENUES.map((loc) => (
                           <button
                             key={loc}
                             type="button"
                             onClick={() => updateDraft({ venue: loc })}
-                            className="shrink-0 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[11px] text-white/75 hover:border-[#D4AF37]/50 hover:text-[#F3DA82] transition"
+                            className="shrink-0 min-h-[36px] rounded-full border border-line bg-card px-3 py-1 text-[11px] text-muted hover:border-gold hover:text-ink transition"
                           >
                             + {loc}
                           </button>
@@ -575,17 +534,16 @@ export default function BookingPage() {
                       </div>
                     </div>
 
-                    {/* Guest Count with Thumb-Friendly -/+ Stepper + Slider */}
                     <div>
                       <div className="mb-2 flex items-center justify-between">
                         <label
                           htmlFor="guest-count"
-                          className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-[#D4AF37]"
+                          className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-goldtext"
                         >
                           <Users className="h-3.5 w-3.5" />
                           <span>Number of Guests *</span>
                         </label>
-                        <span className="text-sm font-bold text-[#F3DA82]">
+                        <span className="text-sm font-bold text-goldtext">
                           {draft.guests} Guests
                         </span>
                       </div>
@@ -597,7 +555,7 @@ export default function BookingPage() {
                           onClick={() =>
                             updateDraft({ guests: Math.max(1, (Number(draft.guests) || 1) - 5) })
                           }
-                          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-[#0A0A0A] text-[#F3DA82] hover:border-[#D4AF37] transition"
+                          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-line bg-bg text-ink hover:border-gold hover:text-goldtext transition"
                         >
                           <Minus className="h-4 w-4" />
                         </button>
@@ -610,7 +568,7 @@ export default function BookingPage() {
                           onChange={(e) =>
                             updateDraft({ guests: Math.max(1, Number(e.target.value) || 1) })
                           }
-                          className="w-20 sm:w-24 rounded-xl border border-white/15 bg-[#0A0A0A] px-2.5 py-2 text-center text-sm font-semibold text-white focus:border-[#D4AF37] focus:outline-none"
+                          className="min-h-[44px] w-20 sm:w-24 rounded-xl border border-line bg-bg px-2.5 py-2 text-center text-sm font-semibold text-ink focus:border-gold focus:outline-none"
                         />
                         <button
                           type="button"
@@ -620,7 +578,7 @@ export default function BookingPage() {
                               guests: Math.min(5000, (Number(draft.guests) || 0) + 5),
                             })
                           }
-                          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-[#0A0A0A] text-[#F3DA82] hover:border-[#D4AF37] transition"
+                          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-line bg-bg text-ink hover:border-gold hover:text-goldtext transition"
                         >
                           <Plus className="h-4 w-4" />
                         </button>
@@ -632,11 +590,11 @@ export default function BookingPage() {
                           aria-label="Guest count slider"
                           value={Math.min(600, draft.guests || 2)}
                           onChange={(e) => updateDraft({ guests: Number(e.target.value) })}
-                          className="flex-1 accent-[#D4AF37]"
+                          className="flex-1 accent-gold"
                         />
                       </div>
                       {requiredMinGuests > 1 && (
-                        <p className="mt-1.5 text-[11px] text-white/60">
+                        <p className="mt-1.5 text-[11px] text-muted">
                           Minimum {requiredMinGuests} guests for your selected service package.
                         </p>
                       )}
@@ -644,21 +602,21 @@ export default function BookingPage() {
                   </div>
                 </div>
 
-                {/* Optional Culinary Extras — Horizontal Swipe Strip on Mobile */}
-                <div className="border-t border-white/10 pt-5">
+                {/* Optional Culinary Extras */}
+                <div className="border-t border-line pt-5">
                   <div className="flex items-center justify-between gap-2 mb-3">
                     <div className="flex items-center gap-2">
-                      <Sparkles className="h-4 w-4 text-[#D4AF37]" />
-                      <h3 className="text-sm sm:text-base font-semibold text-white">
+                      <Sparkles className="h-4 w-4 text-goldtext" />
+                      <h3 className="text-sm sm:text-base font-semibold text-ink">
                         Optional Enhancements
                       </h3>
                     </div>
-                    <span className="sm:hidden inline-flex items-center gap-1 text-[10px] uppercase tracking-[0.18em] text-[#F3DA82]">
+                    <span className="sm:hidden inline-flex items-center gap-1 text-[10px] uppercase tracking-[0.16em] text-goldtext">
                       Swipe <ArrowRight className="h-3 w-3" />
                     </span>
                   </div>
 
-                  <div className="flex overflow-x-auto snap-x snap-mandatory no-scrollbar -mx-4 px-4 gap-2.5 pb-1 sm:mx-0 sm:px-0 sm:pb-0 sm:grid sm:grid-cols-2 lg:grid-cols-3 sm:gap-2.5">
+                  <div className="flex overflow-x-auto snap-x snap-mandatory no-scrollbar -mx-4 px-4 gap-2.5 pb-1 sm:mx-0 sm:px-0 sm:pb-0 sm:grid sm:grid-cols-2 lg:grid-cols-3 sm:gap-3">
                     {SITE_CONFIG.extras.map((extra) => {
                       const active = (draft.selectedExtraIds || []).includes(extra.id);
                       const computedCost =
@@ -670,19 +628,20 @@ export default function BookingPage() {
                           key={extra.id}
                           type="button"
                           onClick={() => toggleExtra(extra.id)}
-                          className={`w-[74vw] max-w-[270px] shrink-0 snap-center sm:w-auto sm:max-w-none flex items-start justify-between gap-2.5 rounded-2xl border p-3 text-left transition ${active
-                              ? 'border-[#D4AF37] bg-[#D4AF37]/12'
-                              : 'border-white/10 bg-[#0F0E0C] hover:border-white/25'
-                            }`}
+                          className={`w-[74vw] max-w-[270px] shrink-0 snap-center sm:w-auto sm:max-w-none flex items-start justify-between gap-2.5 rounded-xl border p-3.5 text-left transition ${
+                            active
+                              ? 'border-gold bg-bg'
+                              : 'border-line bg-card hover:border-gold/60'
+                          }`}
                         >
                           <div className="space-y-1">
-                            <p className="text-xs font-medium text-white leading-snug">
+                            <p className="text-xs font-semibold text-ink leading-snug">
                               {extra.name}
                             </p>
-                            <p className="text-[11px] text-white/55 line-clamp-2">
+                            <p className="text-[11px] text-muted line-clamp-2">
                               {extra.description}
                             </p>
-                            <p className="text-[11px] font-semibold text-[#F3DA82] pt-0.5">
+                            <p className="text-[11px] font-semibold text-goldtext pt-0.5 tabular-nums">
                               +{formatKES(extra.price)}
                               {extra.pricingModel === 'per_guest'
                                 ? `/g (${formatKES(computedCost)})`
@@ -690,10 +649,11 @@ export default function BookingPage() {
                             </p>
                           </div>
                           <span
-                            className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border ${active
-                                ? 'border-[#D4AF37] bg-[#D4AF37] text-[#0A0A0A]'
-                                : 'border-white/25 text-white/50'
-                              }`}
+                            className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border ${
+                              active
+                                ? 'border-gold bg-gold text-ink'
+                                : 'border-line text-muted'
+                            }`}
                           >
                             {active ? <Check className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
                           </span>
@@ -705,26 +665,23 @@ export default function BookingPage() {
               </div>
             )}
 
-            {/* ===============================================================
-                STEP 3: DIETARY NEEDS, SPECIAL REQUESTS & CLIENT CONTACT
-               =============================================================== */}
+            {/* STEP 3 */}
             {step === 3 && (
               <div className="space-y-5 sm:space-y-6">
-                <div className="pb-4 sm:pb-5 border-b border-white/10">
-                  <h2 className="text-xl sm:text-2xl font-semibold text-white">
+                <div className="pb-4 sm:pb-5 border-b border-line">
+                  <h2 className="text-xl sm:text-2xl font-semibold text-ink">
                     Step 3: Dietary &amp; Contact Details
                   </h2>
-                  <p className="mt-1 text-xs sm:text-sm text-white/60">
+                  <p className="mt-1 text-xs sm:text-sm text-muted">
                     Share dietary preferences, special requests, and where to send your receipt.
                   </p>
                 </div>
 
-                {/* Dietary Multi-select */}
                 <div>
-                  <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.18em] text-[#D4AF37]">
+                  <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.16em] text-goldtext">
                     Dietary Requirements
                   </label>
-                  <div className="flex flex-wrap gap-1.5 sm:gap-2">
+                  <div className="flex flex-wrap gap-2">
                     {DIETARY_OPTIONS.map((tag) => {
                       const active = (draft.dietary || []).includes(tag);
                       return (
@@ -732,10 +689,11 @@ export default function BookingPage() {
                           key={tag}
                           type="button"
                           onClick={() => toggleDietary(tag)}
-                          className={`rounded-full px-3.5 py-1.5 sm:px-4 sm:py-2 text-xs font-medium transition ${active
-                              ? 'bg-[#D4AF37] text-[#0A0A0A] font-semibold'
-                              : 'border border-white/15 bg-[#0A0A0A] text-white/75 hover:border-[#D4AF37]/50'
-                            }`}
+                          className={`min-h-[40px] rounded-full px-4 py-1.5 text-xs font-medium transition ${
+                            active
+                              ? 'bg-gold text-ink font-semibold'
+                              : 'border border-line bg-bg text-muted hover:border-gold hover:text-ink'
+                          }`}
                         >
                           {active ? '✓ ' : '+ '}
                           {tag}
@@ -745,11 +703,10 @@ export default function BookingPage() {
                   </div>
                 </div>
 
-                {/* Special Requests */}
                 <div>
                   <label
                     htmlFor="special-requests"
-                    className="mb-2 block text-xs font-semibold uppercase tracking-[0.18em] text-[#D4AF37]"
+                    className="mb-2 block text-xs font-semibold uppercase tracking-[0.16em] text-goldtext"
                   >
                     Special Requests or Menu Ideas
                   </label>
@@ -759,16 +716,15 @@ export default function BookingPage() {
                     placeholder="e.g., Live Nyama Choma & Swahili coastal dishes, gold & emerald table theme, VIP executive table..."
                     value={draft.specialRequests}
                     onChange={(e) => updateDraft({ specialRequests: e.target.value })}
-                    className="w-full rounded-xl border border-white/15 bg-[#0A0A0A] px-3.5 py-2.5 sm:px-4 sm:py-3 text-sm text-white placeholder:text-white/35 focus:border-[#D4AF37] focus:outline-none"
+                    className="w-full rounded-xl border border-line bg-bg px-4 py-3 text-sm text-ink placeholder:text-muted/60 focus:border-gold focus:outline-none"
                   />
                 </div>
 
-                {/* Contact Info Grid */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4 border-t border-white/10 pt-4 sm:pt-5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 border-t border-line pt-5">
                   <div className="sm:col-span-2">
                     <label
                       htmlFor="client-name"
-                      className="mb-1.5 sm:mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-[#D4AF37]"
+                      className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-goldtext"
                     >
                       <User className="h-3.5 w-3.5" />
                       <span>Full Name / Organization *</span>
@@ -779,14 +735,14 @@ export default function BookingPage() {
                       placeholder="e.g., Wanjiku Kamau / Savannah Capital Ltd"
                       value={draft.clientName}
                       onChange={(e) => updateDraft({ clientName: e.target.value })}
-                      className="w-full rounded-xl border border-white/15 bg-[#0A0A0A] px-3.5 py-2.5 sm:px-4 sm:py-3 text-sm text-white placeholder:text-white/35 focus:border-[#D4AF37] focus:outline-none"
+                      className="min-h-[46px] w-full rounded-xl border border-line bg-bg px-4 py-2.5 text-sm text-ink placeholder:text-muted/60 focus:border-gold focus:outline-none"
                     />
                   </div>
 
                   <div>
                     <label
                       htmlFor="client-phone"
-                      className="mb-1.5 sm:mb-2 block text-xs font-semibold uppercase tracking-[0.18em] text-[#D4AF37]"
+                      className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.16em] text-goldtext"
                     >
                       Phone / WhatsApp *
                     </label>
@@ -796,14 +752,14 @@ export default function BookingPage() {
                       placeholder="+254 7XX XXX XXX"
                       value={draft.phone}
                       onChange={(e) => updateDraft({ phone: e.target.value })}
-                      className="w-full rounded-xl border border-white/15 bg-[#0A0A0A] px-3.5 py-2.5 sm:px-4 sm:py-3 text-sm text-white placeholder:text-white/35 focus:border-[#D4AF37] focus:outline-none"
+                      className="min-h-[46px] w-full rounded-xl border border-line bg-bg px-4 py-2.5 text-sm text-ink placeholder:text-muted/60 focus:border-gold focus:outline-none"
                     />
                   </div>
 
                   <div>
                     <label
                       htmlFor="client-email"
-                      className="mb-1.5 sm:mb-2 block text-xs font-semibold uppercase tracking-[0.18em] text-[#D4AF37]"
+                      className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.16em] text-goldtext"
                     >
                       Email Address *
                     </label>
@@ -813,72 +769,68 @@ export default function BookingPage() {
                       placeholder="you@example.com"
                       value={draft.email}
                       onChange={(e) => updateDraft({ email: e.target.value })}
-                      className="w-full rounded-xl border border-white/15 bg-[#0A0A0A] px-3.5 py-2.5 sm:px-4 sm:py-3 text-sm text-white placeholder:text-white/35 focus:border-[#D4AF37] focus:outline-none"
+                      className="min-h-[46px] w-full rounded-xl border border-line bg-bg px-4 py-2.5 text-sm text-ink placeholder:text-muted/60 focus:border-gold focus:outline-none"
                     />
                   </div>
                 </div>
               </div>
             )}
 
-            {/* ===============================================================
-                STEP 4: PRICE SUMMARY & PAYMENT CHOICE
-               =============================================================== */}
+            {/* STEP 4 */}
             {step === 4 && (
-              <div className="space-y-5 sm:space-y-7">
-                <div className="pb-4 sm:pb-5 border-b border-white/10">
-                  <h2 className="text-xl sm:text-2xl font-semibold text-white">
+              <div className="space-y-6">
+                <div className="pb-4 sm:pb-5 border-b border-line">
+                  <h2 className="text-xl sm:text-2xl font-semibold text-ink">
                     Step 4: Review &amp; Proceed
                   </h2>
-                  <p className="mt-1 text-xs sm:text-sm text-white/60">
+                  <p className="mt-1 text-xs sm:text-sm text-muted">
                     Verify your KES quotation and choose 50% deposit, 100% full payment, or custom
                     quote.
                   </p>
                 </div>
 
-                {/* Event & Contact Overview */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4 rounded-2xl border border-white/10 bg-[#0F0E0C] p-4 sm:p-5 text-xs sm:text-sm">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 rounded-xl border border-line bg-bg p-4 sm:p-5 text-xs sm:text-sm">
                   <div className="space-y-1">
-                    <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.2em] text-[#D4AF37]">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-goldtext">
                       Event Schedule
                     </p>
                     {draft.eventOccasion && (
-                      <p className="text-[#F3DA82] font-medium">{draft.eventOccasion}</p>
+                      <p className="text-goldtext font-semibold">{draft.eventOccasion}</p>
                     )}
-                    <p className="text-white font-medium">
+                    <p className="text-ink font-medium">
                       {draft.eventDate} at {draft.eventTime}
                     </p>
-                    <p className="text-white/65">
+                    <p className="text-muted">
                       {draft.venue} &bull; {totals.guests} Guests
                     </p>
                   </div>
-                  <div className="space-y-1 border-t border-white/10 pt-3 sm:border-t-0 sm:pt-0">
-                    <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.2em] text-[#D4AF37]">
+                  <div className="space-y-1 border-t border-line pt-3 sm:border-t-0 sm:pt-0">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-goldtext">
                       Client Details
                     </p>
-                    <p className="text-white font-medium">{draft.clientName}</p>
-                    <p className="text-white/65 break-all">
+                    <p className="text-ink font-medium">{draft.clientName}</p>
+                    <p className="text-muted break-all">
                       {draft.phone} &bull; {draft.email}
                     </p>
                   </div>
                 </div>
 
-                {/* Itemized Calculation Table */}
-                <div className="rounded-2xl border border-[#D4AF37]/30 bg-[#0F0E0C] p-4 sm:p-5">
-                  <h3 className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.2em] text-[#D4AF37] mb-3.5">
+                <div className="rounded-xl border border-line bg-bg p-4 sm:p-5">
+                  <h3 className="text-xs font-semibold uppercase tracking-[0.16em] text-goldtext mb-3.5">
                     Itemized Price Breakdown (KES)
                   </h3>
-                  <div className="space-y-2.5 sm:space-y-3 text-xs sm:text-sm">
+                  <div className="space-y-3 text-xs sm:text-sm">
                     {totals.serviceLineItems.map((item) => (
                       <div key={item.id} className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
-                          <p className="font-medium text-white">{item.name}</p>
-                          <p className="text-[11px] sm:text-xs text-white/50">
+                          <p className="font-medium text-ink">{item.name}</p>
+                          <p className="text-[11px] sm:text-xs text-muted">
                             {item.pricingModel === 'per_guest'
                               ? `${totals.guests} guests × ${formatKES(item.rate)}`
                               : `Base package (${formatKES(item.rate)})`}
                           </p>
                         </div>
-                        <span className="font-semibold text-[#F3DA82] shrink-0">
+                        <span className="font-semibold text-goldtext shrink-0 tabular-nums">
                           {formatKES(item.cost)}
                         </span>
                       </div>
@@ -887,29 +839,29 @@ export default function BookingPage() {
                     {totals.extraLineItems.map((extra) => (
                       <div key={extra.id} className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
-                          <p className="text-white/85">Extra: {extra.name}</p>
-                          <p className="text-[11px] sm:text-xs text-white/50">
+                          <p className="text-ink">Extra: {extra.name}</p>
+                          <p className="text-[11px] sm:text-xs text-muted">
                             {extra.pricingModel === 'per_guest'
                               ? `${totals.guests} guests × ${formatKES(extra.rate)}`
                               : 'Flat upgrade fee'}
                           </p>
                         </div>
-                        <span className="font-medium text-white shrink-0">
+                        <span className="font-medium text-ink shrink-0 tabular-nums">
                           {formatKES(extra.cost)}
                         </span>
                       </div>
                     ))}
 
-                    <div className="border-t border-white/10 pt-3.5 mt-3.5 flex items-end justify-between gap-2">
+                    <div className="border-t border-line pt-3.5 mt-3.5 flex items-end justify-between gap-2">
                       <div>
-                        <p className="text-[11px] uppercase tracking-wider text-white/50">
+                        <p className="text-[11px] uppercase tracking-wider text-muted">
                           Estimated Total
                         </p>
-                        <p className="text-[11px] text-white/45">
+                        <p className="text-[11px] text-muted">
                           Approx. {formatUSDFromKES(totals.totalAmount)}
                         </p>
                       </div>
-                      <p className="text-xl sm:text-3xl font-bold text-gold-gradient">
+                      <p className="text-xl sm:text-3xl font-bold text-goldtext tabular-nums">
                         {formatKES(totals.totalAmount)}
                       </p>
                     </div>
@@ -917,33 +869,34 @@ export default function BookingPage() {
                 </div>
 
                 {/* Payment Option Cards */}
-                <div className="space-y-2.5 sm:space-y-3">
-                  <h3 className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.2em] text-[#D4AF37]">
+                <div className="space-y-3">
+                  <h3 className="text-xs font-semibold uppercase tracking-[0.16em] text-goldtext">
                     Choose Payment Option
                   </h3>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                     <button
                       type="button"
                       onClick={() => updateDraft({ paymentPlan: 'half' })}
-                      className={`rounded-2xl border p-4 sm:p-5 text-left transition ${draft.paymentPlan === 'half'
-                          ? 'border-[#D4AF37] bg-[#D4AF37]/12 shadow-[0_0_20px_rgba(212,175,55,0.2)]'
-                          : 'border-white/15 bg-[#0F0E0C] hover:border-[#D4AF37]/40'
-                        }`}
+                      className={`rounded-xl border p-4 sm:p-5 text-left transition ${
+                        draft.paymentPlan === 'half'
+                          ? 'border-gold bg-bg ring-1 ring-gold'
+                          : 'border-line bg-card hover:border-gold/60'
+                      }`}
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-[#F3DA82]">
+                        <span className="text-xs font-bold uppercase tracking-wider text-goldtext">
                           A &bull; 50% Deposit
                         </span>
-                        <span className="rounded-full bg-[#C8102E]/25 px-2 py-0.5 text-[10px] font-semibold text-rose-200">
+                        <span className="rounded-full border border-line bg-card px-2.5 py-0.5 text-[10px] font-semibold text-ink">
                           Popular
                         </span>
                       </div>
-                      <p className="mt-1.5 text-xl sm:text-2xl font-bold text-white">
+                      <p className="mt-1.5 text-xl sm:text-2xl font-bold text-ink tabular-nums">
                         {formatKES(totals.depositAmount)}
                       </p>
-                      <p className="mt-1 text-[11px] sm:text-xs text-white/65 leading-relaxed">
+                      <p className="mt-1 text-[11px] sm:text-xs text-muted leading-relaxed">
                         Balance{' '}
-                        <strong className="text-white">{formatKES(totals.remainingIfHalf)}</strong>{' '}
+                        <strong className="text-ink">{formatKES(totals.remainingIfHalf)}</strong>{' '}
                         due 3 days prior ({getBalanceDueDate(draft.eventDate)}).
                       </p>
                     </button>
@@ -951,23 +904,24 @@ export default function BookingPage() {
                     <button
                       type="button"
                       onClick={() => updateDraft({ paymentPlan: 'full' })}
-                      className={`rounded-2xl border p-4 sm:p-5 text-left transition ${draft.paymentPlan === 'full'
-                          ? 'border-[#D4AF37] bg-[#D4AF37]/12 shadow-[0_0_20px_rgba(212,175,55,0.2)]'
-                          : 'border-white/15 bg-[#0F0E0C] hover:border-[#D4AF37]/40'
-                        }`}
+                      className={`rounded-xl border p-4 sm:p-5 text-left transition ${
+                        draft.paymentPlan === 'full'
+                          ? 'border-gold bg-bg ring-1 ring-gold'
+                          : 'border-line bg-card hover:border-gold/60'
+                      }`}
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-[#F3DA82]">
+                        <span className="text-xs font-bold uppercase tracking-wider text-goldtext">
                           B &bull; 100% Full Pay
                         </span>
-                        <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
+                        <span className="rounded-full bg-ink px-2.5 py-0.5 text-[10px] font-semibold text-card">
                           Zero Balance
                         </span>
                       </div>
-                      <p className="mt-1.5 text-xl sm:text-2xl font-bold text-white">
+                      <p className="mt-1.5 text-xl sm:text-2xl font-bold text-ink tabular-nums">
                         {formatKES(totals.totalAmount)}
                       </p>
-                      <p className="mt-1 text-[11px] sm:text-xs text-white/65 leading-relaxed">
+                      <p className="mt-1 text-[11px] sm:text-xs text-muted leading-relaxed">
                         Settle full amount today for instant VIP confirmation.
                       </p>
                     </button>
@@ -979,7 +933,7 @@ export default function BookingPage() {
                   <button
                     type="button"
                     onClick={() => handleProceedToPayment(draft.paymentPlan)}
-                    className="btn-gold flex-1 inline-flex items-center justify-center gap-2 rounded-full px-5 py-3.5 sm:px-7 sm:py-4 text-xs sm:text-base"
+                    className="btn-gold flex-1 min-h-[48px] inline-flex items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm sm:text-base"
                   >
                     <CreditCard className="h-4 w-4 shrink-0" />
                     <span>
@@ -997,12 +951,12 @@ export default function BookingPage() {
                       type="button"
                       disabled={submittingQuote}
                       onClick={handleRequestQuote}
-                      className="btn-outline-gold inline-flex items-center justify-center gap-2 rounded-full px-5 py-3.5 sm:px-6 sm:py-4 text-xs sm:text-sm font-semibold disabled:opacity-60"
+                      className="btn-outline-gold min-h-[48px] inline-flex items-center justify-center gap-2 rounded-full px-6 py-3.5 text-xs sm:text-sm font-semibold disabled:opacity-60"
                     >
                       {submittingQuote ? (
-                        <Loader2 className="h-4 w-4 animate-spin text-[#D4AF37] shrink-0" />
+                        <Loader2 className="h-4 w-4 animate-spin text-goldtext shrink-0" />
                       ) : (
-                        <FileSpreadsheet className="h-4 w-4 text-[#D4AF37] shrink-0" />
+                        <FileSpreadsheet className="h-4 w-4 text-goldtext shrink-0" />
                       )}
                       <span>
                         {submittingQuote ? 'Submitting Quote...' : 'Request Custom Quote'}
@@ -1012,9 +966,9 @@ export default function BookingPage() {
                 </div>
 
                 {totals.hasQuoteEligibleService && (
-                  <p className="text-[11px] sm:text-xs text-[#F3DA82]/80">
+                  <p className="text-[11px] sm:text-xs text-muted">
                     Custom event or advisory service included: you may pay online now OR tap{' '}
-                    <strong>Request Custom Quote</strong> for a tailored proposal from Chef Daniel
+                    <strong className="text-ink">Request Custom Quote</strong> for a tailored proposal from Chef Daniel
                     Evans.
                   </p>
                 )}
@@ -1022,25 +976,25 @@ export default function BookingPage() {
             )}
 
             {/* Wizard Navigation Footer */}
-            <div className="mt-6 sm:mt-8 flex items-center justify-between gap-3 border-t border-white/10 pt-5 sm:pt-6">
+            <div className="mt-6 sm:mt-8 flex items-center justify-between gap-3 border-t border-line pt-5 sm:pt-6">
               {step > 1 ? (
                 <button
                   type="button"
                   onClick={handleBack}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-white/20 px-4 py-2.5 sm:px-5 text-xs sm:text-sm text-white/80 hover:border-[#D4AF37] hover:text-white transition"
+                  className="btn-outline-gold min-h-[48px] inline-flex items-center gap-1.5 rounded-full px-5 py-2.5 text-xs sm:text-sm"
                 >
                   <ArrowLeft className="h-4 w-4" />
                   <span>Back</span>
                 </button>
               ) : (
-                <span className="text-xs text-white/45">Step 1 of 4</span>
+                <span className="text-xs text-muted">Step 1 of 4</span>
               )}
 
               {step < 4 && (
                 <button
                   type="button"
                   onClick={handleNext}
-                  className="btn-gold inline-flex items-center gap-2 rounded-full px-6 py-2.5 sm:px-7 sm:py-3 text-xs sm:text-sm"
+                  className="btn-gold min-h-[48px] inline-flex items-center gap-2 rounded-full px-6 py-2.5 sm:px-7 sm:py-3 text-xs sm:text-sm"
                 >
                   <span>Continue</span>
                   <ArrowRight className="h-4 w-4" />
@@ -1049,24 +1003,24 @@ export default function BookingPage() {
             </div>
           </div>
 
-          {/* Right Sticky Live Estimate Sidebar (Desktop lg+ compact) */}
-          <aside className="hidden lg:block lg:col-span-4 lg:sticky lg:top-24 rounded-2xl border border-[#D4AF37]/30 bg-[#141210] p-5 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between border-b border-white/10 pb-3">
+          {/* Right Sticky Live Estimate Sidebar */}
+          <aside className="hidden lg:block lg:col-span-4 lg:sticky lg:top-24 rounded-2xl border border-line bg-card p-5 space-y-4">
+            <div className="flex items-center justify-between border-b border-line pb-3">
               <div className="flex items-center gap-2">
-                <UtensilsCrossed className="h-4 w-4 text-[#D4AF37]" />
-                <h3 className="text-sm font-semibold text-white">Live Booking Summary</h3>
+                <UtensilsCrossed className="h-4 w-4 text-goldtext" />
+                <h3 className="text-sm font-semibold text-ink">Live Booking Summary</h3>
               </div>
-              <span className="text-xs font-mono text-[#D4AF37]">KES</span>
+              <span className="text-xs font-mono font-semibold text-goldtext">KES</span>
             </div>
 
             <div className="space-y-2 text-sm">
               {totals.serviceLineItems.length === 0 ? (
-                <p className="text-xs text-white/45 italic">No services selected yet.</p>
+                <p className="text-xs text-muted italic">No services selected yet.</p>
               ) : (
                 totals.serviceLineItems.map((item) => (
                   <div key={item.id} className="flex items-start justify-between gap-2">
-                    <span className="text-white/85 text-xs leading-snug">{item.name}</span>
-                    <span className="text-xs font-semibold text-[#F3DA82] shrink-0">
+                    <span className="text-ink text-xs leading-snug">{item.name}</span>
+                    <span className="text-xs font-semibold text-goldtext shrink-0 tabular-nums">
                       {formatKES(item.cost)}
                     </span>
                   </div>
@@ -1075,73 +1029,107 @@ export default function BookingPage() {
 
               {totals.extraLineItems.map((extra) => (
                 <div key={extra.id} className="flex items-start justify-between gap-2">
-                  <span className="text-white/60 text-xs leading-snug">+ {extra.name}</span>
-                  <span className="text-xs text-white/80 shrink-0">{formatKES(extra.cost)}</span>
+                  <span className="text-muted text-xs leading-snug">+ {extra.name}</span>
+                  <span className="text-xs text-ink shrink-0 tabular-nums">{formatKES(extra.cost)}</span>
                 </div>
               ))}
             </div>
 
-            <div className="space-y-1.5 rounded-xl bg-[#0A0A0A] p-3.5 text-xs text-white/70">
+            <div className="space-y-1.5 rounded-xl border border-line bg-bg p-3.5 text-xs text-muted">
               {draft.eventOccasion && (
                 <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 text-white/50">
-                    <Sparkles className="h-3.5 w-3.5 text-[#D4AF37]" /> Occasion
+                  <span className="inline-flex items-center gap-1.5">
+                    <Sparkles className="h-3.5 w-3.5 text-goldtext" /> Occasion
                   </span>
-                  <span className="font-medium text-[#F3DA82] truncate max-w-[160px]">
+                  <span className="font-medium text-goldtext truncate max-w-[160px]">
                     {draft.eventOccasion}
                   </span>
                 </div>
               )}
               <div className="flex items-center justify-between">
-                <span className="inline-flex items-center gap-1.5 text-white/50">
-                  <Calendar className="h-3.5 w-3.5 text-[#D4AF37]" /> Date
+                <span className="inline-flex items-center gap-1.5">
+                  <Calendar className="h-3.5 w-3.5 text-goldtext" /> Date
                 </span>
-                <span className="font-medium text-white">{draft.eventDate || 'Not set yet'}</span>
+                <span className="font-medium text-ink">{draft.eventDate || 'Not set yet'}</span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="inline-flex items-center gap-1.5 text-white/50">
-                  <Users className="h-3.5 w-3.5 text-[#D4AF37]" /> Guests
+                <span className="inline-flex items-center gap-1.5">
+                  <Users className="h-3.5 w-3.5 text-goldtext" /> Guests
                 </span>
-                <span className="font-medium text-white">{totals.guests}</span>
+                <span className="font-medium text-ink">{totals.guests}</span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="inline-flex items-center gap-1.5 text-white/50">
-                  <MapPin className="h-3.5 w-3.5 text-[#C8102E]" /> Venue
+                <span className="inline-flex items-center gap-1.5">
+                  <MapPin className="h-3.5 w-3.5 text-goldtext" /> Venue
                 </span>
-                <span className="font-medium text-white truncate max-w-[160px]">
+                <span className="font-medium text-ink truncate max-w-[160px]">
                   {draft.venue || 'Nairobi'}
                 </span>
               </div>
             </div>
 
-            <div className="border-t border-white/10 pt-3.5 space-y-1.5">
+            <div className="border-t border-line pt-3.5 space-y-1.5">
               <div className="flex items-baseline justify-between">
-                <span className="text-xs uppercase tracking-wider text-white/55">
+                <span className="text-xs uppercase tracking-wider text-muted">
                   Estimated Total
                 </span>
-                <span className="text-xl font-bold text-gold-gradient">
+                <span className="text-xl font-bold text-goldtext tabular-nums">
                   {formatKES(totals.totalAmount)}
                 </span>
               </div>
-              <div className="flex items-center justify-between text-xs text-white/65">
+              <div className="flex items-center justify-between text-xs text-muted">
                 <span>50% Deposit Option</span>
-                <span className="font-semibold text-[#F3DA82]">
+                <span className="font-semibold text-ink tabular-nums">
                   {formatKES(totals.depositAmount)}
                 </span>
               </div>
-              <div className="flex items-center justify-between text-[11px] text-white/45">
+              <div className="flex items-center justify-between text-[11px] text-muted">
                 <span>USD Equivalent (PayPal)</span>
                 <span>{formatUSDFromKES(totals.totalAmount)}</span>
               </div>
             </div>
 
-            <p className="text-[11px] text-white/45 leading-relaxed border-t border-white/10 pt-3">
+            <p className="text-[11px] text-muted leading-relaxed border-t border-line pt-3">
               Starting estimates in KES. Final menus can be tailored directly with Chef Daniel
               Evans after reservation.
             </p>
           </aside>
         </div>
       </div>
+
+      {/* Mobile Sticky Bottom Action Bar */}
+      {step < 4 && (
+        <div className="lg:hidden fixed inset-x-0 bottom-0 z-40 border-t border-line bg-card/95 backdrop-blur-md px-4 py-2.5 safe-bottom">
+          <div className="mx-auto flex max-w-lg items-center justify-between gap-2.5">
+            <div className="min-w-0">
+              <p className="text-[10px] uppercase tracking-wider text-muted">Estimate</p>
+              <p className="text-sm font-bold text-goldtext tabular-nums truncate">
+                {formatKES(totals.totalAmount)}
+              </p>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              {step > 1 && (
+                <button
+                  type="button"
+                  onClick={handleBack}
+                  className="btn-outline-gold min-h-[44px] inline-flex items-center gap-1 rounded-full px-4 py-2 text-xs font-medium"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" />
+                  <span>Back</span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={handleNext}
+                className="btn-gold min-h-[44px] inline-flex items-center gap-1.5 rounded-full px-5 py-2 text-xs font-semibold"
+              >
+                <span>Continue</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

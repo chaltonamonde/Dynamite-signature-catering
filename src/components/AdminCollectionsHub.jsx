@@ -252,16 +252,16 @@ export default function AdminCollectionsHub({
   return (
     <div className="mt-5 space-y-5">
       {/* Header Banner */}
-      <div className="rounded-2xl border border-[#D4AF37]/30 bg-gradient-to-br from-[#171410] via-[#13110E] to-[#110F0D] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="rounded-2xl border border-gold bg-card p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#D4AF37]">
+          <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-goldtext">
             <TrendingUp className="h-3.5 w-3.5" />
             <span>Master Financial Collections</span>
           </span>
-          <h2 className="mt-1 text-lg sm:text-xl font-semibold text-white">
+          <h2 className="mt-1 text-lg sm:text-xl font-semibold text-ink">
             Everything Dynamite Signature Collects
           </h2>
-          <p className="mt-0.5 text-xs text-white/60">
+          <p className="mt-0.5 text-xs text-muted">
             Combined verified revenue, pending payments, and balances across all Catering Services
             and Restaurant Food Sales.
           </p>
@@ -280,56 +280,56 @@ export default function AdminCollectionsHub({
 
       {/* 4 Financial Breakdown Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="rounded-2xl border border-emerald-500/35 bg-[#141210] p-4">
-          <div className="flex items-center justify-between text-[10px] uppercase tracking-wider text-white/55">
+        <div className="rounded-2xl border border-emerald-500/35 bg-card p-4">
+          <div className="flex items-center justify-between text-[10px] uppercase tracking-wider text-muted">
             <span>Grand Total Collected</span>
             <Wallet className="h-4 w-4 text-emerald-400" />
           </div>
           <p className="mt-2 text-lg sm:text-2xl font-bold tabular-nums text-emerald-300 leading-tight">
             {formatKES(summary.totalCollected)}
           </p>
-          <p className="mt-1 text-[11px] text-white/50">
+          <p className="mt-1 text-[11px] text-muted">
             Out of {formatKES(summary.totalBookedValue)} total value
           </p>
         </div>
 
-        <div className="rounded-2xl border border-[#D4AF37]/30 bg-[#141210] p-4">
-          <div className="flex items-center justify-between text-[10px] uppercase tracking-wider text-white/55">
+        <div className="rounded-2xl border border-gold bg-card p-4">
+          <div className="flex items-center justify-between text-[10px] uppercase tracking-wider text-muted">
             <span>Services Collected</span>
-            <Briefcase className="h-4 w-4 text-[#D4AF37]" />
+            <Briefcase className="h-4 w-4 text-goldtext" />
           </div>
-          <p className="mt-2 text-lg sm:text-2xl font-bold tabular-nums text-[#F3DA82] leading-tight">
+          <p className="mt-2 text-lg sm:text-2xl font-bold tabular-nums text-goldtext leading-tight">
             {formatKES(summary.serviceCollected)}
           </p>
-          <p className="mt-1 text-[11px] text-white/50">
+          <p className="mt-1 text-[11px] text-muted">
             {summary.serviceCount} {summary.serviceCount === 1 ? 'booking' : 'bookings'} &bull;{' '}
             {formatKES(summary.servicePending)} bal
           </p>
         </div>
 
-        <div className="rounded-2xl border border-sky-400/25 bg-[#141210] p-4">
-          <div className="flex items-center justify-between text-[10px] uppercase tracking-wider text-white/55">
+        <div className="rounded-2xl border border-sky-400/25 bg-card p-4">
+          <div className="flex items-center justify-between text-[10px] uppercase tracking-wider text-muted">
             <span>Foods Sold Collected</span>
             <UtensilsCrossed className="h-4 w-4 text-sky-300" />
           </div>
           <p className="mt-2 text-lg sm:text-2xl font-bold tabular-nums text-sky-200 leading-tight">
             {formatKES(summary.foodCollected)}
           </p>
-          <p className="mt-1 text-[11px] text-white/50">
+          <p className="mt-1 text-[11px] text-muted">
             {summary.foodCount} food {summary.foodCount === 1 ? 'order' : 'orders'} &bull;{' '}
             {formatKES(summary.foodPending)} pending
           </p>
         </div>
 
-        <div className="rounded-2xl border border-[#C8102E]/40 bg-[#141210] p-4">
-          <div className="flex items-center justify-between text-[10px] uppercase tracking-wider text-white/55">
+        <div className="rounded-2xl border border-ink bg-card p-4">
+          <div className="flex items-center justify-between text-[10px] uppercase tracking-wider text-muted">
             <span>Uncollected / Balances</span>
-            <Clock className="h-4 w-4 text-[#C8102E]" />
+            <Clock className="h-4 w-4 text-goldtext" />
           </div>
           <p className="mt-2 text-lg sm:text-2xl font-bold tabular-nums text-rose-200 leading-tight">
             {formatKES(summary.totalPending)}
           </p>
-          <p className="mt-1 text-[11px] text-white/50">
+          <p className="mt-1 text-[11px] text-muted">
             Event balances &amp; unpaid food orders
           </p>
         </div>
@@ -338,16 +338,16 @@ export default function AdminCollectionsHub({
       {/* Revenue Split & Payment Channels Row */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
         {/* Services vs Food Sales Revenue Split */}
-        <div className="rounded-2xl border border-white/10 bg-[#141210] p-4">
+        <div className="rounded-2xl border border-line bg-card p-4">
           <div className="flex items-center justify-between text-xs">
-            <span className="font-semibold text-white">Revenue Mix (Collected)</span>
-            <span className="text-[11px] text-white/55">
+            <span className="font-semibold text-ink">Revenue Mix (Collected)</span>
+            <span className="text-[11px] text-muted">
               {summary.totalCollected > 0
                 ? `${summary.serviceSharePct}% Services • ${100 - summary.serviceSharePct}% Foods`
                 : 'Awaiting first verified payment'}
             </span>
           </div>
-          <div className="mt-3 h-3 w-full overflow-hidden rounded-full bg-white/10 flex">
+          <div className="mt-3 h-3 w-full overflow-hidden rounded-full bg-bg flex">
             <div
               className="h-full bg-gold-gradient transition-all duration-500"
               style={{
@@ -362,11 +362,11 @@ export default function AdminCollectionsHub({
             />
           </div>
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs">
-            <span className="inline-flex items-center gap-1.5 text-white/75">
-              <span className="h-2.5 w-2.5 rounded-full bg-[#D4AF37]" />
-              Services: <strong className="text-[#F3DA82]">{formatKES(summary.serviceCollected)}</strong>
+            <span className="inline-flex items-center gap-1.5 text-muted">
+              <span className="h-2.5 w-2.5 rounded-full bg-gold/15" />
+              Services: <strong className="text-goldtext">{formatKES(summary.serviceCollected)}</strong>
             </span>
-            <span className="inline-flex items-center gap-1.5 text-white/75">
+            <span className="inline-flex items-center gap-1.5 text-muted">
               <span className="h-2.5 w-2.5 rounded-full bg-sky-400" />
               Foods Sold: <strong className="text-sky-200">{formatKES(summary.foodCollected)}</strong>
             </span>
@@ -374,17 +374,17 @@ export default function AdminCollectionsHub({
         </div>
 
         {/* Verified Payment Channels */}
-        <div className="rounded-2xl border border-white/10 bg-[#141210] p-4">
+        <div className="rounded-2xl border border-line bg-card p-4">
           <div className="flex items-center justify-between text-xs">
-            <span className="font-semibold text-white inline-flex items-center gap-1.5">
-              <CreditCard className="h-3.5 w-3.5 text-[#D4AF37]" />
+            <span className="font-semibold text-ink inline-flex items-center gap-1.5">
+              <CreditCard className="h-3.5 w-3.5 text-goldtext" />
               Collected by Payment Channel
             </span>
-            <span className="text-[11px] text-white/50">Verified payments</span>
+            <span className="text-[11px] text-muted">Verified payments</span>
           </div>
 
           {channelBreakdown.length === 0 ? (
-            <p className="mt-3 text-xs text-white/50">
+            <p className="mt-3 text-xs text-muted">
               Verified M-Pesa, Bank Transfer, PayPal, and Cash totals will appear here automatically.
             </p>
           ) : (
@@ -392,11 +392,11 @@ export default function AdminCollectionsHub({
               {channelBreakdown.map((ch) => (
                 <div
                   key={ch.channel}
-                  className="rounded-xl border border-white/10 bg-[#0A0A0A] px-3 py-2 flex items-center justify-between gap-2"
+                  className="rounded-xl border border-line bg-bg px-3 py-2 flex items-center justify-between gap-2"
                 >
                   <div className="min-w-0">
-                    <p className="text-[11px] font-medium text-white truncate">{ch.channel}</p>
-                    <p className="text-[10px] text-white/45">
+                    <p className="text-[11px] font-medium text-ink truncate">{ch.channel}</p>
+                    <p className="text-[10px] text-muted">
                       {ch.count} {ch.count === 1 ? 'payment' : 'payments'}
                     </p>
                   </div>
@@ -420,8 +420,8 @@ export default function AdminCollectionsHub({
               onClick={() => setFilter(f.id)}
               className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
                 filter === f.id
-                  ? 'bg-gold-gradient text-[#0A0A0A] font-semibold'
-                  : 'border border-white/15 bg-[#141210] text-white/70 hover:border-[#D4AF37]/50 hover:text-white'
+                  ? 'bg-gold-gradient text-ink font-semibold'
+                  : 'border border-line bg-card text-muted hover:border-gold hover:text-ink'
               }`}
             >
               {f.label}
@@ -430,7 +430,7 @@ export default function AdminCollectionsHub({
         </div>
 
         <div className="relative w-full lg:w-72">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-white/40" />
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted" />
           <input
             id="collections-ledger-search"
             type="search"
@@ -438,14 +438,14 @@ export default function AdminCollectionsHub({
             placeholder="Search ref, client, M-Pesa code..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full rounded-full border border-white/15 bg-[#141210] py-2 pl-9 pr-4 text-xs text-white placeholder:text-white/40 focus:border-[#D4AF37] focus:outline-none"
+            className="w-full rounded-full border border-line bg-card py-2 pl-9 pr-4 text-xs text-ink placeholder:text-muted focus:border-gold focus:outline-none"
           />
         </div>
       </div>
 
       {/* Unified Collections Ledger */}
       {filteredEntries.length === 0 ? (
-        <div className="rounded-2xl border border-white/10 bg-[#141210] py-12 px-4 text-center text-xs text-white/55">
+        <div className="rounded-2xl border border-line bg-card py-12 px-4 text-center text-xs text-muted">
           No company transactions match the current filter yet.
         </div>
       ) : (
@@ -455,46 +455,46 @@ export default function AdminCollectionsHub({
             {filteredEntries.map((row) => (
               <div
                 key={row.id}
-                className="rounded-2xl border border-white/10 bg-[#141210] p-4 space-y-2.5"
+                className="rounded-2xl border border-line bg-card p-4 space-y-2.5"
               >
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <span
                       className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
                         row.source === 'service'
-                          ? 'bg-[#D4AF37]/15 text-[#F3DA82] border border-[#D4AF37]/40'
+                          ? 'bg-gold/15 text-goldtext border border-gold'
                           : 'bg-sky-500/15 text-sky-200 border border-sky-400/35'
                       }`}
                     >
                       {row.sourceLabel}
                     </span>
-                    <span className="font-mono text-xs font-bold text-white">{row.ref}</span>
+                    <span className="font-mono text-xs font-bold text-ink">{row.ref}</span>
                   </div>
                   <StatusBadge status={row.status} size="sm" />
                 </div>
 
                 <div>
-                  <p className="text-sm font-semibold text-white">{row.customerName}</p>
-                  <p className="text-xs text-white/70 line-clamp-2">{row.summaryText}</p>
-                  <p className="mt-0.5 text-[11px] text-white/50">
+                  <p className="text-sm font-semibold text-ink">{row.customerName}</p>
+                  <p className="text-xs text-muted line-clamp-2">{row.summaryText}</p>
+                  <p className="mt-0.5 text-[11px] text-muted">
                     {row.paymentMethod}
                     {row.transactionRef ? ` • ${row.transactionRef}` : ''}
                   </p>
                 </div>
 
-                <div className="grid grid-cols-3 gap-2 rounded-xl border border-white/10 bg-[#0A0A0A] p-2.5 text-center">
+                <div className="grid grid-cols-3 gap-2 rounded-xl border border-line bg-bg p-2.5 text-center">
                   <div>
-                    <p className="text-[9px] uppercase text-white/45">Total</p>
-                    <p className="text-xs font-bold text-white">{formatKES(row.totalAmount)}</p>
+                    <p className="text-[9px] uppercase text-muted">Total</p>
+                    <p className="text-xs font-bold text-ink">{formatKES(row.totalAmount)}</p>
                   </div>
-                  <div className="border-x border-white/10">
-                    <p className="text-[9px] uppercase text-white/45">Collected</p>
+                  <div className="border-x border-line">
+                    <p className="text-[9px] uppercase text-muted">Collected</p>
                     <p className="text-xs font-bold text-emerald-300">
                       {formatKES(row.collectedAmount)}
                     </p>
                   </div>
                   <div>
-                    <p className="text-[9px] uppercase text-white/45">Balance</p>
+                    <p className="text-[9px] uppercase text-muted">Balance</p>
                     <p
                       className={`text-xs font-bold ${
                         row.balanceDue > 0 ? 'text-rose-300' : 'text-emerald-300'
@@ -510,7 +510,7 @@ export default function AdminCollectionsHub({
                     <button
                       type="button"
                       onClick={() => onInspectBooking?.(row.rawBooking)}
-                      className="flex-1 inline-flex items-center justify-center gap-1 rounded-full border border-white/15 bg-[#0A0A0A] px-3 py-1.5 text-xs text-white/80 hover:border-[#D4AF37]"
+                      className="flex-1 inline-flex items-center justify-center gap-1 rounded-full border border-line bg-bg px-3 py-1.5 text-xs text-ink hover:border-gold"
                     >
                       <Eye className="h-3.5 w-3.5" />
                       <span>Receipt</span>
@@ -537,11 +537,11 @@ export default function AdminCollectionsHub({
           </div>
 
           {/* Desktop Collections Ledger Table */}
-          <div className="hidden lg:block overflow-hidden rounded-2xl border border-white/10 bg-[#141210] shadow-xl">
+          <div className="hidden lg:block overflow-hidden rounded-2xl border border-line bg-card shadow-xl">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs border-collapse">
                 <thead>
-                  <tr className="border-b border-white/10 bg-[#0F0E0C] text-[10px] uppercase tracking-wider text-white/50">
+                  <tr className="border-b border-line bg-bg text-[10px] uppercase tracking-wider text-muted">
                     <th className="py-3 px-4">Type &amp; Ref</th>
                     <th className="py-3 px-3.5">Customer &amp; Details</th>
                     <th className="py-3 px-3.5">Payment Channel</th>
@@ -551,36 +551,36 @@ export default function AdminCollectionsHub({
                     <th className="py-3 px-4 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/10">
+                <tbody className="divide-y divide-line">
                   {filteredEntries.map((row) => (
-                    <tr key={row.id} className="hover:bg-white/[0.025] transition">
+                    <tr key={row.id} className="hover:bg-bg/[0.025] transition">
                       <td className="py-3 px-4 align-top whitespace-nowrap">
                         <span
                           className={`inline-block rounded-full px-2 py-0.5 text-[10px] font-semibold ${
                             row.source === 'service'
-                              ? 'bg-[#D4AF37]/15 text-[#F3DA82] border border-[#D4AF37]/40'
+                              ? 'bg-gold/15 text-goldtext border border-gold'
                               : 'bg-sky-500/15 text-sky-200 border border-sky-400/35'
                           }`}
                         >
                           {row.sourceLabel}
                         </span>
-                        <p className="mt-1 font-mono text-[11px] font-bold text-white">
+                        <p className="mt-1 font-mono text-[11px] font-bold text-ink">
                           {row.ref}
                         </p>
                       </td>
 
                       <td className="py-3 px-3.5 align-top max-w-[270px]">
-                        <p className="font-semibold text-white">{row.customerName}</p>
-                        <p className="text-[11px] text-white/75 line-clamp-1">{row.summaryText}</p>
+                        <p className="font-semibold text-ink">{row.customerName}</p>
+                        <p className="text-[11px] text-muted line-clamp-1">{row.summaryText}</p>
                         {row.subDetail && (
-                          <p className="text-[10px] text-white/45 line-clamp-1">{row.subDetail}</p>
+                          <p className="text-[10px] text-muted line-clamp-1">{row.subDetail}</p>
                         )}
                       </td>
 
                       <td className="py-3 px-3.5 align-top">
-                        <p className="text-white/90">{row.paymentMethod}</p>
+                        <p className="text-ink">{row.paymentMethod}</p>
                         {row.transactionRef && (
-                          <p className="font-mono text-[11px] text-[#D4AF37]">
+                          <p className="font-mono text-[11px] text-goldtext">
                             {row.transactionRef}
                           </p>
                         )}
@@ -590,7 +590,7 @@ export default function AdminCollectionsHub({
                         <p className="font-bold text-emerald-300">
                           {formatKES(row.collectedAmount)}
                         </p>
-                        <p className="text-[10px] text-white/45">
+                        <p className="text-[10px] text-muted">
                           of {formatKES(row.totalAmount)}
                         </p>
                       </td>
@@ -598,7 +598,7 @@ export default function AdminCollectionsHub({
                       <td className="py-3 px-3.5 align-top text-right tabular-nums whitespace-nowrap">
                         <p
                           className={`font-semibold ${
-                            row.balanceDue > 0 ? 'text-rose-300' : 'text-white/40'
+                            row.balanceDue > 0 ? 'text-rose-300' : 'text-muted'
                           }`}
                         >
                           {formatKES(row.balanceDue)}
@@ -615,7 +615,7 @@ export default function AdminCollectionsHub({
                             <button
                               type="button"
                               onClick={() => onInspectBooking?.(row.rawBooking)}
-                              className="inline-flex items-center gap-1 rounded-full border border-white/15 px-2.5 py-1 text-[11px] text-white/80 hover:border-[#D4AF37] hover:text-[#F3DA82] transition"
+                              className="inline-flex items-center gap-1 rounded-full border border-line px-2.5 py-1 text-[11px] text-ink hover:border-gold hover:text-goldtext transition"
                             >
                               <Eye className="h-3 w-3" />
                               <span>Receipt</span>

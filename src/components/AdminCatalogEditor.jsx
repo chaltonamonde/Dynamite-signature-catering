@@ -548,10 +548,10 @@ export default function AdminCatalogEditor({
       />
 
       {/* Sticky Action & Live Auto-Save Status Bar */}
-      <div className="sticky top-16 z-30 rounded-2xl border border-[#D4AF37]/30 bg-[#141210]/95 backdrop-blur-xl p-4 shadow-xl flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+      <div className="sticky top-16 z-30 rounded-2xl border border-gold bg-card backdrop-blur-xl p-4 shadow-xl flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <h2 className="text-base sm:text-lg font-semibold text-white">
+            <h2 className="text-base sm:text-lg font-semibold text-ink">
               {isMenu ? 'Restaurant Food Menu & Photos' : 'Catering Services & KES Pricing'}
             </h2>
             {saving ? (
@@ -570,7 +570,7 @@ export default function AdminCatalogEditor({
               </span>
             )}
           </div>
-          <p className="mt-0.5 text-xs text-white/60">
+          <p className="mt-0.5 text-xs text-muted">
             {isMenu
               ? 'Every price edit, photo upload, or new dish saves automatically to the live website.'
               : 'Every rate change, photo upload, or service edit saves automatically to the live website.'}
@@ -605,7 +605,7 @@ export default function AdminCatalogEditor({
             onClick={handleResetDefaults}
             disabled={resetting}
             title="Restore built-in defaults"
-            className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-[#0A0A0A] px-3 py-2 text-xs text-white/65 hover:border-rose-400/50 hover:text-rose-200 transition disabled:opacity-50"
+            className="inline-flex items-center gap-1 rounded-full border border-line bg-bg px-3 py-2 text-xs text-muted hover:border-rose-400/50 hover:text-rose-200 transition disabled:opacity-50"
           >
             <RotateCcw className={`h-3.5 w-3.5 ${resetting ? 'animate-spin' : ''}`} />
             <span className="hidden sm:inline">Reset</span>
@@ -619,12 +619,12 @@ export default function AdminCatalogEditor({
           role={feedback.type === 'error' ? 'alert' : 'status'}
           className={`flex items-center gap-2 rounded-2xl border p-3.5 text-xs ${
             feedback.type === 'error'
-              ? 'border-[#C8102E]/60 bg-[#C8102E]/15 text-rose-100'
+              ? 'border-ink bg-bg text-rose-100'
               : 'border-emerald-500/45 bg-emerald-500/12 text-emerald-200'
           }`}
         >
           {feedback.type === 'error' ? (
-            <AlertCircle className="h-4 w-4 shrink-0 text-[#C8102E]" />
+            <AlertCircle className="h-4 w-4 shrink-0 text-goldtext" />
           ) : (
             <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
           )}
@@ -642,8 +642,8 @@ export default function AdminCatalogEditor({
               onClick={() => setCategoryFilter(cat)}
               className={`shrink-0 rounded-full px-3 py-1.5 text-[11px] font-medium transition ${
                 categoryFilter === cat
-                  ? 'bg-gold-gradient text-[#0A0A0A] font-semibold'
-                  : 'border border-white/15 bg-[#141210] text-white/70 hover:border-[#D4AF37]/50 hover:text-white'
+                  ? 'bg-gold-gradient text-ink font-semibold'
+                  : 'border border-line bg-card text-muted hover:border-gold hover:text-ink'
               }`}
             >
               {cat}
@@ -652,7 +652,7 @@ export default function AdminCatalogEditor({
         </div>
 
         <div className="relative w-full sm:w-64">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-white/40" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted" />
           <input
             id={`cms-search-${mode}`}
             type="search"
@@ -660,7 +660,7 @@ export default function AdminCatalogEditor({
             placeholder={`Search ${isMenu ? 'meals' : 'services'}...`}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full rounded-full border border-white/15 bg-[#141210] py-2 pl-8 pr-3 text-xs text-white placeholder:text-white/40 focus:border-[#D4AF37] focus:outline-none"
+            className="w-full rounded-full border border-line bg-card py-2 pl-8 pr-3 text-xs text-ink placeholder:text-muted focus:border-gold focus:outline-none"
           />
         </div>
       </div>
@@ -674,10 +674,10 @@ export default function AdminCatalogEditor({
           return (
             <div
               key={item.id}
-              className="flex gap-3.5 rounded-2xl border border-white/10 bg-[#141210] p-3.5 transition hover:border-[#D4AF37]/40"
+              className="flex gap-3.5 rounded-2xl border border-line bg-card p-3.5 transition hover:border-gold"
             >
               {/* Photo Thumbnail with Instant Upload Overlay */}
-              <div className="relative h-24 w-24 sm:h-28 sm:w-28 shrink-0 overflow-hidden rounded-xl border border-white/10 bg-black group">
+              <div className="relative h-24 w-24 sm:h-28 sm:w-28 shrink-0 overflow-hidden rounded-xl border border-line bg-ink/75 group">
                 <SafeImage
                   src={item.image}
                   alt={item.name}
@@ -687,7 +687,7 @@ export default function AdminCatalogEditor({
                   type="button"
                   disabled={isUploadingThis}
                   onClick={() => triggerQuickUpload(item.id)}
-                  className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-black/65 text-[10px] font-semibold text-[#F3DA82] opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition backdrop-blur-[2px]"
+                  className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-ink/75 text-[10px] font-semibold text-goldtext opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition backdrop-blur-[2px]"
                 >
                   {isUploadingThis ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -703,10 +703,10 @@ export default function AdminCatalogEditor({
                 <div>
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#D4AF37]">
+                      <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-goldtext">
                         {item.category}
                       </span>
-                      <h3 className="text-sm font-semibold text-white leading-snug line-clamp-1">
+                      <h3 className="text-sm font-semibold text-ink leading-snug line-clamp-1">
                         {item.name}
                       </h3>
                     </div>
@@ -721,23 +721,23 @@ export default function AdminCatalogEditor({
                       }
                       className={`shrink-0 rounded-full p-1.5 border transition ${
                         item.featured
-                          ? 'border-[#D4AF37]/60 bg-[#D4AF37]/18 text-[#F3DA82]'
-                          : 'border-white/10 bg-[#0A0A0A] text-white/35 hover:text-white/75'
+                          ? 'border-gold bg-gold/15 text-goldtext'
+                          : 'border-line bg-bg text-muted hover:text-muted'
                       }`}
                     >
                       <Star className={`h-3.5 w-3.5 ${item.featured ? 'fill-current' : ''}`} />
                     </button>
                   </div>
 
-                  <p className="mt-1 text-[11px] text-white/60 line-clamp-2 leading-snug">
+                  <p className="mt-1 text-[11px] text-muted line-clamp-2 leading-snug">
                     {item.description}
                   </p>
                 </div>
 
                 {/* Inline KES Price Editor + Action Buttons */}
-                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-2">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-2">
                   <div className="flex items-center gap-1.5">
-                    <span className="text-[10px] font-semibold text-white/50">KES</span>
+                    <span className="text-[10px] font-semibold text-muted">KES</span>
                     <input
                       type="number"
                       min={0}
@@ -751,10 +751,10 @@ export default function AdminCatalogEditor({
                           e.currentTarget.blur();
                         }
                       }}
-                      className="w-24 rounded-lg border border-white/15 bg-[#0A0A0A] px-2.5 py-1 text-xs font-bold tabular-nums text-[#F3DA82] focus:border-[#D4AF37] focus:outline-none"
+                      className="w-24 rounded-lg border border-line bg-bg px-2.5 py-1 text-xs font-bold tabular-nums text-goldtext focus:border-gold focus:outline-none"
                     />
                     {!isMenu && (
-                      <span className="text-[10px] text-white/45">{item.unitLabel}</span>
+                      <span className="text-[10px] text-muted">{item.unitLabel}</span>
                     )}
                   </div>
 
@@ -769,7 +769,7 @@ export default function AdminCatalogEditor({
                           dietary: Array.isArray(item.dietary) ? [...item.dietary] : [],
                         });
                       }}
-                      className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-[#0A0A0A] px-2.5 py-1 text-[11px] text-white/80 hover:border-[#D4AF37] hover:text-[#F3DA82] transition"
+                      className="inline-flex items-center gap-1 rounded-full border border-line bg-bg px-2.5 py-1 text-[11px] text-ink hover:border-gold hover:text-goldtext transition"
                     >
                       <Edit3 className="h-3 w-3" />
                       <span>Edit</span>
@@ -779,7 +779,7 @@ export default function AdminCatalogEditor({
                       type="button"
                       onClick={() => handleDeleteItem(item.id, item.name)}
                       aria-label={`Delete ${item.name}`}
-                      className="rounded-full border border-rose-500/30 bg-rose-500/10 p-1.5 text-rose-300 hover:bg-rose-500 hover:text-white transition"
+                      className="rounded-full border border-rose-500/30 bg-rose-500/10 p-1.5 text-rose-300 hover:bg-rose-500 hover:text-ink transition"
                     >
                       <Trash2 className="h-3 w-3" />
                     </button>
@@ -800,20 +800,20 @@ export default function AdminCatalogEditor({
           aria-modal="true"
           aria-label={isCreatingNew ? 'Add New Item' : `Edit ${editingItem.name}`}
           onClick={() => setEditingItem(null)}
-          className="fixed inset-0 z-[70] flex items-center justify-center bg-black/85 p-3 sm:p-5 backdrop-blur-md"
+          className="fixed inset-0 z-[70] flex items-center justify-center bg-ink/75 p-3 sm:p-5 backdrop-blur-md"
         >
           <form
             onClick={(e) => e.stopPropagation()}
             onSubmit={handleApplyModalSave}
-            className="flex max-h-[92dvh] w-full max-w-xl flex-col overflow-hidden rounded-3xl border border-[#D4AF37]/45 bg-[#12100E] text-white shadow-2xl"
+            className="flex max-h-[92dvh] w-full max-w-xl flex-col overflow-hidden rounded-3xl border border-gold bg-card text-ink "
           >
             {/* Modal Header */}
-            <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
+            <div className="flex items-center justify-between border-b border-line px-5 py-4">
               <div>
-                <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#D4AF37]">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-goldtext">
                   {isMenu ? 'Restaurant Menu CMS' : 'Catering Service CMS'}
                 </p>
-                <h3 className="text-lg font-semibold text-white">
+                <h3 className="text-lg font-semibold text-ink">
                   {isCreatingNew
                     ? isMenu
                       ? 'Add New Meal'
@@ -825,7 +825,7 @@ export default function AdminCatalogEditor({
                 type="button"
                 onClick={() => setEditingItem(null)}
                 aria-label="Close editor"
-                className="flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white hover:border-[#D4AF37]"
+                className="flex h-8 w-8 items-center justify-center rounded-full border border-line bg-bg text-ink hover:border-gold"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -834,8 +834,8 @@ export default function AdminCatalogEditor({
             {/* Modal Body */}
             <div className="flex-1 overflow-y-auto px-5 py-4 space-y-4 text-xs">
               {/* Live Photo Preview + Upload Button */}
-              <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 rounded-2xl border border-white/10 bg-[#0A0A0A] p-3.5">
-                <div className="h-24 w-28 shrink-0 overflow-hidden rounded-xl border border-[#D4AF37]/35 bg-black">
+              <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 rounded-2xl border border-line bg-bg p-3.5">
+                <div className="h-24 w-28 shrink-0 overflow-hidden rounded-xl border border-gold bg-ink/75">
                   <SafeImage
                     src={editingItem.image}
                     alt={editingItem.name || 'Preview'}
@@ -843,7 +843,7 @@ export default function AdminCatalogEditor({
                   />
                 </div>
                 <div className="flex-1 space-y-2 w-full">
-                  <p className="font-semibold text-[#F3DA82]">
+                  <p className="font-semibold text-goldtext">
                     {isMenu ? 'Meal / Dish Photograph' : 'Service Cover Photograph'}
                   </p>
                   <label className="btn-outline-gold inline-flex cursor-pointer items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold">
@@ -878,7 +878,7 @@ export default function AdminCatalogEditor({
                     placeholder="/images/..."
                     value={editingItem.image || ''}
                     onChange={(e) => setEditingItem({ ...editingItem, image: e.target.value })}
-                    className="w-full rounded-lg border border-white/15 bg-[#141210] px-2.5 py-1.5 font-mono text-[11px] text-white/80 focus:border-[#D4AF37] focus:outline-none"
+                    className="w-full rounded-lg border border-line bg-card px-2.5 py-1.5 font-mono text-[11px] text-ink focus:border-gold focus:outline-none"
                   />
                 </div>
               </div>
@@ -888,7 +888,7 @@ export default function AdminCatalogEditor({
                 <div>
                   <label
                     htmlFor="cms-modal-name"
-                    className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.16em] text-[#D4AF37]"
+                    className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.16em] text-goldtext"
                   >
                     {isMenu ? 'Dish Name *' : 'Service Name *'}
                   </label>
@@ -899,14 +899,14 @@ export default function AdminCatalogEditor({
                     value={editingItem.name}
                     onChange={(e) => setEditingItem({ ...editingItem, name: e.target.value })}
                     placeholder={isMenu ? 'e.g., Swahili Coconut Prawns' : 'e.g., VIP Diplomatic Catering'}
-                    className="w-full rounded-xl border border-white/15 bg-[#0A0A0A] px-3 py-2.5 text-white focus:border-[#D4AF37] focus:outline-none"
+                    className="w-full rounded-xl border border-line bg-bg px-3 py-2.5 text-ink focus:border-gold focus:outline-none"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="cms-modal-category"
-                    className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.16em] text-[#D4AF37]"
+                    className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.16em] text-goldtext"
                   >
                     Category *
                   </label>
@@ -914,7 +914,7 @@ export default function AdminCatalogEditor({
                     id="cms-modal-category"
                     value={editingItem.category}
                     onChange={(e) => setEditingItem({ ...editingItem, category: e.target.value })}
-                    className="w-full rounded-xl border border-white/15 bg-[#0A0A0A] px-3 py-2.5 text-white focus:border-[#D4AF37] focus:outline-none"
+                    className="w-full rounded-xl border border-line bg-bg px-3 py-2.5 text-ink focus:border-gold focus:outline-none"
                   >
                     {(isMenu ? MENU_CATEGORIES.slice(1) : SERVICE_CATEGORIES).map((cat) => (
                       <option key={cat} value={cat}>
@@ -931,7 +931,7 @@ export default function AdminCatalogEditor({
                   <div>
                     <label
                       htmlFor="cms-modal-price"
-                      className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.16em] text-[#D4AF37]"
+                      className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.16em] text-goldtext"
                     >
                       Price (KES) *
                     </label>
@@ -942,13 +942,13 @@ export default function AdminCatalogEditor({
                       required
                       value={editingItem.price}
                       onChange={(e) => setEditingItem({ ...editingItem, price: e.target.value })}
-                      className="w-full rounded-xl border border-white/15 bg-[#0A0A0A] px-3 py-2.5 font-bold text-[#F3DA82] focus:border-[#D4AF37] focus:outline-none"
+                      className="w-full rounded-xl border border-line bg-bg px-3 py-2.5 font-bold text-goldtext focus:border-gold focus:outline-none"
                     />
                   </div>
                   <div>
                     <label
                       htmlFor="cms-modal-prep"
-                      className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.16em] text-white/60"
+                      className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.16em] text-muted"
                     >
                       Prep Time
                     </label>
@@ -958,13 +958,13 @@ export default function AdminCatalogEditor({
                       value={editingItem.prepTime || ''}
                       onChange={(e) => setEditingItem({ ...editingItem, prepTime: e.target.value })}
                       placeholder="20–30 min"
-                      className="w-full rounded-xl border border-white/15 bg-[#0A0A0A] px-3 py-2.5 text-white focus:border-[#D4AF37] focus:outline-none"
+                      className="w-full rounded-xl border border-line bg-bg px-3 py-2.5 text-ink focus:border-gold focus:outline-none"
                     />
                   </div>
                   <div className="col-span-2 sm:col-span-1">
                     <label
                       htmlFor="cms-modal-badge"
-                      className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.16em] text-white/60"
+                      className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.16em] text-muted"
                     >
                       Ribbon Badge
                     </label>
@@ -974,7 +974,7 @@ export default function AdminCatalogEditor({
                       value={editingItem.badge || ''}
                       onChange={(e) => setEditingItem({ ...editingItem, badge: e.target.value })}
                       placeholder="Chef's Signature"
-                      className="w-full rounded-xl border border-white/15 bg-[#0A0A0A] px-3 py-2.5 text-white focus:border-[#D4AF37] focus:outline-none"
+                      className="w-full rounded-xl border border-line bg-bg px-3 py-2.5 text-ink focus:border-gold focus:outline-none"
                     />
                   </div>
                 </div>
@@ -983,7 +983,7 @@ export default function AdminCatalogEditor({
                   <div>
                     <label
                       htmlFor="cms-modal-starting-price"
-                      className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.16em] text-[#D4AF37]"
+                      className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.16em] text-goldtext"
                     >
                       Starting KES *
                     </label>
@@ -996,13 +996,13 @@ export default function AdminCatalogEditor({
                       onChange={(e) =>
                         setEditingItem({ ...editingItem, startingPrice: e.target.value })
                       }
-                      className="w-full rounded-xl border border-white/15 bg-[#0A0A0A] px-3 py-2.5 font-bold text-[#F3DA82] focus:border-[#D4AF37] focus:outline-none"
+                      className="w-full rounded-xl border border-line bg-bg px-3 py-2.5 font-bold text-goldtext focus:border-gold focus:outline-none"
                     />
                   </div>
                   <div>
                     <label
                       htmlFor="cms-modal-pricing-model"
-                      className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.16em] text-white/60"
+                      className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.16em] text-muted"
                     >
                       Pricing Model
                     </label>
@@ -1016,7 +1016,7 @@ export default function AdminCatalogEditor({
                           unitLabel: e.target.value === 'package' ? 'per engagement' : 'per guest',
                         })
                       }
-                      className="w-full rounded-xl border border-white/15 bg-[#0A0A0A] px-2.5 py-2.5 text-white focus:border-[#D4AF37] focus:outline-none"
+                      className="w-full rounded-xl border border-line bg-bg px-2.5 py-2.5 text-ink focus:border-gold focus:outline-none"
                     >
                       <option value="per_guest">Per Guest</option>
                       <option value="package">Flat Package</option>
@@ -1025,7 +1025,7 @@ export default function AdminCatalogEditor({
                   <div>
                     <label
                       htmlFor="cms-modal-unit-label"
-                      className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.16em] text-white/60"
+                      className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.16em] text-muted"
                     >
                       Unit Label
                     </label>
@@ -1034,13 +1034,13 @@ export default function AdminCatalogEditor({
                       type="text"
                       value={editingItem.unitLabel || ''}
                       onChange={(e) => setEditingItem({ ...editingItem, unitLabel: e.target.value })}
-                      className="w-full rounded-xl border border-white/15 bg-[#0A0A0A] px-3 py-2.5 text-white focus:border-[#D4AF37] focus:outline-none"
+                      className="w-full rounded-xl border border-line bg-bg px-3 py-2.5 text-ink focus:border-gold focus:outline-none"
                     />
                   </div>
                   <div>
                     <label
                       htmlFor="cms-modal-min-guests"
-                      className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.16em] text-white/60"
+                      className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.16em] text-muted"
                     >
                       Min Guests
                     </label>
@@ -1050,7 +1050,7 @@ export default function AdminCatalogEditor({
                       min={1}
                       value={editingItem.minGuests || 1}
                       onChange={(e) => setEditingItem({ ...editingItem, minGuests: e.target.value })}
-                      className="w-full rounded-xl border border-white/15 bg-[#0A0A0A] px-3 py-2.5 text-white focus:border-[#D4AF37] focus:outline-none"
+                      className="w-full rounded-xl border border-line bg-bg px-3 py-2.5 text-ink focus:border-gold focus:outline-none"
                     />
                   </div>
                 </div>
@@ -1060,7 +1060,7 @@ export default function AdminCatalogEditor({
               <div>
                 <label
                   htmlFor="cms-modal-description"
-                  className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.16em] text-[#D4AF37]"
+                  className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.16em] text-goldtext"
                 >
                   Description
                 </label>
@@ -1070,7 +1070,7 @@ export default function AdminCatalogEditor({
                   value={editingItem.description || ''}
                   onChange={(e) => setEditingItem({ ...editingItem, description: e.target.value })}
                   placeholder="Describe flavours, presentation, and what makes it special..."
-                  className="w-full rounded-xl border border-white/15 bg-[#0A0A0A] px-3 py-2.5 text-white focus:border-[#D4AF37] focus:outline-none"
+                  className="w-full rounded-xl border border-line bg-bg px-3 py-2.5 text-ink focus:border-gold focus:outline-none"
                 />
               </div>
 
@@ -1078,7 +1078,7 @@ export default function AdminCatalogEditor({
               {isMenu ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-white/60">
+                    <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted">
                       Dietary Tags
                     </p>
                     <div className="flex flex-wrap gap-1.5">
@@ -1098,8 +1098,8 @@ export default function AdminCatalogEditor({
                             }
                             className={`rounded-full px-2.5 py-1 text-[11px] border transition ${
                               has
-                                ? 'border-[#D4AF37] bg-[#D4AF37]/18 text-[#F3DA82]'
-                                : 'border-white/15 bg-[#0A0A0A] text-white/60'
+                                ? 'border-gold bg-gold/15 text-goldtext'
+                                : 'border-line bg-bg text-muted'
                             }`}
                           >
                             {tag}
@@ -1112,7 +1112,7 @@ export default function AdminCatalogEditor({
                   <div>
                     <label
                       htmlFor="cms-modal-spice"
-                      className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.16em] text-white/60"
+                      className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.16em] text-muted"
                     >
                       Default Spice Level
                     </label>
@@ -1122,7 +1122,7 @@ export default function AdminCatalogEditor({
                       onChange={(e) =>
                         setEditingItem({ ...editingItem, defaultSpice: e.target.value })
                       }
-                      className="w-full rounded-xl border border-white/15 bg-[#0A0A0A] px-3 py-2 text-white focus:border-[#D4AF37] focus:outline-none"
+                      className="w-full rounded-xl border border-line bg-bg px-3 py-2 text-ink focus:border-gold focus:outline-none"
                     >
                       {RESTAURANT_CONFIG.spiceLevels.map((lvl) => (
                         <option key={lvl} value={lvl}>
@@ -1136,7 +1136,7 @@ export default function AdminCatalogEditor({
                 <div>
                   <label
                     htmlFor="cms-modal-highlights"
-                    className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.16em] text-white/60"
+                    className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.16em] text-muted"
                   >
                     Key Highlights (One per line)
                   </label>
@@ -1150,7 +1150,7 @@ export default function AdminCatalogEditor({
                         highlights: e.target.value.split('\n'),
                       })
                     }
-                    className="w-full rounded-xl border border-white/15 bg-[#0A0A0A] px-3 py-2 text-white focus:border-[#D4AF37] focus:outline-none"
+                    className="w-full rounded-xl border border-line bg-bg px-3 py-2 text-ink focus:border-gold focus:outline-none"
                   />
                 </div>
               )}
@@ -1158,17 +1158,17 @@ export default function AdminCatalogEditor({
               {/* Homepage Featured Toggle */}
               <label
                 htmlFor="cms-modal-featured"
-                className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-white/10 bg-[#0A0A0A] px-3.5 py-2.5"
+                className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-line bg-bg px-3.5 py-2.5"
               >
                 <input
                   id="cms-modal-featured"
                   type="checkbox"
                   checked={Boolean(editingItem.featured)}
                   onChange={(e) => setEditingItem({ ...editingItem, featured: e.target.checked })}
-                  className="h-4 w-4 accent-[#D4AF37]"
+                  className="h-4 w-4 accent-gold"
                 />
-                <Sparkles className="h-3.5 w-3.5 text-[#D4AF37]" />
-                <span className="text-white/85">
+                <Sparkles className="h-3.5 w-3.5 text-goldtext" />
+                <span className="text-ink">
                   {isMenu
                     ? 'Feature in the 6-dish Homepage Kitchen Grid'
                     : 'Feature in the Homepage Services Showcase'}
@@ -1177,15 +1177,15 @@ export default function AdminCatalogEditor({
             </div>
 
             {/* Modal Footer */}
-            <div className="flex items-center justify-between gap-3 border-t border-white/10 bg-[#0D0B09] px-5 py-3.5">
-              <span className="text-xs text-[#F3DA82] font-semibold">
+            <div className="flex items-center justify-between gap-3 border-t border-line bg-bg px-5 py-3.5">
+              <span className="text-xs text-goldtext font-semibold">
                 {formatKES(isMenu ? editingItem.price : editingItem.startingPrice)}
               </span>
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => setEditingItem(null)}
-                  className="rounded-full border border-white/15 px-4 py-2 text-xs text-white/75 hover:text-white"
+                  className="rounded-full border border-line px-4 py-2 text-xs text-muted hover:text-ink"
                 >
                   Cancel
                 </button>

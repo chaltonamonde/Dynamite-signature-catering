@@ -1,972 +1,822 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
-  Calendar,
+  Award,
+  CalendarCheck2,
+  ChefHat,
   Flame,
-  Menu,
   MessageCircle,
   Minus,
   Play,
   Plus,
+  ShieldCheck,
   ShoppingBag,
-  Trash2,
-  X,
+  Sparkles,
+  UtensilsCrossed,
 } from 'lucide-react';
-import { formatKES, getWhatsAppUrl } from '../config/config';
+import { SITE_CONFIG, formatKES, getWhatsAppUrl } from '../config/config';
 import { useBooking } from '../context/bookingHelpers';
 import { useCart } from '../context/cartHelpers';
+import { useCatalog } from '../context/catalogHelpers';
+import SectionHeading from '../components/SectionHeading';
+import Reveal from '../components/Reveal';
+import TestimonialsSlider from '../components/TestimonialsSlider';
+import FaqAccordion from '../components/FaqAccordion';
+import LightboxModal from '../components/LightboxModal';
+import SafeImage from '../components/SafeImage';
+import FounderCrestCard from '../components/FounderCrestCard';
+import ChefLiveShowcase from '../components/ChefLiveShowcase';
+import PackageEstimator from '../components/PackageEstimator';
 
-const INTRO_SESSION_KEY = 'dsc_home_intro_seen_v1';
-
-const DUST_PARTICLES = [
-  { id: 'd1', left: '14%', bottom: '18%', size: 4, dur: '11s', delay: '0s' },
-  { id: 'd2', left: '28%', bottom: '28%', size: 3, dur: '13s', delay: '2.1s' },
-  { id: 'd3', left: '52%', bottom: '12%', size: 4, dur: '10s', delay: '1.2s' },
-  { id: 'd4', left: '68%', bottom: '32%', size: 3, dur: '12.5s', delay: '3.4s' },
-  { id: 'd5', left: '84%', bottom: '22%', size: 4, dur: '11.5s', delay: '0.8s' },
-  { id: 'd6', left: '91%', bottom: '40%', size: 3, dur: '14s', delay: '4.2s' },
-];
-
-const BOKEH_DOTS = [
-  { id: 'b1', top: '12%', left: '8%', size: 120, dur: '6.5s', delay: '0s' },
-  { id: 'b2', top: '24%', right: '10%', size: 150, dur: '8s', delay: '1.4s' },
-  { id: 'b3', bottom: '24%', left: '22%', size: 135, dur: '7.2s', delay: '0.7s' },
-  { id: 'b4', bottom: '14%', right: '18%', size: 160, dur: '8.8s', delay: '2.2s' },
-];
-
-const ARCH_SLIDES = [
+const WHY_CHOOSE_US = [
   {
-    src: '/images/plated-croquettes-greens.webp',
-    alt: 'Artisanal plated dining course crafted by Dynamite Signature Catering',
-    label: 'Plated Fine Dining',
+    icon: ChefHat,
+    title: 'Chef-Led Mastery',
+    shortDesc: 'Every menu authored and led personally by Chef Daniel Evans.',
+    description:
+      'Every menu is personally authored and overseen by Chef Daniel Evans and a disciplined brigade trained in five-star hospitality.',
   },
   {
-    src: '/images/services/service-bbq.webp',
-    alt: 'Live-fire acacia charcoal BBQ kitchen station in Nairobi',
-    label: 'Live-Fire BBQ',
+    icon: Flame,
+    title: 'Live-Fire & Freshness',
+    shortDesc: 'Open-flame steaks, gourmet nyama choma & fresh Kenyan produce.',
+    description:
+      'From open-flame prime cuts and gourmet nyama choma to coastal seafood infusions, we cook with bold aroma and peak Kenyan produce.',
   },
   {
-    src: '/images/services/service-wedding.webp',
-    alt: 'Luxury corporate and wedding banquet table setting',
-    label: 'Corporate & Weddings',
-  },
-];
-
-const EVENT_TYPES = [
-  { id: 'wedding', label: 'Wedding', serviceId: 'wedding-catering' },
-  { id: 'corporate', label: 'Corporate', serviceId: 'corporate-catering' },
-  { id: 'bbq', label: 'BBQ', serviceId: 'outdoor-bbq' },
-  { id: 'private-chef', label: 'Private chef', serviceId: 'private-chef' },
-];
-
-const LIVE_REELS = [
-  {
-    id: 'banquet',
-    title: 'Banquet Service Showcase',
-    caption: 'Gleaming gold-trimmed chafers, hot carvings & white-glove setup',
-    videoSrc: '/videos/banquet-buffet-showcase.mp4',
-    posterSrc: '/images/banquet-buffet-poster.webp',
+    icon: Award,
+    title: 'White-Glove Service',
+    shortDesc: 'Punctual setup, gleaming gold tables & uniformed stewards.',
+    description:
+      'Punctual setup, gleaming gold-trimmed presentation, uniformed stewards, and calm event flow from first canapé to final espresso.',
   },
   {
-    id: 'live-fire',
-    title: 'Live Culinary Station',
-    caption: 'Fresh aromatics, high-heat flair & plated service for guests',
-    videoSrc: '/videos/chef-daniel-live-cooking.mp4',
-    posterSrc: '/images/chef-daniel-live-poster.webp',
+    icon: ShieldCheck,
+    title: 'Clear KES Pricing',
+    shortDesc: '50% deposit or full pay via M-Pesa, PayPal & Bank Transfer.',
+    description:
+      'Clear per-guest & package estimates with flexible 50% deposit options via M-Pesa STK Push, Till Number, PayPal, or Bank Transfer.',
   },
 ];
-
-const MARQUEE_ITEMS = ['Weddings', 'Corporate dining', 'Live-fire BBQ', 'Private chefs'];
-
-const DRAWER_NAV_LINKS = [
-  { to: '/booking', label: 'Reserve Event Date' },
-  { to: '/services', label: 'Catering Services' },
-  { to: '/order', label: 'Order Food Online' },
-  { to: '/gallery', label: 'Event Gallery' },
-  { to: '/about', label: 'Our House' },
-  { to: '/contact', label: 'Concierge & Contact' },
-  { to: '/track', label: 'Track Order or Booking' },
-];
-
-function getTodayIso() {
-  const now = new Date();
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, '0');
-  const d = String(now.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
-}
 
 export default function HomePage() {
   const navigate = useNavigate();
-  const { updateDraft } = useBooking();
-  const { items, totals, updateQuantity, removeItem, cartBumpCount, openCheckoutDrawer } =
-    useCart();
-
-  // Intro curtain runs at most once per session and never when reduced-motion is preferred
-  const [showIntro, setShowIntro] = useState(() => {
+  const { preselectService } = useBooking();
+  const { addItem, quickDecrementDish, getDishCount, openDrawer, totals: cartTotals } = useCart();
+  const { services: liveServices, menuItems: liveMenuItems } = useCatalog();
+  const [lightboxIdx, setLightboxIdx] = useState(null);
+  const [storyExpanded, setStoryExpanded] = useState(false);
+  const [showAllDishesMobile, setShowAllDishesMobile] = useState(false);
+  const [expandedDishIds, setExpandedDishIds] = useState({});
+  const [showAllGalleryMobile, setShowAllGalleryMobile] = useState(false);
+  const [allowHeroVideo, setAllowHeroVideo] = useState(() => {
     if (typeof window === 'undefined') return false;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reducedMotion) return false;
-    try {
-      return !window.sessionStorage.getItem(INTRO_SESSION_KEY);
-    } catch {
-      return false;
-    }
+    const saveData = Boolean(navigator.connection?.saveData);
+    return !reducedMotion && !saveData && window.innerWidth >= 640;
   });
 
-  const [archIdx, setArchIdx] = useState(0);
-  const [miniCartOpen, setMiniCartOpen] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [liveModalOpen, setLiveModalOpen] = useState(false);
-  const [activeReelIdx, setActiveReelIdx] = useState(0);
-  const [cartTapCount, setCartTapCount] = useState(0);
-
-  // Reserve Your Date card state
-  const [selectedEventId, setSelectedEventId] = useState('corporate');
-  const [eventDate, setEventDate] = useState('');
-  const [guests, setGuests] = useState(50);
-  const [dateError, setDateError] = useState('');
-
-  const dateInputRef = useRef(null);
-  const miniCartWrapRef = useRef(null);
-  const todayIso = getTodayIso();
-
-  // Dismiss intro curtain after 1.6s and record session view
-  useEffect(() => {
-    if (!showIntro) return undefined;
-    try {
-      window.sessionStorage.setItem(INTRO_SESSION_KEY, '1');
-    } catch {
-      // Ignore storage restrictions
-    }
-    const timer = window.setTimeout(() => setShowIntro(false), 1650);
-    return () => window.clearTimeout(timer);
-  }, [showIntro]);
-
-  // Cross-fade arch slideshow every 5 seconds (disabled under prefers-reduced-motion)
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reducedMotion) return undefined;
-    const interval = window.setInterval(() => {
-      setArchIdx((prev) => (prev + 1) % ARCH_SLIDES.length);
-    }, 5000);
-    return () => window.clearInterval(interval);
+    const onResize = () => {
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const saveData = Boolean(navigator.connection?.saveData);
+      setAllowHeroVideo(!reducedMotion && !saveData && window.innerWidth >= 640);
+    };
+    window.addEventListener('resize', onResize, { passive: true });
+    return () => window.removeEventListener('resize', onResize);
   }, []);
 
-  // Close mini cart on outside tap or Escape
-  useEffect(() => {
-    if (!miniCartOpen) return undefined;
-    const handlePointerDown = (e) => {
-      if (miniCartWrapRef.current && !miniCartWrapRef.current.contains(e.target)) {
-        setMiniCartOpen(false);
-      }
-    };
-    const handleKeyDown = (e) => {
-      if (e.key === 'Escape') setMiniCartOpen(false);
-    };
-    window.addEventListener('pointerdown', handlePointerDown);
-    window.addEventListener('keydown', handleKeyDown);
-    return () => {
-      window.removeEventListener('pointerdown', handlePointerDown);
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [miniCartOpen]);
+  const heroVideoSrc =
+    SITE_CONFIG.images.hero.videoUrl || SITE_CONFIG.images.about.banquetShowcaseVideo;
+  const heroPosterSrc = '/images/signature-arancini-hero.webp';
 
-  // Close menu drawer or live video modal on Escape
-  useEffect(() => {
-    if (!menuOpen && !liveModalOpen) return undefined;
-    const handleKeyDown = (e) => {
-      if (e.key === 'Escape') {
-        setMenuOpen(false);
-        setLiveModalOpen(false);
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [menuOpen, liveModalOpen]);
+  const featuredServices = liveServices.slice(0, 4);
+  const featuredGallery = SITE_CONFIG.gallery.slice(0, 6);
+  const featuredDishes = (
+    liveMenuItems.filter((dish) => dish.featured).length > 0
+      ? liveMenuItems.filter((dish) => dish.featured)
+      : liveMenuItems
+  ).slice(0, 6);
 
-  const handleToggleCart = () => {
-    setCartTapCount((c) => c + 1);
-    setMenuOpen(false);
-    setMiniCartOpen((open) => !open);
+  const handleBookService = (serviceId) => {
+    preselectService(serviceId);
+    navigate('/booking');
   };
-
-  const handleCheckoutFromMiniCart = () => {
-    setMiniCartOpen(false);
-    if (items.length === 0) {
-      navigate('/order');
-      return;
-    }
-    openCheckoutDrawer();
-  };
-
-  const handleAdjustGuests = (delta) => {
-    setGuests((prev) => Math.min(1000, Math.max(10, prev + delta)));
-  };
-
-  const handleBookNow = (e) => {
-    e.preventDefault();
-    if (!eventDate) {
-      setDateError('Please choose your preferred event date to continue.');
-      dateInputRef.current?.focus();
-      return;
-    }
-    setDateError('');
-    const chosen = EVENT_TYPES.find((item) => item.id === selectedEventId) || EVENT_TYPES[1];
-    updateDraft({
-      selectedServiceIds: [chosen.serviceId],
-      eventOccasion: chosen.label,
-      eventDate,
-      guests,
-    });
-    const params = new URLSearchParams({
-      type: chosen.id,
-      service: chosen.serviceId,
-      date: eventDate,
-      guests: String(guests),
-    });
-    navigate(`/booking?${params.toString()}`);
-  };
-
-  const badgeAnimKey = `${cartBumpCount}-${cartTapCount}`;
-  const shouldPopBadge = cartBumpCount > 0 || cartTapCount > 0;
-  const whatsappHref = getWhatsAppUrl(
-    'Hello Dynamite Signature Catering & Culinary Experiences, I would like to reserve a date for an upcoming event.'
-  );
-  const currentReel = LIVE_REELS[activeReelIdx] || LIVE_REELS[0];
 
   return (
-    <div className="relative min-h-[100dvh] w-full overflow-x-hidden bg-[#FAF5EC] text-[#2A2118] flex flex-col justify-between">
+    <div className="bg-bg text-ink">
       {/* =====================================================================
-          1. FULL-PAGE BACKGROUND IMAGE + CREAM WASH + GOLD BOKEH
+          1. LIVE CORPORATE HERO (LIGHT OVERLAY OVER LIVE VIDEO / POSTER)
          ===================================================================== */}
-      <div
-        aria-hidden="true"
-        className="fixed inset-0 z-0 pointer-events-none overflow-hidden"
-        style={{
-          background: 'linear-gradient(155deg, #FAF5EC 0%, #F1E3C6 52%, #E5CE9A 100%)',
-        }}
-      >
-        <img
-          src="/images/signature-arancini-hero.webp"
-          alt=""
-          width={1600}
-          height={2400}
-          fetchPriority="high"
-          className="h-full w-full object-cover blur-[2px] opacity-90 home-bg-kenburns"
-        />
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              'linear-gradient(180deg, rgba(250, 245, 236, 0.30) 0%, rgba(250, 245, 236, 0.62) 48%, rgba(250, 245, 236, 0.82) 100%)',
-          }}
-        />
-        {BOKEH_DOTS.map((dot) => (
-          <span
-            key={dot.id}
-            className="home-bokeh-dot absolute rounded-full blur-2xl"
-            style={{
-              top: dot.top,
-              bottom: dot.bottom,
-              left: dot.left,
-              right: dot.right,
-              width: dot.size,
-              height: dot.size,
-              background: 'radial-gradient(circle, rgba(212,166,58,0.48) 0%, transparent 72%)',
-              '--bokeh-dur': dot.dur,
-              '--bokeh-delay': dot.delay,
-            }}
-          />
-        ))}
-      </div>
+      <section className="relative isolate flex items-center overflow-hidden border-b border-line bg-bg min-h-[58vh] max-h-[80vh] sm:max-h-none sm:min-h-[540px] lg:min-h-[600px] py-8 sm:py-16 lg:py-20">
+        {/* Background Media Layer */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0">
+          {allowHeroVideo && heroVideoSrc ? (
+            <video
+              autoPlay
+              loop
+              muted
+              playsInline
+              preload="metadata"
+              poster={heroPosterSrc}
+              className="h-full w-full object-cover"
+            >
+              <source src={heroVideoSrc} type="video/mp4" />
+            </video>
+          ) : (
+            <img
+              src={heroPosterSrc}
+              alt=""
+              fetchPriority="high"
+              className="h-full w-full object-cover"
+            />
+          )}
+        </div>
 
-      {/* =====================================================================
-          2. INTRO CURTAIN (shown once per session, skipped in reduced-motion)
-         ===================================================================== */}
-      {showIntro && (
+        {/* Soft White-to-Ivory Light Overlay (65% to 78% opacity) for WCAG AA --ink Readability */}
         <div
           aria-hidden="true"
-          className="home-curtain fixed inset-0 z-[90] flex flex-col items-center justify-center bg-[#FAF5EC] px-6 text-center pointer-events-none"
-        >
-          <span className="font-display text-2xl sm:text-3xl font-semibold tracking-[0.28em] text-[#2A2118]">
-            DYNAMITE
-          </span>
-          <span className="home-curtain-line mt-3 block h-[1px] w-36 bg-[#D4A63A]" />
-          <span className="mt-3 text-[10px] font-semibold uppercase tracking-[0.28em] text-[#8A6A1F]">
-            SIGNATURE CATERING &amp; CULINARY EXPERIENCES
-          </span>
-        </div>
-      )}
+          className="pointer-events-none absolute inset-0 z-[1]"
+          style={{
+            background:
+              'linear-gradient(to bottom, color-mix(in srgb, var(--card) 74%, transparent) 0%, color-mix(in srgb, var(--bg) 65%, transparent) 52%, color-mix(in srgb, var(--bg) 78%, transparent) 100%)',
+          }}
+        />
 
-      {/* =====================================================================
-          3. GOLD FRAME & FLOATING GOLD DUST PARTICLES
-         ===================================================================== */}
-      <div
-        aria-hidden="true"
-        className="fixed inset-2 sm:inset-3 z-[5] pointer-events-none rounded-[20px] border-[0.5px] border-[#D4A63A]/60 overflow-hidden"
-      >
-        {DUST_PARTICLES.map((p) => (
-          <span
-            key={p.id}
-            className="home-dust-particle absolute rounded-full bg-[#D4A63A]"
-            style={{
-              left: p.left,
-              bottom: p.bottom,
-              width: p.size,
-              height: p.size,
-              '--dust-dur': p.dur,
-              '--dust-delay': p.delay,
-            }}
-          />
-        ))}
-      </div>
-
-      {/* =====================================================================
-          4. HEADER (1.0s reveal)
-         ===================================================================== */}
-      <header
-        className="home-reveal relative z-40 mx-auto flex w-full max-w-[1200px] items-center justify-between px-4 pt-4 pb-2 sm:px-6 lg:px-8"
-        style={{ '--reveal-delay': '1.0s' }}
-      >
-        {/* Left Brand Monogram & Name */}
-        <Link
-          to="/"
-          aria-label="Dynamite Signature Catering & Culinary Experiences Home"
-          className="inline-flex items-center gap-2.5 rounded-full bg-[rgba(255,255,255,0.72)] pr-3.5 pl-1 py-1 backdrop-blur-md border border-[#E6D9BC]/90 shadow-xs"
-        >
-          <span className="flex h-9 w-9 items-center justify-center rounded-full border border-[#D4A63A] bg-[rgba(255,255,255,0.92)] font-display text-base font-bold text-[#2A2118]">
-            D
-          </span>
-          <span className="flex flex-col leading-none">
-            <span className="font-display text-sm font-semibold tracking-[0.22em] text-[#2A2118]">
-              DYNAMITE
+        {/* Hero Foreground Content */}
+        <div className="relative z-10 mx-auto max-w-5xl px-4 text-center sm:px-6 lg:px-8">
+          <div className="inline-flex items-center gap-2 rounded-full border border-line bg-card/90 px-4 py-1.5 backdrop-blur-sm">
+            <Flame className="h-3.5 w-3.5 shrink-0 text-goldtext" />
+            <span className="text-[11px] font-semibold tracking-[0.16em] text-goldtext uppercase">
+              Nairobi&rsquo;s Luxury Culinary House
             </span>
-            <span className="mt-1 text-[8px] font-semibold uppercase tracking-[0.22em] text-[#8A6A1F]">
-              SIGNATURE CATERING
-            </span>
-          </span>
-        </Link>
+          </div>
 
-        {/* Right Frosted Controls & Mini Cart Dropdown */}
-        <div ref={miniCartWrapRef} className="relative flex items-center gap-2">
-          <button
-            type="button"
-            onClick={handleToggleCart}
-            aria-label={`Open shopping bag (${totals.totalItemCount} items)`}
-            aria-expanded={miniCartOpen}
-            className="relative flex h-10 w-10 items-center justify-center rounded-full border border-[#E6D9BC] bg-[rgba(255,255,255,0.85)] text-[#2A2118] backdrop-blur-md shadow-xs transition hover:border-[#D4A63A]"
-          >
-            <ShoppingBag className="h-4 w-4" aria-hidden="true" />
-            <span
-              key={badgeAnimKey}
-              className={`absolute -top-1 -right-1 flex min-w-[18px] h-[18px] items-center justify-center rounded-full border border-white bg-[#D4A63A] px-1 text-[10px] font-bold text-[#2A2118] tabular-nums ${
-                shouldPopBadge ? 'home-badge-pop' : ''
-              }`}
+          <h1 className="mt-4 sm:mt-5 text-[28px] sm:text-5xl lg:text-[56px] font-semibold leading-[1.1] tracking-tight text-ink">
+            Exceptional Food.{' '}
+            <span className="block sm:inline text-goldtext italic">
+              Explosive Experiences.
+            </span>
+          </h1>
+
+          <p className="mx-auto mt-3 sm:mt-5 max-w-xl sm:max-w-2xl text-sm sm:text-base lg:text-lg leading-relaxed text-ink/90 font-normal">
+            Bespoke wedding banquets, executive corporate dining, live-fire BBQ, private chefs, and{' '}
+            <span className="text-ink font-semibold">
+              custom event hosting tailored to your own needs
+            </span>{' '}
+            — crafted by{' '}
+            <span className="text-goldtext font-semibold">{SITE_CONFIG.brand.founderName}</span> in
+            Nairobi, Kenya.
+          </p>
+
+          <div className="mt-5 sm:mt-8 flex flex-col sm:flex-row items-center justify-center gap-2.5 sm:gap-4">
+            <Link
+              to="/booking"
+              className="btn-gold w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center gap-2.5 rounded-full px-7 py-3 text-sm sm:text-base"
             >
-              {totals.totalItemCount}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              setMiniCartOpen(false);
-              setMenuOpen(true);
-            }}
-            aria-label="Open navigation menu"
-            aria-expanded={menuOpen}
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-[#E6D9BC] bg-[rgba(255,255,255,0.85)] text-[#2A2118] backdrop-blur-md shadow-xs transition hover:border-[#D4A63A]"
-          >
-            <Menu className="h-4 w-4" aria-hidden="true" />
-          </button>
-
-          {/* Mini Cart Dropdown Panel */}
-          {miniCartOpen && (
-            <div
-              role="dialog"
-              aria-label="Mini shopping bag"
-              className="animate-cinema-zoom absolute top-12 right-0 z-50 w-[min(320px,calc(100vw-2rem))] rounded-2xl border border-[#D4A63A] bg-white p-4 text-[#2A2118] shadow-[0_20px_48px_-14px_rgba(42,33,24,0.28)]"
+              <CalendarCheck2 className="h-4 w-4" />
+              <span>Book Now</span>
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+            <Link
+              to="/order"
+              className="btn-outline-gold w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center gap-2.5 rounded-full px-7 py-3 text-sm sm:text-base font-medium"
             >
-              <div className="flex items-center justify-between border-b border-[#E6D9BC] pb-2.5">
-                <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#8A6A1F]">
-                  Your Culinary Bag
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setMiniCartOpen(false)}
-                  aria-label="Close mini cart"
-                  className="flex h-7 w-7 items-center justify-center rounded-full text-[#4A3D2C] hover:bg-[#FAF5EC] hover:text-[#2A2118]"
-                >
-                  <X className="h-4 w-4" aria-hidden="true" />
-                </button>
-              </div>
+              <UtensilsCrossed className="h-4 w-4 text-goldtext" />
+              <span>Order Food Online</span>
+            </Link>
+          </div>
 
-              {items.length === 0 ? (
-                <div className="py-6 text-center">
-                  <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full border border-[#E6D9BC] bg-[#FAF5EC] text-[#8A6A1F]">
-                    <ShoppingBag className="h-5 w-5" aria-hidden="true" />
-                  </div>
-                  <p className="mt-3 font-display text-base font-semibold text-[#2A2118]">
-                    Your bag is empty
-                  </p>
-                  <p className="mt-1 text-xs text-[#4A3D2C]">
-                    Explore chef-prepared gourmet platters &amp; corporate trays in Nairobi.
-                  </p>
-                  <Link
-                    to="/order"
-                    onClick={() => setMiniCartOpen(false)}
-                    className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-[#D4A63A] px-5 py-2.5 text-xs font-semibold text-[#2A2118] transition hover:brightness-95"
-                  >
-                    <span>Order Food Online</span>
-                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                  </Link>
-                </div>
-              ) : (
-                <>
-                  <ul className="max-h-56 divide-y divide-[#E6D9BC]/70 overflow-y-auto py-1">
-                    {items.map((item) => (
-                      <li key={item.cartKey} className="flex items-center gap-2.5 py-2.5">
-                        <img
-                          src={item.dish.image}
-                          alt={item.dish.name}
-                          width={44}
-                          height={44}
-                          loading="lazy"
-                          className="h-11 w-11 shrink-0 rounded-lg border border-[#E6D9BC] object-cover"
-                        />
-                        <div className="min-w-0 flex-1">
-                          <p className="truncate text-xs font-semibold text-[#2A2118]">
-                            {item.dish.name}
-                          </p>
-                          <p className="text-[11px] text-[#4A3D2C] tabular-nums">
-                            {formatKES(item.lineTotal)}
-                          </p>
-                        </div>
-                        <div className="flex items-center gap-1 rounded-full border border-[#E6D9BC] bg-[#FAF5EC] px-1 py-0.5">
-                          <button
-                            type="button"
-                            onClick={() => updateQuantity(item.cartKey, -1)}
-                            aria-label={`Decrease quantity of ${item.dish.name}`}
-                            className="flex h-6 w-6 items-center justify-center rounded-full text-[#2A2118] hover:bg-white"
-                          >
-                            <Minus className="h-3 w-3" aria-hidden="true" />
-                          </button>
-                          <span className="min-w-[16px] text-center text-xs font-semibold tabular-nums">
-                            {item.quantity}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => updateQuantity(item.cartKey, 1)}
-                            aria-label={`Increase quantity of ${item.dish.name}`}
-                            className="flex h-6 w-6 items-center justify-center rounded-full text-[#2A2118] hover:bg-white"
-                          >
-                            <Plus className="h-3 w-3" aria-hidden="true" />
-                          </button>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => removeItem(item.cartKey)}
-                          aria-label={`Remove ${item.dish.name}`}
-                          className="p-1 text-[#4A3D2C] hover:text-[#2A2118]"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-
-                  <div className="mt-2 border-t border-[#E6D9BC] pt-3">
-                    <div className="flex items-center justify-between text-xs font-semibold">
-                      <span className="uppercase tracking-[0.14em] text-[#4A3D2C]">Subtotal</span>
-                      <span className="font-display text-base font-bold text-[#2A2118] tabular-nums">
-                        {formatKES(totals.subtotal)}
-                      </span>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={handleCheckoutFromMiniCart}
-                      className="mt-3 flex w-full items-center justify-center gap-2 rounded-full bg-[#D4A63A] py-2.5 text-xs font-semibold uppercase tracking-[0.18em] text-[#2A2118] transition hover:brightness-95"
-                    >
-                      <span>CHECKOUT</span>
-                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                    </button>
-                    <p className="mt-2 text-center text-[9px] font-semibold uppercase tracking-[0.2em] text-[#8A6A1F]">
-                      PAY SECURELY WITH M-PESA
-                    </p>
-                  </div>
-                </>
-              )}
+          {SITE_CONFIG.images.about.chefActionVideo && (
+            <div className="mt-3.5 sm:mt-4 flex justify-center">
+              <a
+                href="#live-kitchen-cinema"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-line bg-card/90 px-4 py-2 text-xs font-medium text-ink backdrop-blur-sm transition hover:border-gold hover:text-goldtext"
+              >
+                <Play className="h-3.5 w-3.5 fill-current text-goldtext" />
+                <span>Watch Chef Daniel Cook Live</span>
+              </a>
             </div>
           )}
         </div>
-      </header>
+      </section>
+
+      {/* Trust Strip */}
+      <section className="border-b border-line bg-card py-4 sm:py-8">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-6">
+            {[
+              { stat: '500+', label: 'Events Hosted' },
+              { stat: 'Any Event', label: 'Built To Your Needs' },
+              { stat: '50% / 100%', label: 'Flexible Pay' },
+              { stat: 'East Africa', label: 'Nairobi & Beyond' },
+            ].map((item) => (
+              <div
+                key={item.label}
+                className="rounded-xl border border-line bg-bg px-3 py-2.5 sm:border-0 sm:bg-transparent sm:p-0 text-center"
+              >
+                <p
+                  className="text-base sm:text-2xl font-semibold text-goldtext"
+                  style={{ fontFamily: 'var(--font-display)' }}
+                >
+                  {item.stat}
+                </p>
+                <p className="mt-0.5 sm:mt-1 text-[11px] sm:text-xs uppercase tracking-[0.12em] text-muted">
+                  {item.label}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
 
       {/* =====================================================================
-          MAIN ONE-SCREEN CONTENT (Mobile 1-col / Desktop 1024px+ 2-col)
+          2. OUR CULINARY HOUSE
          ===================================================================== */}
-      <div className="relative z-20 mx-auto w-full max-w-[1200px] flex-1 px-4 pt-1 pb-3 sm:px-6 lg:px-8 lg:grid lg:grid-cols-12 lg:items-center lg:gap-12">
-        {/* LEFT COLUMN ON DESKTOP: Headline, Reserve Your Date Card, Order Link */}
-        <div className="lg:col-span-6 lg:flex lg:flex-col lg:justify-center">
-          {/* 5. HEADLINE + VERTICAL LABEL */}
-          <div className="relative pl-6 sm:pl-7">
-            <span
-              className="home-reveal pointer-events-none select-none absolute left-0 top-1 text-[9px] font-semibold uppercase tracking-[0.22em] text-[#8A6A1F]"
-              style={{
-                '--reveal-delay': '1.2s',
-                writingMode: 'vertical-rl',
-                transform: 'rotate(180deg)',
-              }}
-            >
-              NAIROBI&apos;S LUXURY HOUSE
-            </span>
-
-            <p className="sr-only">
-              Dynamite Signature Catering &amp; Culinary Experiences — Nairobi, Kenya
-            </p>
-            <h1 className="font-display text-[clamp(28px,8.2vw,36px)] sm:text-[40px] lg:text-[52px] font-semibold leading-[1.08] tracking-[-0.02em] text-[#2A2118]">
-              <span className="block overflow-hidden pb-0.5">
-                <span className="home-line-rise block" style={{ '--reveal-delay': '1.2s' }}>
-                  Exceptional Food.
-                </span>
-              </span>
-              <span className="block overflow-hidden pb-0.5">
-                <span
-                  className="home-line-rise block italic font-semibold text-[#8A6A1F]"
-                  style={{ '--reveal-delay': '1.45s' }}
-                >
-                  Explosive
-                </span>
-              </span>
-              <span className="block overflow-hidden pb-0.5">
-                <span className="home-line-rise block" style={{ '--reveal-delay': '1.7s' }}>
-                  Experiences.
-                </span>
-              </span>
-            </h1>
-          </div>
-
-          {/* Mobile-only Arch + Seal placed cleanly between Headline and Booking Card */}
-          <div className="my-4 lg:hidden">
-            <ArchShowcase
-              archIdx={archIdx}
-              onOpenLive={() => setLiveModalOpen(true)}
-            />
-          </div>
-
-          {/* 8. RESERVE YOUR DATE CARD (2.5s reveal) */}
-          <form
-            onSubmit={handleBookNow}
-            noValidate
-            className="home-reveal mt-1 lg:mt-7 rounded-2xl border border-[#D4A63A]/80 bg-[rgba(255,255,255,0.85)] p-3.5 sm:p-5 backdrop-blur-md shadow-[0_14px_34px_-14px_rgba(42,33,24,0.16)]"
-            style={{ '--reveal-delay': '2.5s' }}
-          >
-            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#8A6A1F]">
-              RESERVE YOUR DATE
-            </p>
-
-            {/* Event Type Single-Select Chips */}
-            <div
-              role="group"
-              aria-label="Select event type"
-              className="mt-2.5 flex flex-wrap gap-1.5 sm:gap-2"
-            >
-              {EVENT_TYPES.map((type) => {
-                const isSelected = selectedEventId === type.id;
-                return (
-                  <button
-                    key={type.id}
-                    type="button"
-                    aria-pressed={isSelected}
-                    onClick={() => setSelectedEventId(type.id)}
-                    className={`rounded-full border px-3 py-1.5 text-xs transition ${
-                      isSelected
-                        ? 'border-[#D4A63A] bg-[#D4A63A] font-semibold text-[#2A2118] shadow-xs'
-                        : 'border-[#E6D9BC] bg-[#FAF5EC] font-medium text-[#4A3D2C] hover:border-[#D4A63A] hover:text-[#2A2118]'
-                    }`}
-                  >
-                    {type.label}
-                  </button>
-                );
-              })}
+      <section className="relative bg-card border-b border-line py-6 sm:py-14 md:py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-8 lg:gap-12 items-center">
+            <div className="lg:col-span-5 relative">
+              <div className="relative mx-auto max-w-lg lg:max-w-none">
+                <FounderCrestCard
+                  variant="home"
+                  loading="lazy"
+                  disableVideo
+                  watchLiveHref="#live-kitchen-cinema"
+                />
+              </div>
             </div>
 
-            {/* Date Picker + Guest Stepper */}
-            <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
-              <div className="relative">
-                <label htmlFor="home-event-date" className="sr-only">
-                  Event date
-                </label>
-                <div className="flex h-10 items-center rounded-xl border border-[#E6D9BC] bg-[#FAF5EC] px-3 focus-within:border-[#D4A63A]">
-                  <Calendar className="mr-2 h-3.5 w-3.5 shrink-0 text-[#8A6A1F]" aria-hidden="true" />
-                  <input
-                    ref={dateInputRef}
-                    id="home-event-date"
-                    type="date"
-                    min={todayIso}
-                    value={eventDate}
-                    onChange={(e) => {
-                      setEventDate(e.target.value);
-                      if (dateError) setDateError('');
-                    }}
-                    aria-invalid={Boolean(dateError)}
-                    className="w-full bg-transparent text-xs font-medium text-[#2A2118] focus:outline-none"
-                  />
+            <div className="lg:col-span-7 space-y-3 sm:space-y-5">
+              <SectionHeading
+                align="left"
+                eyebrow="Our Culinary House"
+                title="Where Fine Dining Meets"
+                highlight="Unforgettable Flame"
+              />
+              <div>
+                <p
+                  className={`text-sm sm:text-base leading-relaxed text-muted ${
+                    storyExpanded ? '' : 'line-clamp-2 sm:line-clamp-none'
+                  }`}
+                >
+                  Born in Nairobi with an obsession for bold flavour and effortless elegance,{' '}
+                  <strong className="text-ink">
+                    Dynamite Signature Catering &amp; Culinary Experiences
+                  </strong>{' '}
+                  transforms weddings, executive galas, private dinners, and custom celebrations into
+                  unforgettable sensory milestones.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setStoryExpanded((v) => !v)}
+                  className="mt-1 sm:hidden min-h-[36px] text-xs font-semibold text-goldtext"
+                >
+                  {storyExpanded ? 'Show less' : 'Read more'}
+                </button>
+              </div>
+              <p className="hidden sm:block text-sm leading-relaxed text-muted">
+                Whether orchestrating a 400-guest garden wedding in Karen, sizzling prime cuts live
+                under the Naivasha stars, plating an intimate private dinner in Muthaiga, or
+                consulting for East Africa&rsquo;s leading hotels, Chef Daniel Evans brings
+                unwavering discipline and warmth to every plate.
+              </p>
+
+              <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5 pt-1">
+                <div className="rounded-xl border border-line bg-bg p-3 sm:p-4">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-goldtext">
+                    Our Promise
+                  </p>
+                  <p className="mt-1 text-xs sm:text-sm text-ink leading-snug line-clamp-2 sm:line-clamp-none">
+                    Fresh Kenyan produce finished with five-star technique.
+                  </p>
+                </div>
+                <div className="rounded-xl border border-line bg-bg p-3 sm:p-4">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-goldtext">
+                    Our Ethos
+                  </p>
+                  <p
+                    className="mt-1 text-sm sm:text-base italic text-ink"
+                    style={{ fontFamily: 'var(--font-display)' }}
+                  >
+                    &ldquo;{SITE_CONFIG.brand.footerSignOff}&rdquo;
+                  </p>
                 </div>
               </div>
 
-              <div className="flex h-10 items-center justify-between rounded-xl border border-[#E6D9BC] bg-[#FAF5EC] px-2">
-                <button
-                  type="button"
-                  onClick={() => handleAdjustGuests(-10)}
-                  disabled={guests <= 10}
-                  aria-label="Decrease guests by 10"
-                  className="flex h-7 w-7 items-center justify-center rounded-full border border-[#E6D9BC] bg-white text-[#2A2118] transition hover:border-[#D4A63A] disabled:opacity-40"
+              <div className="pt-1 flex flex-wrap items-center gap-3">
+                <Link
+                  to="/about"
+                  className="btn-outline-gold inline-flex min-h-[46px] items-center gap-2 rounded-full px-5 py-2 text-xs sm:text-sm font-medium"
                 >
-                  <Minus className="h-3.5 w-3.5" aria-hidden="true" />
-                </button>
-                <span className="text-xs font-semibold text-[#2A2118] tabular-nums">
-                  {guests} guests
-                </span>
-                <button
-                  type="button"
-                  onClick={() => handleAdjustGuests(10)}
-                  disabled={guests >= 1000}
-                  aria-label="Increase guests by 10"
-                  className="flex h-7 w-7 items-center justify-center rounded-full border border-[#E6D9BC] bg-white text-[#2A2118] transition hover:border-[#D4A63A] disabled:opacity-40"
+                  <span>Our Story</span>
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+                <Link
+                  to="/booking"
+                  className="inline-flex min-h-[46px] items-center gap-1.5 rounded-full px-4 py-2 text-xs sm:text-sm font-semibold text-goldtext hover:text-ink transition"
                 >
-                  <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                </button>
+                  <span>Book Tasting</span>
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
               </div>
             </div>
+          </div>
+        </div>
+      </section>
 
-            {dateError && (
-              <p role="alert" className="mt-2 text-xs font-medium text-[#8B1E1E]">
-                {dateError}
-              </p>
-            )}
+      {/* =====================================================================
+          2B. LIVE CULINARY CINEMA — DEDICATED HYBRID VIDEO SHOWCASE
+         ===================================================================== */}
+      <ChefLiveShowcase />
 
-            <button
-              type="submit"
-              className="home-book-shimmer relative mt-3 flex w-full items-center justify-center gap-2 overflow-hidden rounded-full bg-[#D4A63A] py-3 text-xs font-semibold uppercase tracking-[0.18em] text-[#2A2118] shadow-sm transition hover:brightness-95"
-            >
-              <span>BOOK NOW &rarr;</span>
-            </button>
-          </form>
+      {/* =====================================================================
+          2C. CORPORATE CATERING MENU PREVIEW — COMPACT LIST ROWS ON MOBILE
+         ===================================================================== */}
+      <section className="relative py-6 sm:py-16 lg:py-20 bg-card border-b border-line">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <Reveal>
+            <SectionHeading
+              eyebrow="Order Online • Nairobi Delivery & Pickup"
+              title="Fresh From"
+              highlight="Our Kitchen Now"
+              subtitle="Order signature plates, artisan bites, and gourmet brunch cooked to order and delivered piping hot across Nairobi."
+            />
+          </Reveal>
 
-          {/* 9. ORDER FOOD ONLINE LINK (2.7s reveal) */}
-          <div
-            className="home-reveal mt-3 text-center lg:text-left"
-            style={{ '--reveal-delay': '2.7s' }}
-          >
+          <div className="mt-5 sm:mt-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4">
+            {featuredDishes.map((dish, idx) => {
+              const count = getDishCount(dish.id);
+              const hideOnMobile = !showAllDishesMobile && idx >= 4;
+              const isExpanded = Boolean(expandedDishIds[dish.id]);
+              return (
+                <Reveal
+                  key={dish.id}
+                  delay={Math.min(idx * 40, 200)}
+                  className={hideOnMobile ? 'hidden sm:block' : 'block'}
+                >
+                  <article className="flex h-full flex-col justify-between rounded-xl border border-line bg-bg p-3 sm:p-4 transition hover:border-gold">
+                    <div className="flex items-center sm:items-start gap-3">
+                      <Link
+                        to="/order"
+                        className="h-14 w-14 sm:h-16 sm:w-16 shrink-0 overflow-hidden rounded-lg border border-line bg-card"
+                      >
+                        <SafeImage
+                          src={dish.image}
+                          alt={dish.name}
+                          loading="lazy"
+                          className="h-full w-full object-cover"
+                        />
+                      </Link>
+
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-start justify-between gap-2">
+                          <Link to="/order" className="min-w-0">
+                            <p className="hidden sm:block text-[10px] font-semibold uppercase tracking-[0.14em] text-goldtext">
+                              {dish.category}
+                            </p>
+                            <h3 className="text-sm sm:text-base font-semibold text-ink hover:text-goldtext transition leading-snug line-clamp-2">
+                              {dish.name}
+                            </h3>
+                          </Link>
+                          <p className="shrink-0 text-sm font-bold text-goldtext tabular-nums">
+                            {formatKES(dish.price)}
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setExpandedDishIds((prev) => ({ ...prev, [dish.id]: !prev[dish.id] }))
+                          }
+                          className="mt-1 text-left"
+                        >
+                          <p
+                            className={`text-xs sm:text-xs leading-relaxed text-muted ${
+                              isExpanded ? '' : 'line-clamp-2'
+                            }`}
+                          >
+                            {dish.description}
+                          </p>
+                        </button>
+                      </div>
+
+                      {/* Compact inline action on mobile */}
+                      <div className="sm:hidden shrink-0">
+                        {count > 0 ? (
+                          <div className="inline-flex items-center gap-1 rounded-lg border border-gold bg-card px-1.5 py-1 text-ink">
+                            <button
+                              type="button"
+                              onClick={() => quickDecrementDish(dish.id)}
+                              aria-label={`Remove one ${dish.name}`}
+                              className="flex h-8 w-8 items-center justify-center rounded-md bg-bg text-ink"
+                            >
+                              <Minus className="h-3.5 w-3.5" />
+                            </button>
+                            <span className="min-w-[16px] text-center text-xs font-bold tabular-nums">
+                              {count}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => addItem({ itemId: dish.id, quantity: 1 })}
+                              aria-label={`Add one more ${dish.name}`}
+                              className="flex h-8 w-8 items-center justify-center rounded-md bg-bg text-ink"
+                            >
+                              <Plus className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => addItem({ itemId: dish.id, quantity: 1 })}
+                            className="inline-flex min-h-[44px] items-center gap-1 rounded-lg border border-line bg-card px-3 py-1.5 text-xs font-semibold text-ink hover:border-gold"
+                          >
+                            <Plus className="h-3.5 w-3.5" />
+                            <span>Add</span>
+                          </button>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="hidden sm:flex mt-4 items-center justify-between gap-2 border-t border-line pt-3">
+                      <span className="text-[11px] text-muted">{dish.prepTime}</span>
+
+                      {count > 0 ? (
+                        <div className="inline-flex items-center gap-1.5 rounded-lg border border-gold bg-card px-2 py-1 text-ink">
+                          <button
+                            type="button"
+                            onClick={() => quickDecrementDish(dish.id)}
+                            aria-label={`Remove one ${dish.name}`}
+                            className="flex h-7 w-7 items-center justify-center rounded-md bg-bg text-ink hover:bg-gold transition"
+                          >
+                            <Minus className="h-3.5 w-3.5" />
+                          </button>
+                          <span className="min-w-[18px] text-center text-xs font-bold tabular-nums">
+                            {count}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => addItem({ itemId: dish.id, quantity: 1 })}
+                            aria-label={`Add one more ${dish.name}`}
+                            className="flex h-7 w-7 items-center justify-center rounded-md bg-bg text-ink hover:bg-gold transition"
+                          >
+                            <Plus className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => addItem({ itemId: dish.id, quantity: 1 })}
+                          className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-line bg-card px-3 py-1.5 text-xs font-medium text-ink transition hover:border-gold hover:text-goldtext"
+                        >
+                          <Plus className="h-3.5 w-3.5" />
+                          <span>Add</span>
+                        </button>
+                      )}
+                    </div>
+                  </article>
+                </Reveal>
+              );
+            })}
+          </div>
+
+          {featuredDishes.length > 4 && (
+            <div className="mt-3 text-center sm:hidden">
+              <button
+                type="button"
+                onClick={() => setShowAllDishesMobile((v) => !v)}
+                className="btn-outline-gold min-h-[44px] rounded-full px-5 py-2 text-xs font-semibold"
+              >
+                {showAllDishesMobile
+                  ? 'Show fewer'
+                  : `Show ${featuredDishes.length - 4} more`}
+              </button>
+            </div>
+          )}
+
+          <div className="mt-5 sm:mt-10 flex flex-col sm:flex-row items-center justify-center gap-2.5 sm:gap-3">
             <Link
               to="/order"
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#2A2118] underline decoration-[#8A6A1F] underline-offset-4 transition hover:text-[#8A6A1F]"
+              className="btn-gold w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center gap-2 rounded-full px-7 py-3 text-sm sm:text-base"
             >
-              <Flame className="h-3.5 w-3.5 text-[#8A6A1F]" aria-hidden="true" />
-              <span>Order food online</span>
+              <UtensilsCrossed className="h-4 w-4" />
+              <span>View Full Menu ({liveMenuItems.length} Dishes)</span>
+              <ArrowRight className="h-4 w-4" />
             </Link>
-          </div>
-        </div>
 
-        {/* RIGHT COLUMN ON DESKTOP: Larger Arch + Seal */}
-        <div className="hidden lg:flex lg:col-span-6 lg:justify-center lg:items-center">
-          <ArchShowcase
-            archIdx={archIdx}
-            onOpenLive={() => setLiveModalOpen(true)}
-            desktop
-          />
-        </div>
-      </div>
-
-      {/* =====================================================================
-          10. SCROLLING MARQUEE (2.9s reveal)
-         ===================================================================== */}
-      <footer
-        className="home-reveal relative z-20 border-t border-b border-[#D4A63A]/55 bg-[rgba(255,255,255,0.72)] backdrop-blur-sm overflow-hidden py-2"
-        style={{ '--reveal-delay': '2.9s' }}
-      >
-        <div className="home-marquee-track items-center">
-          {[0, 1].map((dupIndex) => (
-            <div
-              key={dupIndex}
-              aria-hidden={dupIndex === 1}
-              className="flex shrink-0 items-center"
-            >
-              {MARQUEE_ITEMS.map((label) => (
-                <span
-                  key={`${dupIndex}-${label}`}
-                  className="inline-flex items-center font-display italic text-sm text-[#2A2118]"
-                >
-                  <span>{label}</span>
-                  <span
-                    aria-hidden="true"
-                    className="mx-4 inline-block h-1.5 w-1.5 rotate-45 bg-[#D4A63A]"
-                  />
+            {cartTotals.totalItemCount > 0 && (
+              <button
+                type="button"
+                onClick={openDrawer}
+                className="btn-outline-gold w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-xs sm:text-sm font-semibold"
+              >
+                <ShoppingBag className="h-4 w-4 text-goldtext" />
+                <span>
+                  Open Bag ({cartTotals.totalItemCount}) &bull; {formatKES(cartTotals.totalAmount)}
                 </span>
-              ))}
-            </div>
-          ))}
-        </div>
-      </footer>
-
-      {/* =====================================================================
-          11. FLOATING WHATSAPP BUTTON
-         ===================================================================== */}
-      <a
-        href={whatsappHref}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="Chat with Dynamite Signature Catering on WhatsApp"
-        className="fixed bottom-12 right-4 sm:bottom-14 sm:right-6 z-40 flex h-[46px] w-[46px] items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg transition hover:scale-105"
-      >
-        <span
-          aria-hidden="true"
-          className="home-whatsapp-pulse absolute inset-0 rounded-full border-2 border-[#25D366]"
-        />
-        <MessageCircle className="relative h-5 w-5 fill-current" aria-hidden="true" />
-      </a>
-
-      {/* =====================================================================
-          NAVIGATION DRAWER (opened by MENU button)
-         ===================================================================== */}
-      {menuOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Site navigation"
-          onClick={() => setMenuOpen(false)}
-          className="animate-cinema-fade fixed inset-0 z-50 flex justify-end bg-[#2A2118]/45 backdrop-blur-xs"
-        >
-          <nav
-            onClick={(e) => e.stopPropagation()}
-            className="flex h-full w-[min(320px,86vw)] flex-col border-l border-[#E6D9BC] bg-[#FAF5EC] p-5 text-[#2A2118] shadow-2xl"
-          >
-            <div className="flex items-center justify-between border-b border-[#E6D9BC] pb-3.5">
-              <div>
-                <p className="font-display text-base font-semibold tracking-[0.2em] text-[#2A2118]">
-                  DYNAMITE
-                </p>
-                <p className="text-[9px] font-semibold uppercase tracking-[0.2em] text-[#8A6A1F]">
-                  SIGNATURE CATERING
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setMenuOpen(false)}
-                aria-label="Close navigation menu"
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-[#E6D9BC] bg-white text-[#2A2118] hover:border-[#D4A63A]"
-              >
-                <X className="h-4 w-4" aria-hidden="true" />
               </button>
-            </div>
-
-            <ul className="mt-4 flex-1 space-y-1.5 overflow-y-auto">
-              {DRAWER_NAV_LINKS.map((item) => (
-                <li key={item.to}>
-                  <Link
-                    to={item.to}
-                    onClick={() => setMenuOpen(false)}
-                    className="flex items-center justify-between rounded-xl border border-transparent px-3.5 py-2.5 text-sm font-medium text-[#2A2118] transition hover:border-[#E6D9BC] hover:bg-white"
-                  >
-                    <span>{item.label}</span>
-                    <ArrowRight className="h-3.5 w-3.5 text-[#8A6A1F]" aria-hidden="true" />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-
-            <div className="border-t border-[#E6D9BC] pt-4 text-center">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#8A6A1F]">
-                Nairobi &amp; East Africa
-              </p>
-              <p className="mt-1 text-xs text-[#4A3D2C]">
-                Dynamite Signature Catering &amp; Culinary Experiences
-              </p>
-            </div>
-          </nav>
-        </div>
-      )}
-
-      {/* =====================================================================
-          WATCH LIVE VIDEO REELS MODAL (opened by pill inside Arch)
-         ===================================================================== */}
-      {liveModalOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Live culinary showcase video"
-          onClick={() => setLiveModalOpen(false)}
-          className="animate-cinema-fade fixed inset-0 z-50 flex items-center justify-center bg-[#2A2118]/75 p-4 backdrop-blur-sm"
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="animate-cinema-zoom relative w-full max-w-md overflow-hidden rounded-3xl border border-[#D4A63A] bg-[#FAF5EC] p-4 text-[#2A2118] shadow-2xl"
-          >
-            <div className="flex items-center justify-between pb-3">
-              <div>
-                <p className="text-[9px] font-semibold uppercase tracking-[0.22em] text-[#8A6A1F]">
-                  LIVE CULINARY REEL
-                </p>
-                <h2 className="font-display text-lg font-semibold text-[#2A2118]">
-                  {currentReel.title}
-                </h2>
-              </div>
-              <button
-                type="button"
-                onClick={() => setLiveModalOpen(false)}
-                aria-label="Close live video preview"
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-[#E6D9BC] bg-white text-[#2A2118] hover:border-[#D4A63A]"
-              >
-                <X className="h-4 w-4" aria-hidden="true" />
-              </button>
-            </div>
-
-            <div className="overflow-hidden rounded-2xl border border-[#E6D9BC] bg-[#2A2118] aspect-[9/12] max-h-[60dvh]">
-              <video
-                key={currentReel.videoSrc}
-                src={currentReel.videoSrc}
-                poster={currentReel.posterSrc}
-                controls
-                autoPlay
-                playsInline
-                preload="metadata"
-                className="h-full w-full object-cover"
-              />
-            </div>
-
-            <p className="mt-2.5 text-xs text-[#4A3D2C]">{currentReel.caption}</p>
-
-            <div className="mt-3 flex flex-wrap gap-2">
-              {LIVE_REELS.map((reel, idx) => (
-                <button
-                  key={reel.id}
-                  type="button"
-                  onClick={() => setActiveReelIdx(idx)}
-                  className={`rounded-full border px-3 py-1.5 text-xs transition ${
-                    idx === activeReelIdx
-                      ? 'border-[#D4A63A] bg-[#D4A63A] font-semibold text-[#2A2118]'
-                      : 'border-[#E6D9BC] bg-white font-medium text-[#4A3D2C] hover:border-[#D4A63A]'
-                  }`}
-                >
-                  {reel.title}
-                </button>
-              ))}
-            </div>
+            )}
           </div>
         </div>
-      )}
-    </div>
-  );
-}
+      </section>
 
-/**
- * 6 & 7: Arch image slideshow window + offset gold arch outline + 96px rotating gold seal.
- */
-function ArchShowcase({ archIdx, onOpenLive, desktop = false }) {
-  const sealPathId = desktop ? 'home-seal-circle-desktop' : 'home-seal-circle-mobile';
-
-  return (
-    <div
-      className={`relative ml-auto ${
-        desktop ? 'mr-auto w-[360px] h-[420px]' : 'w-[252px] h-[240px] mr-1'
-      }`}
-    >
-      {/* Offset Second Gold Outline Arch (10px up and left behind main window) */}
-      <div
-        aria-hidden="true"
-        className="home-reveal pointer-events-none absolute inset-0 border border-[#D4A63A] -translate-x-[10px] -translate-y-[10px]"
-        style={{
-          borderRadius: '126px 126px 18px 18px',
-          '--reveal-delay': '1.5s',
-        }}
-      />
-
-      {/* Main Arch Image Window with Upward Clip-Path Reveal */}
-      <div
-        className="home-arch-reveal relative h-full w-full overflow-hidden border border-[#D4A63A] bg-[#FAF5EC]"
-        style={{
-          borderRadius: '126px 126px 18px 18px',
-          boxShadow: '0 20px 44px -14px rgba(212, 166, 58, 0.36)',
-        }}
-      >
-        {ARCH_SLIDES.map((slide, idx) => {
-          const isActive = idx === archIdx;
-          return (
-            <img
-              key={slide.src}
-              src={slide.src}
-              alt={slide.alt}
-              width={1200}
-              height={1500}
-              fetchPriority={idx === 0 ? 'high' : 'auto'}
-              decoding="async"
-              className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ${
-                isActive ? 'opacity-100 home-arch-zoom' : 'opacity-0'
-              }`}
+      {/* =====================================================================
+          3. SERVICES PREVIEW
+         ===================================================================== */}
+      <section className="relative py-6 sm:py-16 lg:py-20 bg-bg">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <Reveal>
+            <SectionHeading
+              eyebrow="Signature Offerings"
+              title="Every Discipline of"
+              highlight="Culinary & Event Hosting"
+              subtitle="From weddings, corporate galas, and live-fire BBQ to hosting birthdays, graduations, ruracio, and custom events tailored to your needs."
             />
-          );
-        })}
+          </Reveal>
 
-        {/* Subtle warm bottom scrim for contrast behind WATCH LIVE pill */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#2A2118]/35 to-transparent"
-        />
+          <div className="mt-4 mb-2 flex items-center justify-between text-xs uppercase tracking-[0.14em] text-goldtext md:hidden">
+            <span>Featured Experiences</span>
+            <span className="inline-flex items-center gap-1">
+              Swipe <ArrowRight className="h-3 w-3" />
+            </span>
+          </div>
 
-        {/* Frosted WATCH LIVE Pill at bottom center */}
-        <button
-          type="button"
-          onClick={onOpenLive}
-          className="absolute bottom-3 left-1/2 -translate-x-1/2 inline-flex items-center gap-2 rounded-full border border-[#E6D9BC] bg-[rgba(255,255,255,0.88)] py-1.5 pr-3.5 pl-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#2A2118] backdrop-blur-md shadow-sm transition hover:border-[#D4A63A]"
-        >
-          <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#D4A63A] text-[#2A2118]">
-            <Play className="h-3 w-3 fill-current ml-0.5" aria-hidden="true" />
-          </span>
-          <span>WATCH LIVE</span>
-        </button>
-      </div>
+          <div className="flex overflow-x-auto snap-x snap-mandatory no-scrollbar -mx-4 px-4 gap-2.5 pb-1 md:mt-10 md:mx-0 md:px-0 md:pb-0 md:grid md:grid-cols-2 lg:grid-cols-4 md:gap-5">
+            {featuredServices.map((service) => (
+              <article
+                key={service.id}
+                className="group w-[75vw] max-w-[290px] shrink-0 snap-center md:w-auto md:max-w-none flex flex-col overflow-hidden rounded-2xl border border-line bg-card transition duration-200 hover:border-gold"
+              >
+                <div className="relative h-[120px] sm:h-40 overflow-hidden bg-bg">
+                  <SafeImage
+                    src={service.image}
+                    alt={service.name}
+                    loading="lazy"
+                    className="h-full w-full object-cover"
+                  />
+                </div>
 
-      {/* 7. Rotating Gold Seal (96px circle overlapping bottom-left edge, 2.3s reveal) */}
-      <div
-        className="home-reveal absolute -bottom-4 -left-7 sm:-left-9 z-10 flex h-24 w-24 items-center justify-center rounded-full border border-[#D4A63A] bg-[rgba(255,255,255,0.88)] backdrop-blur-md shadow-[0_12px_28px_-10px_rgba(42,33,24,0.22)]"
-        style={{ '--reveal-delay': '2.3s' }}
-      >
-        <svg
-          viewBox="0 0 100 100"
-          aria-hidden="true"
-          className="home-seal-spin h-[88px] w-[88px]"
-        >
-          <defs>
-            <path
-              id={sealPathId}
-              d="M 50, 50 m -38, 0 a 38,38 0 1,1 76,0 a 38,38 0 1,1 -76,0"
-            />
-          </defs>
-          <text
-            fill="#8A6A1F"
-            fontSize="6"
-            fontWeight="600"
-            letterSpacing="1.1"
-            className="uppercase"
-          >
-            <textPath href={`#${sealPathId}`} startOffset="0%">
-              EAST AFRICA · FLEXIBLE PAY 50/100 · ANY EVENT ·{' '}
-            </textPath>
-          </text>
-        </svg>
+                <div className="flex flex-1 flex-col p-3 sm:p-5">
+                  <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-goldtext">
+                    {service.category}
+                  </span>
+                  <h3 className="mt-1 text-base sm:text-lg font-semibold text-ink leading-snug line-clamp-2">
+                    {service.name}
+                  </h3>
+                  <p className="mt-1 flex-1 text-sm sm:text-[13px] leading-relaxed text-muted line-clamp-2 sm:line-clamp-3">
+                    {service.description}
+                  </p>
 
-        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
-          <span className="font-display text-lg font-bold leading-none text-[#2A2118]">
-            500+
-          </span>
-          <span className="mt-0.5 text-[8px] font-semibold uppercase tracking-[0.22em] text-[#8A6A1F]">
-            EVENTS
-          </span>
+                  <div className="mt-3 sm:mt-4 border-t border-line pt-3 flex items-end justify-between gap-2">
+                    <div>
+                      <p className="text-[10px] uppercase tracking-wider text-muted">From</p>
+                      <p className="text-sm sm:text-base font-bold text-goldtext tabular-nums">
+                        {formatKES(service.startingPrice)}
+                      </p>
+                      <p className="text-[10px] text-muted">{service.unitLabel}</p>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => handleBookService(service.id)}
+                      className="btn-outline-gold min-h-[44px] rounded-full px-4 py-1.5 text-xs font-semibold shrink-0"
+                    >
+                      Book Now
+                    </button>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+
+          {/* Remaining Services Strip */}
+          <Reveal delay={100}>
+            <div className="mt-4 sm:mt-6 rounded-2xl border border-line bg-card p-3.5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4">
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-goldtext">
+                  Custom Event Hosting, Production &amp; Advisory
+                </p>
+                <div className="mt-2.5 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+                  {liveServices.slice(4).map((svc) => (
+                    <button
+                      key={svc.id}
+                      type="button"
+                      onClick={() => handleBookService(svc.id)}
+                      className={`min-h-[44px] rounded-xl sm:rounded-full border px-3 py-2 text-left sm:text-center text-xs transition ${
+                        svc.id === 'custom-event-hosting'
+                          ? 'col-span-2 sm:col-span-1 border-gold bg-bg text-ink font-semibold hover:bg-gold/15'
+                          : 'border-line bg-bg text-ink hover:border-gold hover:text-goldtext'
+                      }`}
+                    >
+                      <span className="block sm:inline font-medium sm:font-normal">
+                        <span className="sm:hidden">
+                          {svc.id === 'custom-event-hosting'
+                            ? 'Host Any Custom Event (Birthdays, Ruracio, Parties...)'
+                            : svc.shortName}
+                        </span>
+                        <span className="hidden sm:inline">{svc.name}</span>
+                      </span>
+                      <span className="hidden sm:inline"> &bull; </span>
+                      <span className="block sm:inline text-[11px] sm:text-xs text-goldtext font-medium">
+                        from {formatKES(svc.startingPrice)}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <Link
+                to="/services"
+                className="btn-gold w-full sm:w-auto min-h-[48px] shrink-0 inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-xs sm:text-sm"
+              >
+                <span>Explore All Services</span>
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
+          </Reveal>
         </div>
-      </div>
+      </section>
+
+      {/* =====================================================================
+          3B. INTERACTIVE 3-TIER PACKAGE ESTIMATOR (1 DARK PREMIUM CARD)
+         ===================================================================== */}
+      <PackageEstimator />
+
+      {/* =====================================================================
+          4. WHY CHOOSE US (2x2 GRID ON MOBILE)
+         ===================================================================== */}
+      <section className="relative py-6 sm:py-16 lg:py-20 bg-card border-y border-line">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <Reveal>
+            <SectionHeading
+              eyebrow="The Dynamite Standard"
+              title="Why Discerning Hosts"
+              highlight="Choose Us"
+              subtitle="Luxury hospitality measured in every flavour, flame, and seamless detail."
+            />
+          </Reveal>
+
+          <div className="mt-5 sm:mt-10 grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-5">
+            {WHY_CHOOSE_US.map((item, idx) => {
+              const Icon = item.icon;
+              return (
+                <Reveal key={item.title} delay={idx * 60}>
+                  <div className="group h-full rounded-2xl border border-line bg-bg p-3 sm:p-5 transition duration-200 hover:border-gold">
+                    <div className="flex h-9 w-9 sm:h-11 sm:w-11 items-center justify-center rounded-xl bg-ink text-gold">
+                      <Icon className="h-4 w-4 sm:h-5 sm:w-5" />
+                    </div>
+                    <h3 className="mt-3 sm:mt-4 text-sm sm:text-lg font-semibold text-ink leading-snug">
+                      {item.title}
+                    </h3>
+                    <p className="mt-1 sm:mt-2 text-xs sm:text-[13px] leading-relaxed text-muted line-clamp-2 sm:line-clamp-none">
+                      <span className="sm:hidden">{item.shortDesc}</span>
+                      <span className="hidden sm:inline">{item.description}</span>
+                    </p>
+                  </div>
+                </Reveal>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* =====================================================================
+          5. FEATURED GALLERY (2-COL COMPACT GRID ON MOBILE)
+         ===================================================================== */}
+      <section className="relative py-6 sm:py-16 lg:py-20 bg-bg">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 sm:gap-6">
+            <Reveal>
+              <SectionHeading
+                align="left"
+                eyebrow="Visual Feast"
+                title="Moments From"
+                highlight="Our Tables & Flames"
+                subtitle="Weddings, corporate galas, live BBQ firepits, and private chef dinners across Nairobi."
+              />
+            </Reveal>
+            <Reveal delay={80}>
+              <Link
+                to="/gallery"
+                className="btn-outline-gold min-h-[46px] inline-flex items-center gap-2 rounded-full px-5 py-2 text-xs sm:text-sm font-medium shrink-0 self-start md:self-auto"
+              >
+                <span>Open Full Gallery</span>
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </Reveal>
+          </div>
+
+          <div className="mt-5 sm:mt-8 grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4">
+            {featuredGallery.map((item, idx) => {
+              const hideOnMobile = !showAllGalleryMobile && idx >= 4;
+              return (
+                <Reveal
+                  key={item.id}
+                  delay={idx * 45}
+                  className={hideOnMobile ? 'hidden sm:block' : 'block'}
+                >
+                  <button
+                    type="button"
+                    onClick={() => setLightboxIdx(idx)}
+                    className="group block w-full overflow-hidden rounded-xl sm:rounded-2xl border border-line bg-card text-left transition hover:border-gold focus:outline-none focus:ring-2 focus:ring-goldtext"
+                  >
+                    <SafeImage
+                      src={item.image}
+                      alt={item.title}
+                      loading="lazy"
+                      className="h-[110px] sm:h-52 w-full object-cover"
+                    />
+                    <div className="border-t border-line p-2.5 sm:p-4">
+                      <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-goldtext">
+                        {item.category}
+                      </span>
+                      <h3 className="mt-0.5 text-xs sm:text-base font-semibold text-ink group-hover:text-goldtext transition line-clamp-1">
+                        {item.title}
+                      </h3>
+                      <p className="hidden sm:block text-xs text-muted mt-0.5">{item.location}</p>
+                    </div>
+                  </button>
+                </Reveal>
+              );
+            })}
+          </div>
+
+          {featuredGallery.length > 4 && (
+            <div className="mt-4 text-center sm:hidden">
+              <button
+                type="button"
+                onClick={() => setShowAllGalleryMobile((v) => !v)}
+                className="btn-outline-gold min-h-[44px] rounded-full px-5 py-2 text-xs font-semibold"
+              >
+                {showAllGalleryMobile
+                  ? 'Show fewer'
+                  : `Show ${featuredGallery.length - 4} more`}
+              </button>
+            </div>
+          )}
+        </div>
+
+        <LightboxModal
+          items={featuredGallery}
+          currentIndex={lightboxIdx}
+          onClose={() => setLightboxIdx(null)}
+          onNavigate={setLightboxIdx}
+        />
+      </section>
+
+      {/* =====================================================================
+          6. TESTIMONIALS SLIDER
+         ===================================================================== */}
+      <TestimonialsSlider />
+
+      {/* =====================================================================
+          7. FAQ ACCORDION
+         ===================================================================== */}
+      <FaqAccordion />
+
+      {/* =====================================================================
+          8. FINAL CTA BANNER (DARK SECTION WITH LIGHT TEXT)
+         ===================================================================== */}
+      <section className="relative py-6 sm:py-16 lg:py-20 bg-ink text-bg">
+        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+          <Reveal>
+            <div className="rounded-2xl border border-gold/40 bg-ink p-4 sm:p-10 text-center">
+              <div className="inline-flex items-center gap-2 rounded-full border border-gold/40 px-4 py-1 text-[11px] font-semibold tracking-[0.18em] text-gold uppercase">
+                <Sparkles className="h-3.5 w-3.5 text-gold" />
+                <span>2026 &amp; 2027 Dates Open</span>
+              </div>
+
+              <h2 className="mt-4 sm:mt-5 text-[22px] sm:text-4xl font-semibold text-card leading-tight">
+                Ready to Ignite Your{' '}
+                <span className="text-gold italic">Next Event?</span>
+              </h2>
+              <p className="mx-auto mt-2.5 sm:mt-3 max-w-2xl text-sm sm:text-base text-bg/80">
+                Lock in your event date online with live KES pricing and 50% deposit or full
+                settlement via M-Pesa or PayPal.
+              </p>
+
+              <div className="mt-5 sm:mt-7 flex flex-col sm:flex-row items-center justify-center gap-2.5 sm:gap-4">
+                <Link
+                  to="/booking"
+                  className="btn-gold w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center gap-2 rounded-full px-7 py-3 text-sm sm:text-base"
+                >
+                  <CalendarCheck2 className="h-4 w-4" />
+                  <span>Book Your Experience</span>
+                </Link>
+                <a
+                  href={getWhatsAppUrl()}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center gap-2 rounded-full border border-bg/30 px-7 py-3 text-sm sm:text-base font-medium text-bg transition hover:border-gold hover:text-gold"
+                >
+                  <MessageCircle className="h-4 w-4 text-gold" />
+                  <span>WhatsApp Chef Team</span>
+                </a>
+              </div>
+            </div>
+          </Reveal>
+        </div>
+      </section>
     </div>
   );
 }

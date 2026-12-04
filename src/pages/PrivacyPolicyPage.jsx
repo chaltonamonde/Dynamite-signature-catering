@@ -6,7 +6,7 @@ export default function PrivacyPolicyPage() {
   const { brand } = SITE_CONFIG;
 
   return (
-    <div className="min-h-screen bg-[#0A0A0A] pt-24 pb-16 text-white">
+    <div className="min-h-screen bg-bg py-12 sm:py-16 text-ink">
       <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
         <SectionHeading
           as="h1"
@@ -16,9 +16,9 @@ export default function PrivacyPolicyPage() {
           subtitle={`Compliant with the Kenya Data Protection Act, 2019 — effective for ${brand.fullName}.`}
         />
 
-        <div className="mt-8 rounded-2xl border border-white/10 bg-[#141210] p-6 sm:p-8 space-y-6 text-sm text-white/75 leading-relaxed">
+        <div className="mt-8 rounded-2xl border border-line bg-card p-6 sm:p-8 space-y-6 text-sm text-muted leading-relaxed">
           <section className="space-y-2">
-            <h2 className="text-lg font-semibold text-[#F3DA82]">1. Who We Are</h2>
+            <h2 className="text-lg font-semibold text-ink">1. Who We Are</h2>
             <p>
               {brand.fullName}, led by {brand.founderName} ({brand.founderTitle}) in{' '}
               {brand.location}, acts as the Data Controller for personal data collected through this
@@ -28,20 +28,20 @@ export default function PrivacyPolicyPage() {
           </section>
 
           <section className="space-y-2">
-            <h2 className="text-lg font-semibold text-[#F3DA82]">2. Personal Data We Collect</h2>
+            <h2 className="text-lg font-semibold text-ink">2. Personal Data We Collect</h2>
             <ul className="list-disc pl-5 space-y-1">
               <li>Identity &amp; contact details: full name, organization, phone / WhatsApp number, and email address.</li>
               <li>Event details: event date, service time, venue location, estimated guest count, occasion, dietary/allergen requirements, and menu notes.</li>
               <li>Payment verification records: M-Pesa phone number or confirmation code, PayPal order ID, bank transfer reference, and uploaded payment slips (stored privately).</li>
             </ul>
-            <p className="text-xs text-white/60">
+            <p className="text-xs text-muted">
               We do not store your M-Pesa PIN, debit/credit card number, or PayPal password on our
               servers. Payments are processed via Safaricom Daraja, PayPal, or your bank.
             </p>
           </section>
 
           <section className="space-y-2">
-            <h2 className="text-lg font-semibold text-[#F3DA82]">3. How We Use Your Data</h2>
+            <h2 className="text-lg font-semibold text-ink">3. How We Use Your Data</h2>
             <p>
               We process your personal data strictly to prepare accurate KES quotations, reserve
               culinary teams and event dates, verify deposits and balances, issue official receipts,
@@ -51,7 +51,7 @@ export default function PrivacyPolicyPage() {
           </section>
 
           <section className="space-y-2">
-            <h2 className="text-lg font-semibold text-[#F3DA82]">4. Storage, Security &amp; Retention</h2>
+            <h2 className="text-lg font-semibold text-ink">4. Storage, Security &amp; Retention</h2>
             <p>
               Booking records and uploaded payment proofs are stored in access-controlled cloud
               databases with HTTPS encryption in transit and restricted administrative access.
@@ -61,18 +61,18 @@ export default function PrivacyPolicyPage() {
           </section>
 
           <section className="space-y-2">
-            <h2 className="text-lg font-semibold text-[#F3DA82]">5. Your Rights (KDPA 2019)</h2>
+            <h2 className="text-lg font-semibold text-ink">5. Your Rights (KDPA 2019)</h2>
             <p>
               Under the Kenya Data Protection Act, 2019, you have the right to request access to,
               correction of, or deletion of your personal data, or to withdraw consent where
               applicable. To exercise these rights, email{' '}
-              <a href={`mailto:${brand.email}`} className="text-[#F3DA82] hover:underline">
+              <a href={`mailto:${brand.email}`} className="text-goldtext font-medium hover:underline">
                 {brand.email}
               </a>{' '}
               or call{' '}
               <a
                 href={`tel:${brand.phoneDisplay.replace(/\s+/g, '')}`}
-                className="text-[#F3DA82] hover:underline"
+                className="text-goldtext font-medium hover:underline"
               >
                 {brand.phoneDisplay}
               </a>
@@ -81,7 +81,7 @@ export default function PrivacyPolicyPage() {
           </section>
 
           <section className="space-y-2">
-            <h2 className="text-lg font-semibold text-[#F3DA82]">6. Essential Storage &amp; Cookies</h2>
+            <h2 className="text-lg font-semibold text-ink">6. Essential Storage &amp; Cookies</h2>
             <p>
               This website uses strictly necessary browser storage (<code>sessionStorage</code> for
               your active event booking wizard draft and <code>localStorage</code> for your
@@ -92,9 +92,9 @@ export default function PrivacyPolicyPage() {
             </p>
           </section>
 
-          <div className="border-t border-white/10 pt-4 flex flex-wrap items-center justify-between gap-3 text-xs text-white/55">
+          <div className="border-t border-line pt-4 flex flex-wrap items-center justify-between gap-3 text-xs text-muted">
             <span>Last updated: December 2026</span>
-            <Link to="/terms" className="text-[#D4AF37] hover:underline">
+            <Link to="/terms" className="text-goldtext font-semibold hover:underline">
               Read Booking Terms &amp; Conditions &rarr;
             </Link>
           </div>
@@ -103,4 +103,3 @@ export default function PrivacyPolicyPage() {
     </div>
   );
 }
-
