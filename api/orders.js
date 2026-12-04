@@ -128,6 +128,7 @@ function buildOrderWhatsAppUrl(order) {
     `Delivery: ${order.deliveryFee > 0 ? formatKESServer(order.deliveryFee) : 'FREE'}`,
     `*Total: ${formatKESServer(order.totalAmount)}*`,
     `Payment: ${order.paymentMethod} (${order.paymentStatus})`,
+    order.transactionRef ? `Transaction Ref: ${order.transactionRef}` : '',
   ]
     .filter(Boolean)
     .join('\n');
@@ -258,13 +259,18 @@ export default async function handler(req, res) {
     const email = cleanText(body.email, 180);
     const deliveryAddress = cleanText(body.deliveryAddress, 260);
     const deliveryNotes = cleanText(body.deliveryNotes, 400);
-    const paymentChoice = ['mpesa_stk', 'mpesa_till', 'pay_on_delivery', 'whatsapp'].includes(
-      body.paymentChoice
-    )
+    const paymentChoice = [
+      'mpesa_stk',
+      'mpesa_till',
+      'bank_transfer',
+      'pay_on_delivery',
+      'whatsapp',
+    ].includes(body.paymentChoice)
       ? body.paymentChoice
       : 'pay_on_delivery';
     const mpesaPhoneInput = cleanText(body.mpesaPhone || phone, 40);
     const mpesaCode = cleanText(body.mpesaCode, 24).toUpperCase();
+    const bankReference = cleanText(body.bankReference, 40).toUpperCase();
 
     const { menuItems: liveMenuItems } = await getLiveCatalog();
     const totals = calculateOrderTotals({
@@ -319,6 +325,19 @@ export default async function handler(req, res) {
       paymentStatus = 'Pending Verification';
       transactionRef = mpesaCode;
       paymentMessage = 'Order received! Our cashier will verify your M-Pesa code momentarily.';
+    } else if (paymentChoice === 'bank_transfer') {
+      if (!/^[A-Z0-9-]{4,40}$/.test(bankReference)) {
+        sendJson(res, 400, {
+          ok: false,
+          error: 'Please enter your Bank Transfer / PesaLink / EFT reference number (4–40 characters).',
+        });
+        return;
+      }
+      paymentMethod = 'Bank Account Transfer';
+      paymentStatus = 'Pending Verification';
+      transactionRef = bankReference;
+      paymentMessage =
+        'Order logged! Forward your official receipt or bank slip on WhatsApp below for priority dispatch.';
     } else if (paymentChoice === 'whatsapp') {
       paymentMethod = 'WhatsApp Concierge Order';
       paymentStatus = 'Pay on Delivery';

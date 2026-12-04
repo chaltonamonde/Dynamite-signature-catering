@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   AlertCircle,
   ArrowLeft,
   ArrowRight,
   Banknote,
+  Building2,
   CheckCircle2,
   Loader2,
   MapPin,
@@ -23,9 +24,16 @@ import {
   DELIVERY_ZONES,
   RESTAURANT_CONFIG,
 } from '../../shared/menuCatalog.js';
-import { SITE_CONFIG, formatKES, getWhatsAppUrl } from '../config/config';
+import { formatKES, getWhatsAppUrl } from '../config/config';
 import { useCart } from '../context/cartHelpers';
-import { createFoodOrder, fetchGatewayStatus } from '../services/paymentHandlers';
+import {
+  buildFoodOrderReceiptText,
+  createFoodOrder,
+  fetchGatewayStatus,
+  pollMpesaStkStatus,
+} from '../services/paymentHandlers';
+import { BankAccountDetailsCard, MpesaTillDetailsCard } from './ChannelAccountCards';
+import LivePaymentTelemetry from './LivePaymentTelemetry';
 import SafeImage from './SafeImage';
 import FoodOrderTrackerCard from './FoodOrderTrackerCard';
 
@@ -33,20 +41,26 @@ const PAYMENT_OPTIONS = [
   {
     id: 'mpesa_stk',
     label: 'M-Pesa STK Push',
-    subtitle: 'Instant prompt on your phone',
+    subtitle: 'Instant PIN prompt on your phone',
     icon: Smartphone,
+  },
+  {
+    id: 'mpesa_till',
+    label: 'M-Pesa Buy Goods Till',
+    subtitle: 'Copy Till & enter confirmation code',
+    icon: Sparkles,
+  },
+  {
+    id: 'bank_transfer',
+    label: 'Bank Account Transfer',
+    subtitle: 'EFT / PesaLink + Transfer Ref',
+    icon: Building2,
   },
   {
     id: 'pay_on_delivery',
     label: 'Pay on Delivery / Pickup',
     subtitle: 'M-Pesa or Cash at your door',
     icon: Banknote,
-  },
-  {
-    id: 'mpesa_till',
-    label: 'M-Pesa Buy Goods Till',
-    subtitle: 'Enter your confirmation code',
-    icon: Sparkles,
   },
   {
     id: 'whatsapp',
@@ -84,9 +98,27 @@ export default function CartDrawer() {
   const [paymentChoice, setPaymentChoice] = useState('pay_on_delivery');
   const [mpesaPhone, setMpesaPhone] = useState('');
   const [mpesaCode, setMpesaCode] = useState('');
+  const [bankReference, setBankReference] = useState('');
+  const [copiedKey, setCopiedKey] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [telemetryStage, setTelemetryStage] = useState(0);
+  const [statusMessage, setStatusMessage] = useState('');
+  const [stkWaiting, setStkWaiting] = useState(false);
+  const [stkRemainingSec, setStkRemainingSec] = useState(45);
+  const [activeOrderRef, setActiveOrderRef] = useState('');
+  const stkAbortRef = useRef(false);
   const [error, setError] = useState('');
   const [confirmedData, setConfirmedData] = useState(null);
+
+  const handleCopyDetail = async (text, key) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedKey(key);
+      setTimeout(() => setCopiedKey(''), 2000);
+    } catch {
+      setError('Clipboard copy was blocked — please copy the number manually.');
+    }
+  };
 
   useEffect(() => {
     if (!drawerOpen) return undefined;
@@ -153,8 +185,14 @@ export default function CartDrawer() {
 
   const handlePlaceOrder = async (e) => {
     e.preventDefault();
+    stkAbortRef.current = false;
     setError('');
     setSubmitting(true);
+    setTelemetryStage(0);
+    setStkWaiting(false);
+    setStkRemainingSec(45);
+    setActiveOrderRef('');
+    setStatusMessage('Locking items & creating kitchen ticket...');
 
     const payload = {
       items: rawItems.map((entry) => ({
@@ -174,20 +212,74 @@ export default function CartDrawer() {
       paymentChoice,
       mpesaPhone: (mpesaPhone || phone).trim(),
       mpesaCode: mpesaCode.trim().toUpperCase(),
+      bankReference: bankReference.trim().toUpperCase(),
     };
 
     const res = await createFoodOrder(payload);
-    setSubmitting(false);
-
     if (!res.ok || !res.order) {
-      setError(res.error || 'Could not place your order right now. Please try again or order on WhatsApp.');
+      setSubmitting(false);
+      setStatusMessage('');
+      setError(
+        res.error || 'Could not place your order right now. Please try again or order on WhatsApp.'
+      );
       return;
     }
 
+    setActiveOrderRef(res.order.ref);
+    setTelemetryStage(1);
+
+    // For live Daraja STK Push, poll Safaricom status cleanly inside the drawer
+    if (paymentChoice === 'mpesa_stk' && res.pending && res.order.checkoutRequestId) {
+      setStkWaiting(true);
+      setStatusMessage(
+        `Safaricom PIN prompt sent (${res.order.ref}). Confirm on your phone to unlock receipt...`
+      );
+      const pollRes = await pollMpesaStkStatus({
+        bookingRef: res.order.ref,
+        checkoutRequestId: res.order.checkoutRequestId,
+        shouldAbort: () => stkAbortRef.current,
+        onTick: ({ remainingSeconds }) => setStkRemainingSec(remainingSeconds),
+      });
+
+      if (pollRes.state === 'aborted' || stkAbortRef.current) {
+        return;
+      }
+
+      setSubmitting(false);
+      setStkWaiting(false);
+      setStatusMessage('');
+
+      if (!pollRes.ok || !pollRes.order) {
+        setError(
+          pollRes.error ||
+            `Payment still pending for ticket ${res.order.ref}. Switch to M-Pesa Till or send via WhatsApp.`
+        );
+        return;
+      }
+
+      const finalResult = {
+        order: pollRes.order,
+        message: 'M-Pesa payment verified! Your kitchen ticket & official receipt are ready.',
+        whatsappUrl: getWhatsAppUrl(buildFoodOrderReceiptText(pollRes.order)),
+        virtualTest: false,
+        pending: false,
+      };
+      setTelemetryStage(2);
+      setConfirmedData(finalResult);
+      setLastOrder(finalResult);
+      clearCart();
+      setView('confirmed');
+      return;
+    }
+
+    setSubmitting(false);
+    setStatusMessage('');
+    setTelemetryStage(2);
+
     const result = {
       order: res.order,
-      message: res.message || 'Order received by Chef Daniel’s kitchen!',
-      whatsappUrl: res.whatsappUrl || '',
+      message: res.message || 'Order received by Dynamite Signature Kitchen!',
+      whatsappUrl: res.whatsappUrl || getWhatsAppUrl(buildFoodOrderReceiptText(res.order)),
       virtualTest: Boolean(res.virtualTest),
       pending: Boolean(res.pending),
     };
@@ -660,7 +752,6 @@ export default function CartDrawer() {
                 <div className="grid grid-cols-1 gap-2">
                   {PAYMENT_OPTIONS.filter((opt) => {
                     if (opt.id === 'mpesa_stk') return mpesaStkReady;
-                    if (opt.id === 'mpesa_till') return SITE_CONFIG.payments.mpesaTill.enabled;
                     return true;
                   }).map((opt) => {
                     const Icon = opt.icon;
@@ -724,15 +815,18 @@ export default function CartDrawer() {
                   </div>
                 )}
 
-                {/* Extra M-Pesa Till Code Input */}
-                {paymentChoice === 'mpesa_till' && SITE_CONFIG.payments.mpesaTill.enabled && (
-                  <div className="rounded-xl border border-line bg-bg p-3 space-y-2">
-                    <label htmlFor="order-mpesa-code" className="block text-[11px] text-ink">
-                      Pay{' '}
-                      <strong className="text-goldtext">{formatKES(totals.totalAmount)}</strong> to{' '}
-                      <strong>Till {SITE_CONFIG.payments.mpesaTill.tillNumber}</strong> (
-                      {SITE_CONFIG.payments.mpesaTill.businessName}), then enter your confirmation
-                      code:
+                {/* Extra M-Pesa Till Code Input & Copyable Till Card */}
+                {paymentChoice === 'mpesa_till' && (
+                  <div className="rounded-xl border border-line bg-bg p-3 space-y-2.5">
+                    <MpesaTillDetailsCard
+                      amountKes={totals.totalAmount}
+                      referenceLabel={customerName ? `Food Order (${customerName})` : 'Food Order'}
+                      copiedKey={copiedKey}
+                      onCopy={handleCopyDetail}
+                      compact
+                    />
+                    <label htmlFor="order-mpesa-code" className="block text-[10px] font-semibold uppercase tracking-[0.16em] text-goldtext">
+                      M-Pesa SMS Confirmation Code *
                     </label>
                     <input
                       id="order-mpesa-code"
@@ -745,6 +839,61 @@ export default function CartDrawer() {
                     />
                   </div>
                 )}
+
+                {/* Extra Bank Account Transfer Details & Reference */}
+                {paymentChoice === 'bank_transfer' && (
+                  <div className="rounded-xl border border-line bg-bg p-3 space-y-2.5">
+                    <BankAccountDetailsCard
+                      amountKes={totals.totalAmount}
+                      referenceLabel={customerName ? `Food (${customerName})` : 'Food Order'}
+                      copiedKey={copiedKey}
+                      onCopy={handleCopyDetail}
+                      compact
+                    />
+                    <label htmlFor="order-bank-ref" className="block text-[10px] font-semibold uppercase tracking-[0.16em] text-goldtext">
+                      Bank / PesaLink Transfer Reference *
+                    </label>
+                    <input
+                      id="order-bank-ref"
+                      type="text"
+                      required
+                      placeholder="e.g., FT26045K89X"
+                      value={bankReference}
+                      onChange={(e) => setBankReference(e.target.value.toUpperCase())}
+                      className="min-h-[44px] w-full rounded-xl border border-line bg-card px-3 py-2 font-mono text-xs uppercase tracking-wider text-ink placeholder:text-muted/60 focus:border-gold focus:outline-none"
+                    />
+                  </div>
+                )}
+
+                {submitting && (
+                  <div className="pt-1">
+                    <LivePaymentTelemetry
+                      compact
+                      method={paymentChoice}
+                      stageIndex={telemetryStage}
+                      statusMessage={statusMessage}
+                      amountKes={totals.totalAmount}
+                      reference={activeOrderRef}
+                      phoneNumber={mpesaPhone || phone}
+                      stkWaiting={stkWaiting}
+                      remainingSeconds={stkRemainingSec}
+                      onSwitchToTill={() => {
+                        stkAbortRef.current = true;
+                        setSubmitting(false);
+                        setStkWaiting(false);
+                        setStatusMessage('');
+                        setPaymentChoice('mpesa_till');
+                      }}
+                      onSwitchToBank={() => {
+                        stkAbortRef.current = true;
+                        setSubmitting(false);
+                        setStkWaiting(false);
+                        setStatusMessage('');
+                        setPaymentChoice('bank_transfer');
+                      }}
+                    />
+                  </div>
+                )}
               </div>
             </div>
 
@@ -753,7 +902,7 @@ export default function CartDrawer() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="btn-gold w-full min-h-[48px] inline-flex items-center justify-center gap-2 rounded-full py-3.5 text-sm disabled:opacity-60"
+                className="btn-gold pay-btn-shimmer w-full min-h-[48px] inline-flex items-center justify-center gap-2 rounded-full py-3.5 text-sm disabled:opacity-60"
               >
                 {submitting ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
@@ -775,18 +924,18 @@ export default function CartDrawer() {
            =================================================================== */}
         {view === 'confirmed' && activeConfirmation?.order && (
           <div className="flex-1 overflow-y-auto px-4 py-5 sm:px-5 space-y-4">
-            <div className="rounded-2xl border border-gold bg-bg p-4 text-center">
-              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-gold text-ink">
-                <CheckCircle2 className="h-6 w-6" />
+            <div className="pay-step-rise rounded-2xl border border-gold bg-bg p-4 text-center space-y-2">
+              <div className="pay-seal-stamp mx-auto flex h-12 w-12 items-center justify-center rounded-full border-2 border-gold bg-card text-goldtext shadow-xs">
+                <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
               </div>
-              <h3 className="mt-2.5 text-lg font-semibold text-ink">
-                Order Sent To Kitchen!
+              <h3 className="text-lg font-semibold text-ink">
+                Official Order Receipt Ready!
               </h3>
-              <p className="mt-1 text-xs text-muted leading-relaxed">
+              <p className="text-xs text-muted leading-relaxed">
                 {activeConfirmation.message}
               </p>
               {activeConfirmation.virtualTest && (
-                <p className="mt-2 inline-block rounded-full border border-gold bg-card px-3 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-goldtext">
+                <p className="mt-1 inline-block rounded-full border border-gold bg-card px-3 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-goldtext">
                   Virtual Test Mode — No Real Charge
                 </p>
               )}

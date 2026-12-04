@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { ORDER_STATUS_STEPS, RESTAURANT_CONFIG } from '../../shared/menuCatalog.js';
 import { formatKES, getWhatsAppUrl } from '../config/config';
+import { buildFoodOrderReceiptText } from '../services/paymentHandlers';
 import StatusBadge from './StatusBadge';
 
 const STEP_ICONS = {
@@ -33,6 +34,7 @@ export default function FoodOrderTrackerCard({
   compact = false,
 }) {
   const [copied, setCopied] = useState(false);
+  const [receiptCopied, setReceiptCopied] = useState(false);
 
   if (!order) return null;
 
@@ -40,6 +42,8 @@ export default function FoodOrderTrackerCard({
   const steps = isPickup ? ORDER_STATUS_STEPS.pickup : ORDER_STATUS_STEPS.delivery;
   const isCancelled = order.orderStatus === 'Cancelled';
   const activeIdx = Math.max(0, steps.indexOf(order.orderStatus));
+
+  const receiptText = buildFoodOrderReceiptText(order);
 
   const handleCopyRef = () => {
     if (!order.ref || typeof navigator === 'undefined' || !navigator.clipboard) return;
@@ -49,9 +53,15 @@ export default function FoodOrderTrackerCard({
     }).catch(() => {});
   };
 
-  const fallbackWa = getWhatsAppUrl(
-    `Hello Dynamite Signature Kitchen! Checking on my food order ${order.ref} (${formatKES(order.totalAmount)}).`
-  );
+  const handleCopyReceipt = () => {
+    if (!receiptText || typeof navigator === 'undefined' || !navigator.clipboard) return;
+    navigator.clipboard.writeText(receiptText).then(() => {
+      setReceiptCopied(true);
+      setTimeout(() => setReceiptCopied(false), 2000);
+    }).catch(() => {});
+  };
+
+  const fallbackWa = getWhatsAppUrl(receiptText);
 
   return (
     <div
@@ -235,16 +245,34 @@ export default function FoodOrderTrackerCard({
         )}
       </div>
 
-      {/* Direct Kitchen WhatsApp Button */}
-      <a
-        href={whatsappUrl || fallbackWa}
-        target="_blank"
-        rel="noreferrer"
-        className="btn-gold w-full min-h-[48px] inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 text-xs sm:text-sm"
-      >
-        <MessageCircle className="h-4 w-4" />
-        <span>Share Order Ticket on WhatsApp</span>
-      </a>
+      {/* Direct WhatsApp Official Receipt Dispatch + Copy */}
+      <div className="space-y-2">
+        <a
+          href={whatsappUrl || fallbackWa}
+          target="_blank"
+          rel="noreferrer"
+          className="relative w-full min-h-[48px] inline-flex items-center justify-center gap-2 rounded-full bg-[#127D3B] px-5 py-3 text-xs sm:text-sm font-semibold text-white shadow-sm transition hover:brightness-110"
+        >
+          <span
+            aria-hidden="true"
+            className="pay-wa-ring pointer-events-none absolute inset-0 rounded-full border-2 border-[#25D366]"
+          />
+          <MessageCircle className="relative h-4 w-4 fill-current" aria-hidden="true" />
+          <span className="relative">Send Official Receipt to WhatsApp</span>
+        </a>
+        <button
+          type="button"
+          onClick={handleCopyReceipt}
+          className="btn-outline-gold w-full min-h-[40px] inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium"
+        >
+          {receiptCopied ? (
+            <Check className="h-3.5 w-3.5 text-goldtext" aria-hidden="true" />
+          ) : (
+            <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+          )}
+          <span>{receiptCopied ? 'Copied Official Receipt!' : 'Copy Official Receipt Text'}</span>
+        </button>
+      </div>
     </div>
   );
 }

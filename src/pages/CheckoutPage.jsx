@@ -1,15 +1,16 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   AlertCircle,
   ArrowLeft,
   ArrowRight,
+  Building2,
   CalendarCheck2,
   Check,
   CheckCircle2,
   ChevronDown,
-  Copy,
   CreditCard,
+  FileCheck2,
   FileText,
   Globe,
   Loader2,
@@ -17,6 +18,7 @@ import {
   ShieldCheck,
   Smartphone,
   Store,
+  Upload,
 } from 'lucide-react';
 import {
   SITE_CONFIG,
@@ -34,8 +36,11 @@ import {
   fetchGatewayStatus,
   initiateMpesaStkPush,
   pollMpesaStkStatus,
+  submitBankTransferProof,
   submitMpesaTillCode,
 } from '../services/paymentHandlers';
+import { BankAccountDetailsCard, MpesaTillDetailsCard } from '../components/ChannelAccountCards';
+import LivePaymentTelemetry from '../components/LivePaymentTelemetry';
 import ReceiptView from '../components/ReceiptView';
 import SectionHeading from '../components/SectionHeading';
 
@@ -44,7 +49,7 @@ const ALL_PAYMENT_METHODS = [
     id: 'mpesa_stk',
     title: 'M-Pesa (STK Push)',
     shortTitle: 'M-Pesa STK',
-    subtitle: 'Instant mobile prompt via Safaricom Daraja',
+    subtitle: 'Instant PIN prompt via Safaricom Daraja',
     liveBadge: 'Instant',
     icon: Smartphone,
   },
@@ -55,6 +60,14 @@ const ALL_PAYMENT_METHODS = [
     subtitle: 'Lipa na M-Pesa • Buy Goods & Services',
     liveBadge: 'Till Code',
     icon: Store,
+  },
+  {
+    id: 'bank_transfer',
+    title: 'Bank Account Transfer',
+    shortTitle: 'Bank Account',
+    subtitle: 'EFT / PesaLink + Receipt Slip Upload',
+    liveBadge: 'Bank EFT',
+    icon: Building2,
   },
   {
     id: 'paypal',
@@ -68,7 +81,7 @@ const ALL_PAYMENT_METHODS = [
     id: 'concierge_invoice',
     title: 'Reserve & Pay via Concierge Invoice',
     shortTitle: 'Reserve / Invoice',
-    subtitle: 'Lock date now & settle via official invoice or WhatsApp',
+    subtitle: 'Lock date now & settle via invoice / WhatsApp',
     liveBadge: 'Always Open',
     icon: FileText,
   },
@@ -103,8 +116,14 @@ export default function CheckoutPage() {
 
   const [mpesaPhone, setMpesaPhone] = useState(draft.phone || '');
   const [tillCode, setTillCode] = useState('');
+  const [bankRefNote, setBankRefNote] = useState('');
+  const [bankProofFile, setBankProofFile] = useState(null);
 
   const [processing, setProcessing] = useState(false);
+  const [telemetryStage, setTelemetryStage] = useState(0);
+  const [stkWaiting, setStkWaiting] = useState(false);
+  const [stkRemainingSec, setStkRemainingSec] = useState(45);
+  const stkAbortRef = useRef(false);
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [statusMessage, setStatusMessage] = useState('');
   const [errorMessage, setErrorMessage] = useState(() =>
@@ -129,12 +148,8 @@ export default function CheckoutPage() {
       });
       if (mpesaStkLive) {
         setSelectedMethod('mpesa_stk');
-      } else if (SITE_CONFIG.payments.mpesaTill.enabled) {
-        setSelectedMethod('mpesa_till');
-      } else if (paypalLive) {
-        setSelectedMethod('paypal');
       } else {
-        setSelectedMethod('concierge_invoice');
+        setSelectedMethod('mpesa_till');
       }
     });
     return () => {
@@ -238,10 +253,23 @@ export default function CheckoutPage() {
     return { ok: true, booking: res.booking };
   };
 
+  const handleSwitchMethodFromTelemetry = (nextMethod) => {
+    stkAbortRef.current = true;
+    setProcessing(false);
+    setStkWaiting(false);
+    setStatusMessage('');
+    setErrorMessage('');
+    setSelectedMethod(nextMethod);
+  };
+
   const handleMpesaStkPay = async (e) => {
     e.preventDefault();
+    stkAbortRef.current = false;
     setErrorMessage('');
     setProcessing(true);
+    setTelemetryStage(0);
+    setStkWaiting(false);
+    setStkRemainingSec(45);
     setStatusMessage('Creating your verified booking reference...');
 
     const created = await ensureServerBooking();
@@ -252,6 +280,7 @@ export default function CheckoutPage() {
       return;
     }
 
+    setTelemetryStage(1);
     setStatusMessage(
       `Sending M-Pesa STK Push prompt for ${created.booking.ref}... Check your phone & enter PIN.`
     );
@@ -264,13 +293,16 @@ export default function CheckoutPage() {
 
     if (!stkRes.ok) {
       setProcessing(false);
+      setStkWaiting(false);
       setStatusMessage('');
       setErrorMessage(stkRes.error);
       return;
     }
 
     if (stkRes.virtualTest && stkRes.booking) {
+      setTelemetryStage(2);
       setProcessing(false);
+      setStkWaiting(false);
       setStatusMessage('');
       setActiveBooking(null);
       setLastConfirmedBooking(stkRes.booking);
@@ -279,15 +311,23 @@ export default function CheckoutPage() {
       return;
     }
 
+    setStkWaiting(true);
     setStatusMessage(
-      `M-Pesa prompt sent (${created.booking.ref}). Waiting for Safaricom PIN confirmation...`
+      `Prompt sent to ${mpesaPhone} (${created.booking.ref}). Listening for Safaricom PIN authorization...`
     );
     const pollRes = await pollMpesaStkStatus({
       bookingRef: created.booking.ref,
       checkoutRequestId: stkRes.checkoutRequestId,
+      shouldAbort: () => stkAbortRef.current,
+      onTick: ({ remainingSeconds }) => setStkRemainingSec(remainingSeconds),
     });
 
+    if (pollRes.state === 'aborted' || stkAbortRef.current) {
+      return;
+    }
+
     setProcessing(false);
+    setStkWaiting(false);
     setStatusMessage('');
 
     if (!pollRes.ok || !pollRes.booking) {
@@ -295,6 +335,7 @@ export default function CheckoutPage() {
       return;
     }
 
+    setTelemetryStage(2);
     setActiveBooking(null);
     setLastConfirmedBooking(pollRes.booking);
     setConfirmedBooking(pollRes.booking);
@@ -305,7 +346,9 @@ export default function CheckoutPage() {
     e.preventDefault();
     setErrorMessage('');
     setProcessing(true);
-    setStatusMessage('Recording your booking and M-Pesa Till confirmation code...');
+    setTelemetryStage(0);
+    setStkWaiting(false);
+    setStatusMessage('Locking your booking reference & verifying Till SMS code...');
 
     const created = await ensureServerBooking();
     if (!created.ok) {
@@ -315,6 +358,8 @@ export default function CheckoutPage() {
       return;
     }
 
+    setTelemetryStage(1);
+    setStatusMessage(`Recording M-Pesa Till code ${tillCode.trim().toUpperCase()}...`);
     const res = await submitMpesaTillCode({
       bookingRef: created.booking.ref,
       email: created.booking.email,
@@ -330,6 +375,55 @@ export default function CheckoutPage() {
       return;
     }
 
+    setTelemetryStage(2);
+    setActiveBooking(null);
+    setLastConfirmedBooking(res.booking);
+    setConfirmedBooking(res.booking);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleBankTransferSubmit = async (e) => {
+    e.preventDefault();
+    setErrorMessage('');
+    if (!bankProofFile) {
+      setErrorMessage(
+        'Please attach a screenshot or PDF slip of your bank transfer (max 3 MB) before submitting.'
+      );
+      return;
+    }
+
+    setProcessing(true);
+    setTelemetryStage(0);
+    setStkWaiting(false);
+    setStatusMessage('Creating your verified booking reference...');
+
+    const created = await ensureServerBooking();
+    if (!created.ok) {
+      setProcessing(false);
+      setStatusMessage('');
+      setErrorMessage(created.error);
+      return;
+    }
+
+    setTelemetryStage(1);
+    setStatusMessage(`Uploading bank transfer slip (${bankProofFile.name}) cleanly for verification...`);
+    const res = await submitBankTransferProof({
+      bookingRef: created.booking.ref,
+      email: created.booking.email,
+      file: bankProofFile,
+      referenceNote: bankRefNote.trim().toUpperCase(),
+      paymentPlan,
+    });
+
+    setProcessing(false);
+    setStatusMessage('');
+
+    if (!res.ok || !res.booking) {
+      setErrorMessage(res.error || 'Could not upload bank transfer proof.');
+      return;
+    }
+
+    setTelemetryStage(2);
     setActiveBooking(null);
     setLastConfirmedBooking(res.booking);
     setConfirmedBooking(res.booking);
@@ -461,31 +555,29 @@ export default function CheckoutPage() {
     );
   }
 
-  const { mpesaTill, kesToUsdRate } = SITE_CONFIG.payments;
-  const mpesaTillLive = mpesaTill.enabled;
+  const { kesToUsdRate } = SITE_CONFIG.payments;
   const mpesaStkAvailable = gatewayStatus.mpesaStkLive || gatewayStatus.virtualAllowed;
   const paypalAvailable = gatewayStatus.paypalLive || gatewayStatus.virtualAllowed;
 
   const availableMethods = ALL_PAYMENT_METHODS.filter((method) => {
     if (method.id === 'mpesa_stk') return mpesaStkAvailable;
-    if (method.id === 'mpesa_till') return mpesaTillLive;
     if (method.id === 'paypal') return paypalAvailable;
-    return true;
+    return true; // M-Pesa Till, Bank Account Transfer & Concierge Invoice are always visible
   });
 
   const activeMethodId = availableMethods.some((m) => m.id === selectedMethod)
     ? selectedMethod
-    : availableMethods[0]?.id || 'concierge_invoice';
+    : availableMethods[0]?.id || 'mpesa_till';
 
   return (
     <div className="min-h-screen bg-bg pt-8 sm:pt-12 pb-24 sm:pb-16 text-ink">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="py-4 sm:py-6">
-          <SectionHeading
+            <SectionHeading
             eyebrow="Secure Checkout"
             title="Payment &"
             highlight="Booking Confirmation"
-            subtitle="Choose 50% deposit or 100% full settlement in KES, then test or pay via M-Pesa STK, M-Pesa Till, or PayPal."
+            subtitle="Choose 50% deposit or 100% full settlement in KES via M-Pesa STK, Till Number, Bank Account Transfer, or PayPal, then dispatch your official receipt on WhatsApp."
           />
         </div>
 
@@ -655,11 +747,11 @@ export default function CheckoutPage() {
 
               <div
                 className={`mt-4 grid gap-2.5 ${
-                  availableMethods.length === 1
-                    ? 'grid-cols-1'
-                    : availableMethods.length === 2
-                      ? 'grid-cols-1 sm:grid-cols-2'
-                      : 'grid-cols-2 lg:grid-cols-4'
+                  availableMethods.length <= 2
+                    ? 'grid-cols-1 sm:grid-cols-2'
+                    : availableMethods.length === 3
+                      ? 'grid-cols-1 sm:grid-cols-3'
+                      : 'grid-cols-2 lg:grid-cols-3'
                 }`}
               >
                 {availableMethods.map((method) => {
@@ -758,10 +850,20 @@ export default function CheckoutPage() {
                 </div>
               )}
 
-              {processing && statusMessage && (
-                <div className="mt-5 flex items-center gap-3 rounded-xl border border-gold bg-bg p-3.5 sm:p-4 text-xs sm:text-sm text-ink">
-                  <Loader2 className="h-4 w-4 sm:h-5 sm:w-5 shrink-0 animate-spin text-goldtext" />
-                  <span>{statusMessage}</span>
+              {processing && (
+                <div className="mt-5">
+                  <LivePaymentTelemetry
+                    method={activeMethodId}
+                    stageIndex={telemetryStage}
+                    statusMessage={statusMessage}
+                    amountKes={amountDueNow}
+                    reference={activeBooking?.ref || ''}
+                    phoneNumber={mpesaPhone}
+                    stkWaiting={stkWaiting}
+                    remainingSeconds={stkRemainingSec}
+                    onSwitchToTill={() => handleSwitchMethodFromTelemetry('mpesa_till')}
+                    onSwitchToBank={() => handleSwitchMethodFromTelemetry('bank_transfer')}
+                  />
                 </div>
               )}
 
@@ -800,7 +902,7 @@ export default function CheckoutPage() {
                   <button
                     type="submit"
                     disabled={processing}
-                    className="btn-gold w-full min-h-[48px] inline-flex items-center justify-center gap-2 rounded-full py-3.5 text-sm sm:text-base disabled:opacity-60"
+                    className="btn-gold pay-btn-shimmer w-full min-h-[48px] inline-flex items-center justify-center gap-2 rounded-full py-3.5 text-sm sm:text-base disabled:opacity-60"
                   >
                     {processing ? (
                       <>
@@ -818,51 +920,17 @@ export default function CheckoutPage() {
               )}
 
               {/* PANEL 2: M-PESA BUY GOODS TILL */}
-              {activeMethodId === 'mpesa_till' && mpesaTillLive && (
+              {activeMethodId === 'mpesa_till' && (
                 <form
                   onSubmit={handleMpesaTillSubmit}
                   className="mt-5 space-y-4 rounded-xl border border-line bg-bg p-4 sm:p-6"
                 >
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-gold bg-card p-4">
-                    <div className="min-w-0">
-                      <p className="text-[11px] uppercase tracking-[0.18em] text-goldtext font-semibold">
-                        M-Pesa Buy Goods Till
-                      </p>
-                      <p className="mt-1 text-xl sm:text-2xl font-bold font-mono tracking-wide text-ink break-all">
-                        {mpesaTill.tillNumber}
-                      </p>
-                      <p className="text-xs text-muted">{mpesaTill.businessName}</p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => handleCopy(mpesaTill.tillNumber, 'till')}
-                      className="btn-outline-gold min-h-[44px] inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 text-xs font-semibold w-full sm:w-auto shrink-0"
-                    >
-                      {copiedKey === 'till' ? (
-                        <Check className="h-3.5 w-3.5" />
-                      ) : (
-                        <Copy className="h-3.5 w-3.5" />
-                      )}
-                      <span>{copiedKey === 'till' ? 'Copied Till!' : 'Copy Till Number'}</span>
-                    </button>
-                  </div>
-
-                  <ol className="space-y-1.5 text-xs sm:text-sm text-muted list-decimal list-inside rounded-xl bg-card p-4 border border-line">
-                    <li>
-                      Open M-Pesa &rarr; <strong className="text-ink">Lipa na M-Pesa</strong>{' '}
-                      &rarr; <strong className="text-ink">Buy Goods</strong>.
-                    </li>
-                    <li>
-                      Till Number:{' '}
-                      <strong className="font-mono text-goldtext break-all">
-                        {mpesaTill.tillNumber}
-                      </strong>
-                    </li>
-                    <li>
-                      Amount: <strong className="text-goldtext">{formatKES(amountDueNow)}</strong>.
-                    </li>
-                    <li>Enter PIN, then paste your M-Pesa SMS confirmation code below.</li>
-                  </ol>
+                  <MpesaTillDetailsCard
+                    amountKes={amountDueNow}
+                    referenceLabel={activeBooking?.ref || 'New Booking'}
+                    copiedKey={copiedKey}
+                    onCopy={handleCopy}
+                  />
 
                   <div>
                     <label
@@ -885,14 +953,103 @@ export default function CheckoutPage() {
                   <button
                     type="submit"
                     disabled={processing}
-                    className="btn-gold w-full min-h-[48px] inline-flex items-center justify-center gap-2 rounded-full py-3.5 text-sm sm:text-base disabled:opacity-60"
+                    className="btn-gold pay-btn-shimmer w-full min-h-[48px] inline-flex items-center justify-center gap-2 rounded-full py-3.5 text-sm sm:text-base disabled:opacity-60"
                   >
                     {processing ? (
                       <Loader2 className="h-4 w-4 animate-spin" />
                     ) : (
                       <CheckCircle2 className="h-4 w-4 shrink-0" />
                     )}
-                    <span>Submit Code for Verification ({formatKES(amountDueNow)})</span>
+                    <span>Verify Till Code &amp; Get Receipt ({formatKES(amountDueNow)})</span>
+                  </button>
+                </form>
+              )}
+
+              {/* PANEL 3: BANK ACCOUNT TRANSFER + SLIP PROOF UPLOAD */}
+              {activeMethodId === 'bank_transfer' && (
+                <form
+                  onSubmit={handleBankTransferSubmit}
+                  className="mt-5 space-y-4 rounded-xl border border-line bg-bg p-4 sm:p-6"
+                >
+                  <BankAccountDetailsCard
+                    amountKes={amountDueNow}
+                    referenceLabel={activeBooking?.ref || 'Booking Deposit'}
+                    copiedKey={copiedKey}
+                    onCopy={handleCopy}
+                  />
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                      <label
+                        htmlFor="bank-ref-note"
+                        className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.16em] text-goldtext"
+                      >
+                        Bank / PesaLink Reference (Optional)
+                      </label>
+                      <input
+                        id="bank-ref-note"
+                        type="text"
+                        placeholder="e.g., FT26045K89X"
+                        value={bankRefNote}
+                        onChange={(e) => setBankRefNote(e.target.value.toUpperCase())}
+                        className="min-h-[48px] w-full rounded-xl border border-line bg-card px-4 py-3 text-xs sm:text-sm font-mono uppercase tracking-wider text-ink placeholder:text-muted/60 focus:border-gold focus:outline-none"
+                      />
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="bank-proof-upload"
+                        className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.16em] text-goldtext"
+                      >
+                        Upload Transfer Receipt / Slip *
+                      </label>
+                      <label
+                        htmlFor="bank-proof-upload"
+                        className={`flex min-h-[48px] cursor-pointer items-center justify-between gap-2 rounded-xl border border-dashed px-3.5 py-2.5 text-xs transition ${
+                          bankProofFile
+                            ? 'border-gold bg-card text-ink'
+                            : 'border-line bg-card text-muted hover:border-gold'
+                        }`}
+                      >
+                        <span className="inline-flex items-center gap-2 min-w-0 truncate">
+                          {bankProofFile ? (
+                            <FileCheck2 className="h-4 w-4 shrink-0 text-goldtext" aria-hidden="true" />
+                          ) : (
+                            <Upload className="h-4 w-4 shrink-0 text-goldtext" aria-hidden="true" />
+                          )}
+                          <span className="truncate font-medium">
+                            {bankProofFile ? bankProofFile.name : 'Choose PDF, PNG, JPG or WEBP'}
+                          </span>
+                        </span>
+                        <span className="shrink-0 rounded-full border border-line bg-bg px-2 py-0.5 text-[10px] font-semibold text-goldtext">
+                          Max 3 MB
+                        </span>
+                        <input
+                          id="bank-proof-upload"
+                          type="file"
+                          accept=".pdf,image/png,image/jpeg,image/webp"
+                          onChange={(e) => {
+                            const selected = e.target.files?.[0] || null;
+                            setBankProofFile(selected);
+                            setErrorMessage('');
+                          }}
+                          className="sr-only"
+                        />
+                      </label>
+                    </div>
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={processing}
+                    className="btn-gold pay-btn-shimmer w-full min-h-[48px] inline-flex items-center justify-center gap-2 rounded-full py-3.5 text-sm sm:text-base disabled:opacity-60"
+                  >
+                    {processing ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <CheckCircle2 className="h-4 w-4 shrink-0" />
+                    )}
+                    <span>Submit Bank Receipt &amp; Proceed ({formatKES(amountDueNow)})</span>
                   </button>
                 </form>
               )}

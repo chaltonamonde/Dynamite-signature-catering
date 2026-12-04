@@ -164,10 +164,128 @@
   animation: sceneCaptionIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
+/* ==========================================================================
+   LIVE PAYMENT TELEMETRY, SHIMMER & WHATSAPP RECEIPT ANIMATIONS
+   ========================================================================== */
+
+@keyframes payRadarPulse {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.72;
+  }
+  75%, 100% {
+    transform: scale(1.75);
+    opacity: 0;
+  }
+}
+
+@keyframes payShimmerSweep {
+  0%, 70% {
+    transform: translateX(-140%) skewX(-20deg);
+  }
+  100% {
+    transform: translateX(260%) skewX(-20deg);
+  }
+}
+
+@keyframes payProgressStream {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes paySealStamp {
+  0% {
+    opacity: 0;
+    transform: scale(1.28) rotate(-8deg);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(0.96) rotate(-1.5deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(-2deg);
+  }
+}
+
+@keyframes payStepRise {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes payWaPulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.65;
+  }
+  75%, 100% {
+    transform: scale(1.12);
+    opacity: 0;
+  }
+}
+
+.pay-radar-ring {
+  animation: payRadarPulse 2s cubic-bezier(0.2, 0.7, 0.2, 1) infinite;
+}
+
+.pay-radar-ring-delayed {
+  animation: payRadarPulse 2s cubic-bezier(0.2, 0.7, 0.2, 1) 0.7s infinite;
+}
+
+.pay-btn-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.pay-btn-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.42), transparent);
+  animation: payShimmerSweep 3.8s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.pay-progress-stream {
+  background-image: linear-gradient(90deg, var(--gold) 0%, #f3da82 50%, var(--gold) 100%);
+  background-size: 200% 100%;
+  animation: payProgressStream 2.2s linear infinite;
+}
+
+.pay-seal-stamp {
+  animation: paySealStamp 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.pay-step-rise {
+  animation: payStepRise 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.pay-wa-ring {
+  animation: payWaPulse 2.4s cubic-bezier(0.2, 0.7, 0.2, 1) infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-scene-caption,
   .animate-cinema-fade,
-  .animate-cinema-zoom {
+  .animate-cinema-zoom,
+  .pay-radar-ring,
+  .pay-radar-ring-delayed,
+  .pay-btn-shimmer::after,
+  .pay-progress-stream,
+  .pay-seal-stamp,
+  .pay-step-rise,
+  .pay-wa-ring {
     animation: none !important;
   }
 }

@@ -65,8 +65,8 @@ export default function ReceiptView({ booking, onStartNew }) {
 
   return (
     <div className="space-y-5 sm:space-y-6">
-      {/* Confirmation Hero Banner (Hidden on print) */}
-      <div className="no-print rounded-2xl border border-line bg-card p-5 sm:p-6">
+      {/* Confirmation Hero Banner with Gold Seal & Direct WhatsApp Dispatch (Hidden on print) */}
+      <div className="no-print pay-step-rise rounded-2xl border border-gold bg-card p-5 sm:p-6 shadow-sm">
         {isVirtualTest && (
           <div className="mb-4 flex items-center gap-2 rounded-xl border border-gold bg-bg px-3.5 py-2 text-xs text-ink">
             <span className="inline-block h-2 w-2 rounded-full bg-gold shrink-0" />
@@ -77,35 +77,56 @@ export default function ReceiptView({ booking, onStartNew }) {
           </div>
         )}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <div className="inline-flex items-center gap-2 text-[11px] sm:text-xs font-semibold tracking-[0.18em] text-goldtext uppercase">
-              <Sparkles className="h-4 w-4 text-goldtext" />
-              <span>
-                {booking.status === 'Quote Requested'
-                  ? 'Quote Request Received'
-                  : 'Booking & Payment Recorded'}
+          <div className="flex items-start gap-3.5">
+            <div className="pay-seal-stamp hidden sm:flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-full border-2 border-gold bg-bg text-center">
+              <Sparkles className="h-4 w-4 text-goldtext" aria-hidden="true" />
+              <span className="mt-0.5 text-[8px] font-bold uppercase tracking-widest text-goldtext">
+                {booking.status === 'Paid' ? 'PAID' : 'VERIFIED'}
               </span>
             </div>
-            <h2 className="mt-1 text-xl sm:text-2xl font-semibold text-ink">
-              Ref:{' '}
-              <span className="text-goldtext font-mono tracking-wider">{booking.ref}</span>
-            </h2>
-            <p className="mt-1 text-xs sm:text-sm text-muted max-w-xl leading-relaxed">
-              Thank you, <span className="text-ink font-medium">{booking.clientName}</span>. Print
-              or save your PDF receipt and send your confirmation straight to Chef Daniel’s WhatsApp
-              concierge.
-            </p>
+            <div>
+              <div className="inline-flex items-center gap-2 text-[11px] sm:text-xs font-semibold tracking-[0.18em] text-goldtext uppercase">
+                <Sparkles className="h-4 w-4 text-goldtext" aria-hidden="true" />
+                <span>
+                  {booking.status === 'Quote Requested'
+                    ? 'Quote Request Received'
+                    : 'Booking & Settlement Receipt Ready'}
+                </span>
+              </div>
+              <h2 className="mt-1 text-xl sm:text-2xl font-semibold text-ink">
+                Ref:{' '}
+                <span className="text-goldtext font-mono tracking-wider">{booking.ref}</span>
+              </h2>
+              <p className="mt-1 text-xs sm:text-sm text-muted max-w-xl leading-relaxed">
+                Thank you, <span className="text-ink font-medium">{booking.clientName}</span>. Your
+                official receipt is ready — send it directly to our WhatsApp desk or download/print
+                your PDF copy below.
+              </p>
+            </div>
           </div>
 
           <div className="flex flex-col items-start md:items-end gap-2.5 shrink-0">
             <StatusBadge status={booking.status} />
-            <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 w-full sm:w-auto">
+            <div className="flex flex-wrap gap-2 w-full sm:w-auto">
+              <a
+                href={getWhatsAppUrl(whatsappMessage)}
+                target="_blank"
+                rel="noreferrer"
+                className="relative flex-1 sm:flex-initial min-h-[44px] inline-flex items-center justify-center gap-2 rounded-full bg-[#127D3B] px-5 py-2 text-xs sm:text-sm font-semibold text-white shadow-sm transition hover:brightness-110"
+              >
+                <span
+                  aria-hidden="true"
+                  className="pay-wa-ring pointer-events-none absolute inset-0 rounded-full border-2 border-[#25D366]"
+                />
+                <MessageCircle className="relative h-4 w-4 shrink-0 fill-current" aria-hidden="true" />
+                <span className="relative">Send Receipt to WhatsApp</span>
+              </a>
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="btn-gold min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-2 sm:px-5 text-xs sm:text-sm"
+                className="btn-gold min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-2 text-xs sm:text-sm"
               >
-                <Printer className="h-4 w-4 shrink-0" />
+                <Printer className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>Print PDF</span>
               </button>
               <button
@@ -113,8 +134,8 @@ export default function ReceiptView({ booking, onStartNew }) {
                 onClick={handleDownloadTxt}
                 className="btn-outline-gold min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-2 text-xs sm:text-sm"
               >
-                <Download className="h-4 w-4 shrink-0" />
-                <span>Download</span>
+                <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>Save</span>
               </button>
             </div>
           </div>
@@ -429,10 +450,10 @@ export default function ReceiptView({ booking, onStartNew }) {
                   href={getWhatsAppUrl(whatsappMessage)}
                   target="_blank"
                   rel="noreferrer"
-                  className="btn-gold flex-1 min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-2.5 text-xs font-semibold"
+                  className="flex-1 min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-full bg-[#127D3B] px-4 py-2.5 text-xs font-semibold text-white transition hover:brightness-110"
                 >
-                  <MessageCircle className="h-4 w-4 shrink-0" />
-                  <span>Send WhatsApp</span>
+                  <MessageCircle className="h-4 w-4 shrink-0 fill-current" aria-hidden="true" />
+                  <span>Send Receipt to WhatsApp</span>
                 </a>
                 <button
                   type="button"
@@ -440,9 +461,15 @@ export default function ReceiptView({ booking, onStartNew }) {
                   className="btn-outline-gold flex-1 min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-2.5 text-xs"
                 >
                   {copiedKey === 'wa' ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-                  <span>{copiedKey === 'wa' ? 'Copied!' : 'Copy Text'}</span>
+                  <span>{copiedKey === 'wa' ? 'Copied!' : 'Copy Receipt Text'}</span>
                 </button>
               </div>
+              {booking.paymentMethod?.toLowerCase().includes('bank') && (
+                <p className="rounded-xl border border-line bg-bg px-3 py-2 text-[11px] text-muted">
+                  Paying via Bank Transfer? Your uploaded slip is already stored safely — you can
+                  also attach your bank receipt image directly inside the WhatsApp chat above.
+                </p>
+              )}
             </div>
           ) : (
             <div className="mt-3.5 space-y-3">

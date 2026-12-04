@@ -132,17 +132,30 @@ export async function pollMpesaStkStatus({
   checkoutRequestId,
   maxWaitMs = 45000,
   intervalMs = 2500,
+  onTick = null,
+  shouldAbort = null,
 }) {
   const started = Date.now();
   while (Date.now() - started < maxWaitMs) {
+    if (typeof shouldAbort === 'function' && shouldAbort()) {
+      return { ok: false, state: 'aborted', error: '' };
+    }
+    if (typeof onTick === 'function') {
+      const elapsed = Date.now() - started;
+      const remainingSeconds = Math.max(0, Math.ceil((maxWaitMs - elapsed) / 1000));
+      onTick({ elapsedMs: elapsed, remainingSeconds, maxWaitMs });
+    }
     await new Promise((resolve) => setTimeout(resolve, intervalMs));
+    if (typeof shouldAbort === 'function' && shouldAbort()) {
+      return { ok: false, state: 'aborted', error: '' };
+    }
     const res = await apiRequest(
       `/api/payments/mpesa-status?bookingRef=${encodeURIComponent(bookingRef)}&checkoutRequestId=${encodeURIComponent(checkoutRequestId)}`,
       { method: 'GET' }
     );
     if (!res.ok) return res;
     if (res.state === 'confirmed') {
-      return { ok: true, state: 'confirmed', booking: res.booking };
+      return { ok: true, state: 'confirmed', booking: res.booking, order: res.order };
     }
     if (res.state === 'failed') {
       return {
@@ -157,7 +170,7 @@ export async function pollMpesaStkStatus({
     ok: false,
     state: 'timeout',
     error:
-      'We did not receive an M-Pesa confirmation within 45 seconds. If M-Pesa deducted the amount, please forward your SMS code on WhatsApp (+254 763 645 179) with your booking ref.',
+      'We did not receive an M-Pesa confirmation within 45 seconds. If M-Pesa deducted the amount, please switch to M-Pesa Till or forward your SMS code on WhatsApp (+254 763 645 179).',
   };
 }
 
@@ -395,6 +408,46 @@ export function buildConfirmationTemplates(booking) {
     .join('\n');
 
   return { whatsappMessage, emailSubject, emailBody };
+}
+
+export function buildFoodOrderReceiptText(order) {
+  if (!order) return '';
+  const itemLines = (order.items || [])
+    .map((item) => {
+      const addons =
+        item.addons && item.addons.length > 0
+          ? ` (+ ${item.addons.map((a) => a.name).join(', ')})`
+          : '';
+      const spice = item.spiceLevel ? ` [${item.spiceLevel}]` : '';
+      return `• ${item.quantity}x ${item.name}${addons}${spice} — ${formatKES(item.lineTotal)}`;
+    })
+    .join('\n');
+
+  const fulfillment =
+    order.fulfillmentType === 'pickup'
+      ? 'Fulfillment: Self Pickup (Nairobi Kitchen)'
+      : `Delivery: ${order.deliveryZone}\nAddress: ${order.deliveryAddress}`;
+
+  return [
+    `*DYNAMITE SIGNATURE OFFICIAL FOOD RECEIPT*`,
+    `Order Ref: *${order.ref}*`,
+    `Customer: ${order.customerName} (${order.phone})`,
+    fulfillment,
+    order.deliveryNotes ? `Notes: ${order.deliveryNotes}` : '',
+    `--------------------------------`,
+    itemLines,
+    `--------------------------------`,
+    `Subtotal: ${formatKES(order.subtotal)}`,
+    `Delivery: ${order.deliveryFee > 0 ? formatKES(order.deliveryFee) : 'FREE'}`,
+    `*Total: ${formatKES(order.totalAmount)}*`,
+    `Method: ${order.paymentMethod}`,
+    `Status: *${order.paymentStatus}*`,
+    order.transactionRef ? `Transaction Ref: *${order.transactionRef}*` : '',
+    `--------------------------------`,
+    `Dynamite Signature Catering & Culinary Experiences`,
+  ]
+    .filter(Boolean)
+    .join('\n');
 }
 
 /**
