@@ -1,19 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  AlertCircle,
   ArrowLeft,
   ArrowRight,
-  Banknote,
-  Building2,
   CheckCircle2,
-  Loader2,
   MapPin,
-  MessageCircle,
   Minus,
   Plus,
   ShoppingBag,
-  Smartphone,
   Sparkles,
   Store,
   Trash2,
@@ -32,43 +26,9 @@ import {
   fetchGatewayStatus,
   pollMpesaStkStatus,
 } from '../services/paymentHandlers';
-import { BankAccountDetailsCard, MpesaTillDetailsCard } from './ChannelAccountCards';
-import LivePaymentTelemetry from './LivePaymentTelemetry';
+import PremiumPaymentConsole from './PremiumPaymentConsole';
 import SafeImage from './SafeImage';
 import FoodOrderTrackerCard from './FoodOrderTrackerCard';
-
-const PAYMENT_OPTIONS = [
-  {
-    id: 'mpesa_stk',
-    label: 'M-Pesa STK Push',
-    subtitle: 'Instant PIN prompt on your phone',
-    icon: Smartphone,
-  },
-  {
-    id: 'mpesa_till',
-    label: 'M-Pesa Buy Goods Till',
-    subtitle: 'Copy Till & enter confirmation code',
-    icon: Sparkles,
-  },
-  {
-    id: 'bank_transfer',
-    label: 'Bank Account Transfer',
-    subtitle: 'EFT / PesaLink + Transfer Ref',
-    icon: Building2,
-  },
-  {
-    id: 'pay_on_delivery',
-    label: 'Pay on Delivery / Pickup',
-    subtitle: 'M-Pesa or Cash at your door',
-    icon: Banknote,
-  },
-  {
-    id: 'whatsapp',
-    label: 'WhatsApp Concierge Order',
-    subtitle: 'Log ticket & confirm on WhatsApp',
-    icon: MessageCircle,
-  },
-];
 
 export default function CartDrawer() {
   const {
@@ -94,16 +54,16 @@ export default function CartDrawer() {
   const [email, setEmail] = useState('');
   const [deliveryAddress, setDeliveryAddress] = useState('');
   const [deliveryNotes, setDeliveryNotes] = useState('');
-  const [gatewayInfo, setGatewayInfo] = useState({
+  const [gatewayStatus, setGatewayStatus] = useState({
     loaded: false,
-    stkLive: false,
+    mpesaStkLive: false,
+    paypalLive: false,
     virtualAllowed: false,
   });
   const [paymentChoice, setPaymentChoice] = useState('mpesa_stk');
   const [mpesaPhone, setMpesaPhone] = useState('');
   const [mpesaCode, setMpesaCode] = useState('');
   const [bankReference, setBankReference] = useState('');
-  const [copiedKey, setCopiedKey] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [telemetryStage, setTelemetryStage] = useState(0);
   const [statusMessage, setStatusMessage] = useState('');
@@ -114,24 +74,15 @@ export default function CartDrawer() {
   const [error, setError] = useState('');
   const [confirmedData, setConfirmedData] = useState(null);
 
-  const handleCopyDetail = async (text, key) => {
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopiedKey(key);
-      setTimeout(() => setCopiedKey(''), 2000);
-    } catch {
-      setError('Clipboard copy was blocked — please copy the number manually.');
-    }
-  };
-
   useEffect(() => {
     if (!drawerOpen) return undefined;
     let active = true;
     fetchGatewayStatus().then((res) => {
       if (!active || !res?.ok || !res.configured) return;
-      setGatewayInfo({
+      setGatewayStatus({
         loaded: true,
-        stkLive: Boolean(res.configured.mpesaStk),
+        mpesaStkLive: Boolean(res.configured.mpesaStk),
+        paypalLive: false,
         virtualAllowed: Boolean(res.configured.virtualPaymentsAllowed),
       });
     });
@@ -632,27 +583,6 @@ export default function CartDrawer() {
                 </span>
               </div>
 
-              {error && (
-                <div
-                  role="alert"
-                  className="rounded-xl border border-ink bg-bg p-3.5 text-xs text-ink space-y-2"
-                >
-                  <div className="flex items-start gap-2">
-                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-goldtext" />
-                    <span>{error}</span>
-                  </div>
-                  <a
-                    href={buildFallbackWhatsAppLink()}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="btn-gold inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-4 py-1.5 text-[11px] font-semibold"
-                  >
-                    <MessageCircle className="h-3.5 w-3.5" />
-                    <span>Send Order Directly via WhatsApp</span>
-                  </a>
-                </div>
-              )}
-
               {/* Contact & Delivery Details */}
               <div className="space-y-3">
                 <div>
@@ -748,205 +678,46 @@ export default function CartDrawer() {
                 </div>
               </div>
 
-              {/* Payment Method Cards */}
-              <div className="space-y-2 pt-1">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-goldtext">
-                  Choose Payment Option
+              {/* Direct Multi-Channel Payment Console */}
+              <div className="pt-1">
+                <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-goldtext">
+                  Trigger Payment &amp; Get Receipt
                 </p>
-                <div className="grid grid-cols-1 gap-2">
-                  {PAYMENT_OPTIONS.map((opt) => {
-                    const Icon = opt.icon;
-                    const selected = paymentChoice === opt.id;
-                    return (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        onClick={() => setPaymentChoice(opt.id)}
-                        className={`flex min-h-[56px] items-center gap-3 rounded-xl border p-3 text-left transition ${
-                          selected
-                            ? 'border-gold bg-bg'
-                            : 'border-line bg-card hover:border-gold/60'
-                        }`}
-                      >
-                        <span
-                          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${
-                            selected
-                              ? 'bg-gold text-ink'
-                              : 'border border-line bg-bg text-goldtext'
-                          }`}
-                        >
-                          <Icon className="h-4 w-4" />
-                        </span>
-                        <div className="min-w-0 flex-1">
-                          <p className="text-xs font-semibold text-ink">{opt.label}</p>
-                          <p className="text-[11px] text-muted">{opt.subtitle}</p>
-                        </div>
-                        <span
-                          className={`h-4 w-4 rounded-full border-2 ${
-                            selected
-                              ? 'border-goldtext bg-gold'
-                              : 'border-line bg-transparent'
-                          }`}
-                        />
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {/* Extra M-Pesa STK Phone Input */}
-                {paymentChoice === 'mpesa_stk' && (
-                  <div className="rounded-xl border border-gold/60 bg-bg p-3 space-y-2">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <label
-                        htmlFor="order-mpesa-phone"
-                        className="block text-[10px] font-semibold uppercase tracking-[0.16em] text-goldtext"
-                      >
-                        M-Pesa Number For STK Push *
-                      </label>
-                      <span className="rounded-full border border-line bg-card px-2 py-0.5 text-[9px] font-semibold text-goldtext">
-                        {gatewayInfo.stkLive
-                          ? 'Daraja STK Live'
-                          : gatewayInfo.virtualAllowed
-                            ? 'Staging STK Test'
-                            : 'Daraja Keys Needed'}
-                      </span>
-                    </div>
-                    <input
-                      id="order-mpesa-phone"
-                      type="tel"
-                      placeholder={phone || '0712 345 678'}
-                      value={mpesaPhone}
-                      onChange={(e) => setMpesaPhone(e.target.value)}
-                      className="min-h-[44px] w-full rounded-xl border border-line bg-card px-3 py-2 text-xs text-ink placeholder:text-muted/60 focus:border-gold focus:outline-none"
-                    />
-                    <p className="text-[10px] text-muted leading-relaxed">
-                      Leave blank to trigger the Safaricom PIN prompt on the phone number entered
-                      above.
-                      {gatewayInfo.loaded && !gatewayInfo.stkLive && !gatewayInfo.virtualAllowed
-                        ? ' Requires MPESA_* Daraja keys in Vercel environment variables for live PIN prompts.'
-                        : ''}
-                    </p>
-                  </div>
-                )}
-
-                {/* Extra M-Pesa Till Code Input & Copyable Till Card */}
-                {paymentChoice === 'mpesa_till' && (
-                  <div className="rounded-xl border border-line bg-bg p-3 space-y-2.5">
-                    <MpesaTillDetailsCard
-                      amountKes={totals.totalAmount}
-                      referenceLabel={customerName ? `Food Order (${customerName})` : 'Food Order'}
-                      copiedKey={copiedKey}
-                      onCopy={handleCopyDetail}
-                      compact
-                    />
-                    <label htmlFor="order-mpesa-code" className="block text-[10px] font-semibold uppercase tracking-[0.16em] text-goldtext">
-                      M-Pesa SMS Confirmation Code *
-                    </label>
-                    <input
-                      id="order-mpesa-code"
-                      type="text"
-                      required
-                      placeholder="e.g., UCD48K92LM"
-                      value={mpesaCode}
-                      onChange={(e) => setMpesaCode(e.target.value.toUpperCase())}
-                      className="min-h-[44px] w-full rounded-xl border border-line bg-card px-3 py-2 font-mono text-xs uppercase tracking-wider text-ink placeholder:text-muted/60 focus:border-gold focus:outline-none"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setPaymentChoice('mpesa_stk')}
-                      className="text-[11px] font-semibold text-goldtext underline hover:text-ink"
-                    >
-                      Send automatic M-Pesa STK Push instead &rarr;
-                    </button>
-                  </div>
-                )}
-
-                {/* Extra Bank Account Transfer Details & Reference */}
-                {paymentChoice === 'bank_transfer' && (
-                  <div className="rounded-xl border border-line bg-bg p-3 space-y-2.5">
-                    <BankAccountDetailsCard
-                      amountKes={totals.totalAmount}
-                      referenceLabel={customerName ? `Food (${customerName})` : 'Food Order'}
-                      copiedKey={copiedKey}
-                      onCopy={handleCopyDetail}
-                      compact
-                    />
-                    <label htmlFor="order-bank-ref" className="block text-[10px] font-semibold uppercase tracking-[0.16em] text-goldtext">
-                      Bank / PesaLink Transfer Reference *
-                    </label>
-                    <input
-                      id="order-bank-ref"
-                      type="text"
-                      required
-                      placeholder="e.g., FT26045K89X"
-                      value={bankReference}
-                      onChange={(e) => setBankReference(e.target.value.toUpperCase())}
-                      className="min-h-[44px] w-full rounded-xl border border-line bg-card px-3 py-2 font-mono text-xs uppercase tracking-wider text-ink placeholder:text-muted/60 focus:border-gold focus:outline-none"
-                    />
-                  </div>
-                )}
-
-                {submitting && (
-                  <div className="pt-1">
-                    <LivePaymentTelemetry
-                      compact
-                      method={paymentChoice}
-                      stageIndex={telemetryStage}
-                      statusMessage={statusMessage}
-                      amountKes={totals.totalAmount}
-                      reference={activeOrderRef}
-                      phoneNumber={mpesaPhone || phone}
-                      stkWaiting={stkWaiting}
-                      remainingSeconds={stkRemainingSec}
-                      onSwitchToTill={() => {
-                        stkAbortRef.current = true;
-                        setSubmitting(false);
-                        setStkWaiting(false);
-                        setStatusMessage('');
-                        setPaymentChoice('mpesa_till');
-                      }}
-                      onSwitchToBank={() => {
-                        stkAbortRef.current = true;
-                        setSubmitting(false);
-                        setStkWaiting(false);
-                        setStatusMessage('');
-                        setPaymentChoice('bank_transfer');
-                      }}
-                    />
-                  </div>
-                )}
+                <PremiumPaymentConsole
+                  compact
+                  mode="order"
+                  amountKes={totals.totalAmount}
+                  reference={activeOrderRef || (customerName ? `Food (${customerName})` : 'Food Order')}
+                  selectedMethod={paymentChoice}
+                  onSelectMethod={(next) => {
+                    setPaymentChoice(next);
+                    setError('');
+                  }}
+                  gatewayStatus={gatewayStatus}
+                  mpesaPhone={mpesaPhone}
+                  onChangeMpesaPhone={setMpesaPhone}
+                  phonePlaceholder={phone || '0712 345 678'}
+                  tillCode={mpesaCode}
+                  onChangeTillCode={setMpesaCode}
+                  bankRef={bankReference}
+                  onChangeBankRef={setBankReference}
+                  processing={submitting}
+                  phaseStep={telemetryStage}
+                  stkActive={stkWaiting}
+                  remainingSec={stkRemainingSec}
+                  statusText={statusMessage}
+                  errorText={error}
+                  fallbackWhatsAppUrl={buildFallbackWhatsAppLink()}
+                  onAbortToMethod={(next) => {
+                    stkAbortRef.current = true;
+                    setSubmitting(false);
+                    setStkWaiting(false);
+                    setStatusMessage('');
+                    setError('');
+                    setPaymentChoice(next);
+                  }}
+                />
               </div>
-            </div>
-
-            {/* Sticky Place Order / STK Push Trigger Button */}
-            <div className="border-t border-line bg-bg px-4 py-4 sm:px-5 space-y-2">
-              {error && (
-                <p role="alert" className="text-[11px] font-medium text-[#8B1E1E]">
-                  {error}
-                </p>
-              )}
-              <button
-                type="submit"
-                disabled={submitting}
-                className="btn-gold pay-btn-shimmer w-full min-h-[48px] inline-flex items-center justify-center gap-2 rounded-full py-3.5 text-sm disabled:opacity-60"
-              >
-                {submitting ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : paymentChoice === 'mpesa_stk' ? (
-                  <Smartphone className="h-4 w-4" />
-                ) : (
-                  <CheckCircle2 className="h-4 w-4" />
-                )}
-                <span>
-                  {submitting
-                    ? paymentChoice === 'mpesa_stk'
-                      ? 'Waiting for M-Pesa PIN...'
-                      : 'Sending To Kitchen...'
-                    : paymentChoice === 'mpesa_stk'
-                      ? `Send M-Pesa STK Push • ${formatKES(totals.totalAmount)}`
-                      : `Place Order • ${formatKES(totals.totalAmount)}`}
-                </span>
-              </button>
             </div>
           </form>
         )}

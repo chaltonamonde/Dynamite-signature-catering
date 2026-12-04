@@ -275,6 +275,19 @@
   animation: payWaPulse 2.4s cubic-bezier(0.2, 0.7, 0.2, 1) infinite;
 }
 
+@keyframes payPhoneFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+.pay-phone-float {
+  animation: payPhoneFloat 3.2s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-scene-caption,
   .animate-cinema-fade,
@@ -285,7 +298,8 @@
   .pay-progress-stream,
   .pay-seal-stamp,
   .pay-step-rise,
-  .pay-wa-ring {
+  .pay-wa-ring,
+  .pay-phone-float {
     animation: none !important;
   }
 }

@@ -4,6 +4,7 @@ import {
   CheckCircle2,
   ChefHat,
   Copy,
+  Download,
   Flame,
   MapPin,
   MessageCircle,
@@ -16,6 +17,7 @@ import {
 import { ORDER_STATUS_STEPS, RESTAURANT_CONFIG } from '../../shared/menuCatalog.js';
 import { formatKES, getWhatsAppUrl } from '../config/config';
 import { buildFoodOrderReceiptText } from '../services/paymentHandlers';
+import { downloadVisualReceiptPng } from '../utils/receiptCanvas';
 import StatusBadge from './StatusBadge';
 
 const STEP_ICONS = {
@@ -59,6 +61,29 @@ export default function FoodOrderTrackerCard({
       setReceiptCopied(true);
       setTimeout(() => setReceiptCopied(false), 2000);
     }).catch(() => {});
+  };
+
+  const handleDownloadCard = () => {
+    downloadVisualReceiptPng({
+      refNumber: order.ref,
+      clientName: order.customerName,
+      phone: order.phone,
+      subtitle: isPickup ? 'Self Pickup (Nairobi Kitchen)' : `Delivery · ${order.deliveryZone}`,
+      dateLabel: order.createdAt
+        ? new Date(order.createdAt).toLocaleDateString('en-KE')
+        : new Date().toLocaleDateString('en-KE'),
+      method: order.paymentMethod,
+      status: order.paymentStatus,
+      transactionRef: order.transactionRef,
+      lineItems: (order.items || []).map((i) => ({
+        label: `${i.quantity}x ${i.name}`,
+        meta: i.spiceLevel || 'Freshly Prepared',
+        amount: i.lineTotal,
+      })),
+      totalAmount: order.totalAmount,
+      amountPaid: order.paymentStatus === 'Paid' ? order.totalAmount : 0,
+      remainingBalance: order.paymentStatus === 'Paid' ? 0 : order.totalAmount,
+    });
   };
 
   const fallbackWa = getWhatsAppUrl(receiptText);
@@ -260,18 +285,28 @@ export default function FoodOrderTrackerCard({
           <MessageCircle className="relative h-4 w-4 fill-current" aria-hidden="true" />
           <span className="relative">Send Official Receipt to WhatsApp</span>
         </a>
-        <button
-          type="button"
-          onClick={handleCopyReceipt}
-          className="btn-outline-gold w-full min-h-[40px] inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium"
-        >
-          {receiptCopied ? (
-            <Check className="h-3.5 w-3.5 text-goldtext" aria-hidden="true" />
-          ) : (
-            <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-          )}
-          <span>{receiptCopied ? 'Copied Official Receipt!' : 'Copy Official Receipt Text'}</span>
-        </button>
+        <div className="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            onClick={handleDownloadCard}
+            className="btn-gold min-h-[42px] inline-flex items-center justify-center gap-1.5 rounded-full px-3 py-2 text-xs font-semibold"
+          >
+            <Download className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Save Card (PNG)</span>
+          </button>
+          <button
+            type="button"
+            onClick={handleCopyReceipt}
+            className="btn-outline-gold min-h-[42px] inline-flex items-center justify-center gap-1.5 rounded-full px-3 py-2 text-xs font-medium"
+          >
+            {receiptCopied ? (
+              <Check className="h-3.5 w-3.5 text-goldtext" aria-hidden="true" />
+            ) : (
+              <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+            )}
+            <span>{receiptCopied ? 'Copied!' : 'Copy Receipt'}</span>
+          </button>
+        </div>
       </div>
     </div>
   );

@@ -17,6 +17,7 @@ import {
   getWhatsAppUrl,
 } from '../config/config';
 import { buildConfirmationTemplates } from '../services/paymentHandlers';
+import { downloadVisualReceiptPng } from '../utils/receiptCanvas';
 import StatusBadge from './StatusBadge';
 
 export default function ReceiptView({ booking, onStartNew }) {
@@ -61,6 +62,41 @@ export default function ReceiptView({ booking, onStartNew }) {
     a.click();
     a.remove();
     URL.revokeObjectURL(url);
+  };
+
+  const handleDownloadVisualPng = () => {
+    const lineItems = [
+      ...(booking.services || []).map((item) => ({
+        label: item.name,
+        meta:
+          item.pricingModel === 'per_guest'
+            ? `${booking.guests} guests × ${formatKES(item.rate)}`
+            : 'Full Package',
+        amount:
+          item.cost ??
+          (item.pricingModel === 'per_guest' ? item.rate * booking.guests : item.rate),
+      })),
+      ...(booking.extras || []).map((extra) => ({
+        label: `Add-on: ${extra.name}`,
+        meta: extra.pricingModel === 'per_guest' ? `${booking.guests} guests` : 'Flat Add-on',
+        amount: extra.cost,
+      })),
+    ];
+    downloadVisualReceiptPng({
+      refNumber: booking.ref,
+      clientName: booking.clientName,
+      phone: booking.phone,
+      subtitle: `${booking.eventOccasion || 'Catering Event'} · ${booking.eventDate || ''} · ${booking.venue || 'Nairobi'}`,
+      dateLabel: issuedDate,
+      method: booking.paymentMethod,
+      status: booking.status,
+      transactionRef: booking.transactionRef,
+      lineItems,
+      totalAmount: booking.totalAmount,
+      amountPaid: booking.amountPaid,
+      remainingBalance: booking.remainingBalance,
+      dueDate: booking.eventDate,
+    });
   };
 
   return (
@@ -123,8 +159,16 @@ export default function ReceiptView({ booking, onStartNew }) {
               </a>
               <button
                 type="button"
-                onClick={() => window.print()}
+                onClick={handleDownloadVisualPng}
                 className="btn-gold min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-2 text-xs sm:text-sm"
+              >
+                <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>Receipt Card (PNG)</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="btn-outline-gold min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-2 text-xs sm:text-sm"
               >
                 <Printer className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>Print PDF</span>
@@ -134,8 +178,7 @@ export default function ReceiptView({ booking, onStartNew }) {
                 onClick={handleDownloadTxt}
                 className="btn-outline-gold min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-2 text-xs sm:text-sm"
               >
-                <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>Save</span>
+                <span>TXT</span>
               </button>
             </div>
           </div>
