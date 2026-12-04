@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
   Award,
+  Calendar,
   CalendarCheck2,
   ChefHat,
   Flame,
@@ -29,13 +30,155 @@ import FounderCrestCard from '../components/FounderCrestCard';
 import ChefLiveShowcase from '../components/ChefLiveShowcase';
 import PackageEstimator from '../components/PackageEstimator';
 
+const INTRO_SESSION_KEY = 'dsc_home_intro_seen_v1';
+
+const BOKEH_DOTS = [
+  { id: 'b1', top: '12%', left: '8%', size: 120, dur: '6.5s', delay: '0s' },
+  { id: 'b2', top: '22%', right: '10%', size: 145, dur: '8s', delay: '1.2s' },
+  { id: 'b3', bottom: '22%', left: '20%', size: 130, dur: '7.2s', delay: '0.6s' },
+  { id: 'b4', bottom: '12%', right: '18%', size: 155, dur: '8.8s', delay: '2s' },
+];
+
+const DUST_PARTICLES = [
+  { id: 'd1', left: '14%', bottom: '16%', size: 4, dur: '11s', delay: '0s' },
+  { id: 'd2', left: '28%', bottom: '26%', size: 3, dur: '13s', delay: '2.1s' },
+  { id: 'd3', left: '52%', bottom: '12%', size: 4, dur: '10s', delay: '1.2s' },
+  { id: 'd4', left: '68%', bottom: '30%', size: 3, dur: '12.5s', delay: '3.4s' },
+  { id: 'd5', left: '84%', bottom: '20%', size: 4, dur: '11.5s', delay: '0.8s' },
+  { id: 'd6', left: '91%', bottom: '36%', size: 3, dur: '14s', delay: '4.2s' },
+];
+
+const ARCH_SLIDES = [
+  {
+    src: '/images/plated-croquettes-greens.webp',
+    alt: 'Artisanal plated dining course crafted by Dynamite Signature Catering',
+  },
+  {
+    src: '/images/services/service-bbq.webp',
+    alt: 'Live-fire acacia charcoal BBQ kitchen station in Nairobi',
+  },
+  {
+    src: '/images/services/service-wedding.webp',
+    alt: 'Luxury corporate and wedding banquet table setting',
+  },
+];
+
+const EVENT_TYPES = [
+  { id: 'wedding', label: 'Wedding', serviceId: 'wedding-catering' },
+  { id: 'corporate', label: 'Corporate', serviceId: 'corporate-catering' },
+  { id: 'bbq', label: 'BBQ', serviceId: 'outdoor-bbq' },
+  { id: 'private-chef', label: 'Private chef', serviceId: 'private-chef' },
+];
+
+const MARQUEE_ITEMS = ['Weddings', 'Corporate dining', 'Live-fire BBQ', 'Private chefs'];
+
+const HOME_HERO_CSS = `
+@keyframes homeHeroBgDrift {
+  0% { transform: scale(1.02) translate3d(0, 0, 0); }
+  100% { transform: scale(1.14) translate3d(-1%, -1%, 0); }
+}
+@keyframes homeHeroBokeh {
+  0% { opacity: 0.25; transform: scale(0.95); }
+  100% { opacity: 0.6; transform: scale(1.1); }
+}
+@keyframes homeHeroDust {
+  0% { opacity: 0; transform: translate3d(0, 18px, 0) scale(0.8); }
+  20% { opacity: 0.75; }
+  80% { opacity: 0.5; }
+  100% { opacity: 0; transform: translate3d(6px, -110px, 0) scale(1.1); }
+}
+@keyframes homeHeroCurtainLine {
+  0% { transform: scaleX(0); opacity: 0.4; }
+  55% { transform: scaleX(1); opacity: 1; }
+  100% { transform: scaleX(1); opacity: 0; }
+}
+@keyframes homeHeroCurtainOut {
+  0%, 62% { opacity: 1; visibility: visible; }
+  100% { opacity: 0; visibility: hidden; }
+}
+@keyframes homeHeroFadeReveal {
+  0% { opacity: 0; transform: translate3d(0, 14px, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes homeHeroMaskRise {
+  0% { opacity: 0; transform: translate3d(0, 108%, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes homeHeroArchReveal {
+  0% { opacity: 0.15; clip-path: inset(100% 0 0 0 round 126px 126px 18px 18px); transform: translate3d(0, 18px, 0); }
+  100% { opacity: 1; clip-path: inset(0 0 0 0 round 126px 126px 18px 18px); transform: translate3d(0, 0, 0); }
+}
+@keyframes homeHeroArchZoom {
+  0% { transform: scale(1); }
+  100% { transform: scale(1.18); }
+}
+@keyframes homeHeroSealSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes homeHeroShimmer {
+  0%, 72% { transform: translateX(-140%) skewX(-20deg); }
+  100% { transform: translateX(260%) skewX(-20deg); }
+}
+@keyframes homeHeroMarquee {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
+}
+@keyframes homeHeroWaRing {
+  0% { transform: scale(1); opacity: 0.72; }
+  75%, 100% { transform: scale(1.6); opacity: 0; }
+}
+.home-hero-bg-drift { animation: homeHeroBgDrift 22s ease-in-out infinite alternate; will-change: transform; }
+.home-hero-bokeh { animation: homeHeroBokeh var(--bokeh-dur, 7s) ease-in-out var(--bokeh-delay, 0s) infinite alternate; }
+.home-hero-dust { animation: homeHeroDust var(--dust-dur, 11s) linear var(--dust-delay, 0s) infinite; }
+.home-hero-curtain { animation: homeHeroCurtainOut 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) forwards; }
+.home-hero-curtain-line { transform-origin: center; animation: homeHeroCurtainLine 1.3s cubic-bezier(0.2, 0.7, 0.2, 1) forwards; }
+.home-hero-reveal { opacity: 0; animation: homeHeroFadeReveal 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) var(--reveal-delay, 0s) forwards; }
+.home-hero-rise { opacity: 0; animation: homeHeroMaskRise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) var(--reveal-delay, 0s) forwards; }
+.home-hero-arch-reveal { opacity: 0.15; clip-path: inset(100% 0 0 0 round 126px 126px 18px 18px); animation: homeHeroArchReveal 0.95s cubic-bezier(0.2, 0.7, 0.2, 1) var(--reveal-delay, 0.45s) forwards; }
+.home-hero-arch-zoom { animation: homeHeroArchZoom 6.5s ease-out forwards; will-change: transform; }
+.home-hero-seal-spin { animation: homeHeroSealSpin 20s linear infinite; transform-origin: center; }
+.home-hero-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+  animation: homeHeroShimmer 4s ease-in-out infinite;
+  pointer-events: none;
+}
+.home-hero-marquee { display: flex; width: max-content; animation: homeHeroMarquee 26s linear infinite; }
+.home-hero-wa-pulse { animation: homeHeroWaRing 2.6s cubic-bezier(0.2, 0.7, 0.2, 1) infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .home-hero-bg-drift, .home-hero-bokeh, .home-hero-dust, .home-hero-arch-zoom,
+  .home-hero-seal-spin, .home-hero-shimmer::after, .home-hero-marquee, .home-hero-wa-pulse {
+    animation: none !important;
+  }
+  .home-hero-curtain { display: none !important; }
+  .home-hero-reveal, .home-hero-rise, .home-hero-arch-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+    animation: none !important;
+  }
+}
+`;
+
+function getTodayIso() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
 const WHY_CHOOSE_US = [
   {
     icon: ChefHat,
-    title: 'Chef-Led Mastery',
-    shortDesc: 'Every menu authored and led personally by Chef Daniel Evans.',
+    title: 'Executive Culinary Mastery',
+    shortDesc: 'Every menu authored and led by Dynamite’s executive culinary team.',
     description:
-      'Every menu is personally authored and overseen by Chef Daniel Evans and a disciplined brigade trained in five-star hospitality.',
+      'Every menu is personally authored and overseen by Dynamite Signature’s senior brigade trained in five-star hospitality.',
   },
   {
     icon: Flame,
@@ -62,7 +205,7 @@ const WHY_CHOOSE_US = [
 
 export default function HomePage() {
   const navigate = useNavigate();
-  const { preselectService } = useBooking();
+  const { preselectService, updateDraft } = useBooking();
   const { addItem, quickDecrementDish, getDishCount, openDrawer, totals: cartTotals } = useCart();
   const { services: liveServices, menuItems: liveMenuItems } = useCatalog();
   const [lightboxIdx, setLightboxIdx] = useState(null);
@@ -70,27 +213,45 @@ export default function HomePage() {
   const [showAllDishesMobile, setShowAllDishesMobile] = useState(false);
   const [expandedDishIds, setExpandedDishIds] = useState({});
   const [showAllGalleryMobile, setShowAllGalleryMobile] = useState(false);
-  const [allowHeroVideo, setAllowHeroVideo] = useState(() => {
+
+  const [showIntro, setShowIntro] = useState(() => {
     if (typeof window === 'undefined') return false;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const saveData = Boolean(navigator.connection?.saveData);
-    return !reducedMotion && !saveData && window.innerWidth >= 640;
+    if (reducedMotion) return false;
+    try {
+      return !window.sessionStorage.getItem(INTRO_SESSION_KEY);
+    } catch {
+      return false;
+    }
   });
+  const [archIdx, setArchIdx] = useState(0);
+  const [selectedEventId, setSelectedEventId] = useState('corporate');
+  const [eventDate, setEventDate] = useState('');
+  const [guests, setGuests] = useState(50);
+  const [dateError, setDateError] = useState('');
+  const dateInputRef = useRef(null);
+  const todayIso = getTodayIso();
+
+  useEffect(() => {
+    if (!showIntro) return undefined;
+    try {
+      window.sessionStorage.setItem(INTRO_SESSION_KEY, '1');
+    } catch {
+      // Ignore storage errors
+    }
+    const timer = window.setTimeout(() => setShowIntro(false), 1650);
+    return () => window.clearTimeout(timer);
+  }, [showIntro]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
-    const onResize = () => {
-      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const saveData = Boolean(navigator.connection?.saveData);
-      setAllowHeroVideo(!reducedMotion && !saveData && window.innerWidth >= 640);
-    };
-    window.addEventListener('resize', onResize, { passive: true });
-    return () => window.removeEventListener('resize', onResize);
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reducedMotion) return undefined;
+    const interval = window.setInterval(() => {
+      setArchIdx((prev) => (prev + 1) % ARCH_SLIDES.length);
+    }, 5000);
+    return () => window.clearInterval(interval);
   }, []);
-
-  const heroVideoSrc =
-    SITE_CONFIG.images.hero.videoUrl || SITE_CONFIG.images.about.banquetShowcaseVideo;
-  const heroPosterSrc = '/images/signature-arancini-hero.webp';
 
   const featuredServices = liveServices.slice(0, 4);
   const featuredGallery = SITE_CONFIG.gallery.slice(0, 6);
@@ -105,132 +266,329 @@ export default function HomePage() {
     navigate('/booking');
   };
 
+  const handleAdjustGuests = (delta) => {
+    setGuests((prev) => Math.min(1000, Math.max(10, prev + delta)));
+  };
+
+  const handleHeroBookNow = (e) => {
+    e.preventDefault();
+    if (!eventDate) {
+      setDateError('Please choose your preferred event date to continue.');
+      dateInputRef.current?.focus();
+      return;
+    }
+    setDateError('');
+    const chosen = EVENT_TYPES.find((item) => item.id === selectedEventId) || EVENT_TYPES[1];
+    updateDraft({
+      selectedServiceIds: [chosen.serviceId],
+      eventOccasion: chosen.label,
+      eventDate,
+      guests,
+    });
+    navigate('/booking');
+  };
+
+  const handleWatchLive = () => {
+    document.getElementById('live-kitchen-cinema')?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  const whatsappHref = getWhatsAppUrl(
+    'Hello Dynamite Signature Catering & Culinary Experiences, I would like to reserve a date for an upcoming event.'
+  );
+
   return (
     <div className="bg-bg text-ink">
-      {/* =====================================================================
-          1. LIVE CORPORATE HERO (LIGHT OVERLAY OVER LIVE VIDEO / POSTER)
-         ===================================================================== */}
-      <section className="relative isolate flex items-center overflow-hidden border-b border-line bg-bg min-h-[58vh] max-h-[80vh] sm:max-h-none sm:min-h-[540px] lg:min-h-[600px] py-8 sm:py-16 lg:py-20">
-        {/* Background Media Layer */}
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0">
-          {allowHeroVideo && heroVideoSrc ? (
-            <video
-              autoPlay
-              loop
-              muted
-              playsInline
-              preload="metadata"
-              poster={heroPosterSrc}
-              className="h-full w-full object-cover"
-            >
-              <source src={heroVideoSrc} type="video/mp4" />
-            </video>
-          ) : (
-            <img
-              src={heroPosterSrc}
-              alt=""
-              fetchPriority="high"
-              className="h-full w-full object-cover"
-            />
-          )}
-        </div>
+      <style>{HOME_HERO_CSS}</style>
 
-        {/* Soft White-to-Ivory Light Overlay (65% to 78% opacity) for WCAG AA --ink Readability */}
+      {/* Once-per-session Intro Curtain */}
+      {showIntro && (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-[1]"
-          style={{
-            background:
-              'linear-gradient(to bottom, color-mix(in srgb, var(--card) 74%, transparent) 0%, color-mix(in srgb, var(--bg) 65%, transparent) 52%, color-mix(in srgb, var(--bg) 78%, transparent) 100%)',
-          }}
-        />
-
-        {/* Hero Foreground Content */}
-        <div className="relative z-10 mx-auto max-w-5xl px-4 text-center sm:px-6 lg:px-8">
-          <div className="inline-flex items-center gap-2 rounded-full border border-line bg-card/90 px-4 py-1.5 backdrop-blur-sm">
-            <Flame className="h-3.5 w-3.5 shrink-0 text-goldtext" />
-            <span className="text-[11px] font-semibold tracking-[0.16em] text-goldtext uppercase">
-              Nairobi&rsquo;s Luxury Culinary House
-            </span>
-          </div>
-
-          <h1 className="mt-4 sm:mt-5 text-[28px] sm:text-5xl lg:text-[56px] font-semibold leading-[1.1] tracking-tight text-ink">
-            Exceptional Food.{' '}
-            <span className="block sm:inline text-goldtext italic">
-              Explosive Experiences.
-            </span>
-          </h1>
-
-          <p className="mx-auto mt-3 sm:mt-5 max-w-xl sm:max-w-2xl text-sm sm:text-base lg:text-lg leading-relaxed text-ink/90 font-normal">
-            Bespoke wedding banquets, executive corporate dining, live-fire BBQ, private chefs, and{' '}
-            <span className="text-ink font-semibold">
-              custom event hosting tailored to your own needs
-            </span>{' '}
-            — crafted by{' '}
-            <span className="text-goldtext font-semibold">{SITE_CONFIG.brand.founderName}</span> in
-            Nairobi, Kenya.
-          </p>
-
-          <div className="mt-5 sm:mt-8 flex flex-col sm:flex-row items-center justify-center gap-2.5 sm:gap-4">
-            <Link
-              to="/booking"
-              className="btn-gold w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center gap-2.5 rounded-full px-7 py-3 text-sm sm:text-base"
-            >
-              <CalendarCheck2 className="h-4 w-4" />
-              <span>Book Now</span>
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-            <Link
-              to="/order"
-              className="btn-outline-gold w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center gap-2.5 rounded-full px-7 py-3 text-sm sm:text-base font-medium"
-            >
-              <UtensilsCrossed className="h-4 w-4 text-goldtext" />
-              <span>Order Food Online</span>
-            </Link>
-          </div>
-
-          {SITE_CONFIG.images.about.chefActionVideo && (
-            <div className="mt-3.5 sm:mt-4 flex justify-center">
-              <a
-                href="#live-kitchen-cinema"
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-line bg-card/90 px-4 py-2 text-xs font-medium text-ink backdrop-blur-sm transition hover:border-gold hover:text-goldtext"
-              >
-                <Play className="h-3.5 w-3.5 fill-current text-goldtext" />
-                <span>Watch Chef Daniel Cook Live</span>
-              </a>
-            </div>
-          )}
+          className="home-hero-curtain fixed inset-0 z-[90] flex flex-col items-center justify-center bg-[#FAF5EC] px-6 text-center pointer-events-none"
+        >
+          <span className="font-display text-2xl sm:text-3xl font-semibold tracking-[0.28em] text-[#2A2118]">
+            DYNAMITE
+          </span>
+          <span className="home-hero-curtain-line mt-3 block h-[1px] w-36 bg-[#D4A63A]" />
+          <span className="mt-3 text-[10px] font-semibold uppercase tracking-[0.28em] text-[#8A6A1F]">
+            SIGNATURE CATERING &amp; CULINARY EXPERIENCES
+          </span>
         </div>
-      </section>
+      )}
 
-      {/* Trust Strip */}
-      <section className="border-b border-line bg-card py-4 sm:py-8">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-6">
-            {[
-              { stat: '500+', label: 'Events Hosted' },
-              { stat: 'Any Event', label: 'Built To Your Needs' },
-              { stat: '50% / 100%', label: 'Flexible Pay' },
-              { stat: 'East Africa', label: 'Nairobi & Beyond' },
-            ].map((item) => (
-              <div
-                key={item.label}
-                className="rounded-xl border border-line bg-bg px-3 py-2.5 sm:border-0 sm:bg-transparent sm:p-0 text-center"
+      {/* =====================================================================
+          1. EDITORIAL CREAM & GOLD HERO (NEW UI INTERFACE ON TOP OF PAGE)
+         ===================================================================== */}
+      <section className="relative isolate flex flex-col justify-between overflow-hidden bg-[#FAF5EC] text-[#2A2118] pt-4 sm:pt-7">
+        {/* Background Photo + Cream Wash + Bokeh + Gradient Fallback */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
+          style={{
+            background: 'linear-gradient(155deg, #FAF5EC 0%, #F1E3C6 52%, #E5CE9A 100%)',
+          }}
+        >
+          <img
+            src="/images/signature-arancini-hero.webp"
+            alt=""
+            width={1600}
+            height={2400}
+            fetchPriority="high"
+            className="h-full w-full object-cover blur-[2px] opacity-90 home-hero-bg-drift"
+          />
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(180deg, rgba(250, 245, 236, 0.30) 0%, rgba(250, 245, 236, 0.62) 48%, rgba(250, 245, 236, 0.82) 100%)',
+            }}
+          />
+          {BOKEH_DOTS.map((dot) => (
+            <span
+              key={dot.id}
+              className="home-hero-bokeh absolute rounded-full blur-2xl"
+              style={{
+                top: dot.top,
+                bottom: dot.bottom,
+                left: dot.left,
+                right: dot.right,
+                width: dot.size,
+                height: dot.size,
+                background: 'radial-gradient(circle, rgba(212,166,58,0.48) 0%, transparent 72%)',
+                '--bokeh-dur': dot.dur,
+                '--bokeh-delay': dot.delay,
+              }}
+            />
+          ))}
+        </div>
+
+        {/* Thin 0.5px Rounded Gold Frame + Floating Gold Dust Particles */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-2 sm:inset-3 z-[2] rounded-[20px] border-[0.5px] border-[#D4A63A]/60 overflow-hidden"
+        >
+          {DUST_PARTICLES.map((p) => (
+            <span
+              key={p.id}
+              className="home-hero-dust absolute rounded-full bg-[#D4A63A]"
+              style={{
+                left: p.left,
+                bottom: p.bottom,
+                width: p.size,
+                height: p.size,
+                '--dust-dur': p.dur,
+                '--dust-delay': p.delay,
+              }}
+            />
+          ))}
+        </div>
+
+        {/* Hero Main Content: Mobile 1-Col / Desktop 1024px+ 2-Col */}
+        <div className="relative z-10 mx-auto w-full max-w-[1200px] px-4 pt-2 pb-5 sm:px-6 lg:px-8 lg:py-8 lg:grid lg:grid-cols-12 lg:items-center lg:gap-12">
+          {/* Left Column: Headline, Reserve Your Date Card, Order Food Link */}
+          <div className="lg:col-span-6">
+            <div className="relative pl-6 sm:pl-7">
+              <span
+                className="home-hero-reveal pointer-events-none select-none absolute left-0 top-1 text-[9px] font-semibold uppercase tracking-[0.22em] text-[#8A6A1F]"
+                style={{
+                  '--reveal-delay': '0.35s',
+                  writingMode: 'vertical-rl',
+                  transform: 'rotate(180deg)',
+                }}
               >
-                <p
-                  className="text-base sm:text-2xl font-semibold text-goldtext"
-                  style={{ fontFamily: 'var(--font-display)' }}
-                >
-                  {item.stat}
+                NAIROBI&apos;S LUXURY HOUSE
+              </span>
+
+              <h1 className="font-display text-[clamp(28px,8.2vw,36px)] sm:text-[40px] lg:text-[52px] font-semibold leading-[1.08] tracking-[-0.02em] text-[#2A2118]">
+                <span className="block overflow-hidden pb-0.5">
+                  <span className="home-hero-rise block" style={{ '--reveal-delay': '0.35s' }}>
+                    Exceptional Food.
+                  </span>
+                </span>
+                <span className="block overflow-hidden pb-0.5">
+                  <span
+                    className="home-hero-rise block italic font-semibold text-[#8A6A1F]"
+                    style={{ '--reveal-delay': '0.55s' }}
+                  >
+                    Explosive
+                  </span>
+                </span>
+                <span className="block overflow-hidden pb-0.5">
+                  <span className="home-hero-rise block" style={{ '--reveal-delay': '0.75s' }}>
+                    Experiences.
+                  </span>
+                </span>
+              </h1>
+            </div>
+
+            {/* Mobile Arch Window & Seal */}
+            <div className="my-4 lg:hidden">
+              <HeroArchShowcase archIdx={archIdx} onWatchLive={handleWatchLive} />
+            </div>
+
+            {/* Reserve Your Date Conversion Card */}
+            <form
+              onSubmit={handleHeroBookNow}
+              noValidate
+              className="home-hero-reveal mt-1 lg:mt-6 rounded-2xl border border-[#D4A63A]/80 bg-[rgba(255,255,255,0.85)] p-3.5 sm:p-5 backdrop-blur-md shadow-[0_14px_34px_-14px_rgba(42,33,24,0.16)]"
+              style={{ '--reveal-delay': '0.9s' }}
+            >
+              <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#8A6A1F]">
+                RESERVE YOUR DATE
+              </p>
+
+              <div
+                role="group"
+                aria-label="Select event type"
+                className="mt-2.5 flex flex-wrap gap-1.5 sm:gap-2"
+              >
+                {EVENT_TYPES.map((type) => {
+                  const isSelected = selectedEventId === type.id;
+                  return (
+                    <button
+                      key={type.id}
+                      type="button"
+                      aria-pressed={isSelected}
+                      onClick={() => setSelectedEventId(type.id)}
+                      className={`rounded-full border px-3 py-1.5 text-xs transition ${
+                        isSelected
+                          ? 'border-[#D4A63A] bg-[#D4A63A] font-semibold text-[#2A2118] shadow-xs'
+                          : 'border-[#E6D9BC] bg-[#FAF5EC] font-medium text-[#4A3D2C] hover:border-[#D4A63A] hover:text-[#2A2118]'
+                      }`}
+                    >
+                      {type.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <div className="relative">
+                  <label htmlFor="home-hero-event-date" className="sr-only">
+                    Event date
+                  </label>
+                  <div className="flex h-10 items-center rounded-xl border border-[#E6D9BC] bg-[#FAF5EC] px-3 focus-within:border-[#D4A63A]">
+                    <Calendar className="mr-2 h-3.5 w-3.5 shrink-0 text-[#8A6A1F]" aria-hidden="true" />
+                    <input
+                      ref={dateInputRef}
+                      id="home-hero-event-date"
+                      type="date"
+                      min={todayIso}
+                      value={eventDate}
+                      onChange={(e) => {
+                        setEventDate(e.target.value);
+                        if (dateError) setDateError('');
+                      }}
+                      aria-invalid={Boolean(dateError)}
+                      className="w-full bg-transparent text-xs font-medium text-[#2A2118] focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div className="flex h-10 items-center justify-between rounded-xl border border-[#E6D9BC] bg-[#FAF5EC] px-2">
+                  <button
+                    type="button"
+                    onClick={() => handleAdjustGuests(-10)}
+                    disabled={guests <= 10}
+                    aria-label="Decrease guests by 10"
+                    className="flex h-7 w-7 items-center justify-center rounded-full border border-[#E6D9BC] bg-white text-[#2A2118] transition hover:border-[#D4A63A] disabled:opacity-40"
+                  >
+                    <Minus className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                  <span className="text-xs font-semibold text-[#2A2118] tabular-nums">
+                    {guests} guests
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => handleAdjustGuests(10)}
+                    disabled={guests >= 1000}
+                    aria-label="Increase guests by 10"
+                    className="flex h-7 w-7 items-center justify-center rounded-full border border-[#E6D9BC] bg-white text-[#2A2118] transition hover:border-[#D4A63A] disabled:opacity-40"
+                  >
+                    <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
+
+              {dateError && (
+                <p role="alert" className="mt-2 text-xs font-medium text-[#8B1E1E]">
+                  {dateError}
                 </p>
-                <p className="mt-0.5 sm:mt-1 text-[11px] sm:text-xs uppercase tracking-[0.12em] text-muted">
-                  {item.label}
-                </p>
+              )}
+
+              <button
+                type="submit"
+                className="home-hero-shimmer relative mt-3 flex w-full items-center justify-center gap-2 overflow-hidden rounded-full bg-[#D4A63A] py-3 text-xs font-semibold uppercase tracking-[0.18em] text-[#2A2118] shadow-sm transition hover:brightness-95"
+              >
+                <span>BOOK NOW &rarr;</span>
+              </button>
+            </form>
+
+            {/* Centered Order Food Online Link */}
+            <div
+              className="home-hero-reveal mt-3 text-center lg:text-left"
+              style={{ '--reveal-delay': '1.05s' }}
+            >
+              <Link
+                to="/order"
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-[#2A2118] underline decoration-[#8A6A1F] underline-offset-4 transition hover:text-[#8A6A1F]"
+              >
+                <Flame className="h-3.5 w-3.5 text-[#8A6A1F]" aria-hidden="true" />
+                <span>Order food online</span>
+              </Link>
+            </div>
+          </div>
+
+          {/* Right Column on Desktop: Larger Arch + Seal */}
+          <div className="hidden lg:flex lg:col-span-6 lg:justify-center lg:items-center">
+            <HeroArchShowcase archIdx={archIdx} onWatchLive={handleWatchLive} desktop />
+          </div>
+        </div>
+
+        {/* Hero Bottom Scrolling Marquee Ribbon */}
+        <div
+          className="home-hero-reveal relative z-10 border-t border-b border-[#D4A63A]/55 bg-[rgba(255,255,255,0.72)] backdrop-blur-sm overflow-hidden py-2"
+          style={{ '--reveal-delay': '1.15s' }}
+        >
+          <div className="home-hero-marquee items-center">
+            {[0, 1].map((dupIndex) => (
+              <div
+                key={dupIndex}
+                aria-hidden={dupIndex === 1}
+                className="flex shrink-0 items-center"
+              >
+                {MARQUEE_ITEMS.map((label) => (
+                  <span
+                    key={`${dupIndex}-${label}`}
+                    className="inline-flex items-center font-display italic text-sm text-[#2A2118]"
+                  >
+                    <span>{label}</span>
+                    <span
+                      aria-hidden="true"
+                      className="mx-4 inline-block h-1.5 w-1.5 rotate-45 bg-[#D4A63A]"
+                    />
+                  </span>
+                ))}
               </div>
             ))}
           </div>
         </div>
       </section>
+
+      {/* Floating WhatsApp Concierge Circle */}
+      <a
+        href={whatsappHref}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Chat with Dynamite Signature Catering on WhatsApp"
+        className="fixed bottom-5 right-4 sm:bottom-6 sm:right-6 z-40 flex h-[46px] w-[46px] items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg transition hover:scale-105"
+      >
+        <span
+          aria-hidden="true"
+          className="home-hero-wa-pulse absolute inset-0 rounded-full border-2 border-[#25D366]"
+        />
+        <MessageCircle className="relative h-5 w-5 fill-current" aria-hidden="true" />
+      </a>
 
       {/* =====================================================================
           2. OUR CULINARY HOUSE
@@ -280,7 +638,7 @@ export default function HomePage() {
               <p className="hidden sm:block text-sm leading-relaxed text-muted">
                 Whether orchestrating a 400-guest garden wedding in Karen, sizzling prime cuts live
                 under the Naivasha stars, plating an intimate private dinner in Muthaiga, or
-                consulting for East Africa&rsquo;s leading hotels, Chef Daniel Evans brings
+                consulting for East Africa&rsquo;s leading hotels, Dynamite Signature Catering brings
                 unwavering discipline and warmth to every plate.
               </p>
 
@@ -817,6 +1175,107 @@ export default function HomePage() {
           </Reveal>
         </div>
       </section>
+    </div>
+  );
+}
+
+/**
+ * Arch photo slideshow window with offset gold outline and rotating 500+ Events seal.
+ */
+function HeroArchShowcase({ archIdx, onWatchLive, desktop = false }) {
+  const sealPathId = desktop ? 'home-hero-seal-desktop' : 'home-hero-seal-mobile';
+
+  return (
+    <div
+      className={`relative ml-auto ${
+        desktop ? 'mr-auto w-[360px] h-[420px]' : 'w-[252px] h-[240px] mr-1'
+      }`}
+    >
+      <div
+        aria-hidden="true"
+        className="home-hero-reveal pointer-events-none absolute inset-0 border border-[#D4A63A] -translate-x-[10px] -translate-y-[10px]"
+        style={{
+          borderRadius: '126px 126px 18px 18px',
+          '--reveal-delay': '0.45s',
+        }}
+      />
+
+      <div
+        className="home-hero-arch-reveal relative h-full w-full overflow-hidden border border-[#D4A63A] bg-[#FAF5EC]"
+        style={{
+          borderRadius: '126px 126px 18px 18px',
+          boxShadow: '0 20px 44px -14px rgba(212, 166, 58, 0.36)',
+          '--reveal-delay': '0.45s',
+        }}
+      >
+        {ARCH_SLIDES.map((slide, idx) => {
+          const isActive = idx === archIdx;
+          return (
+            <img
+              key={slide.src}
+              src={slide.src}
+              alt={slide.alt}
+              width={1200}
+              height={1500}
+              fetchPriority={idx === 0 ? 'high' : 'auto'}
+              decoding="async"
+              className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ${
+                isActive ? 'opacity-100 home-hero-arch-zoom' : 'opacity-0'
+              }`}
+            />
+          );
+        })}
+
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#2A2118]/35 to-transparent"
+        />
+
+        <button
+          type="button"
+          onClick={onWatchLive}
+          className="absolute bottom-3 left-1/2 -translate-x-1/2 inline-flex items-center gap-2 rounded-full border border-[#E6D9BC] bg-[rgba(255,255,255,0.88)] py-1.5 pr-3.5 pl-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#2A2118] backdrop-blur-md shadow-sm transition hover:border-[#D4A63A]"
+        >
+          <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#D4A63A] text-[#2A2118]">
+            <Play className="h-3 w-3 fill-current ml-0.5" aria-hidden="true" />
+          </span>
+          <span>WATCH LIVE</span>
+        </button>
+      </div>
+
+      <div
+        className="home-hero-reveal absolute -bottom-4 -left-7 sm:-left-9 z-10 flex h-24 w-24 items-center justify-center rounded-full border border-[#D4A63A] bg-[rgba(255,255,255,0.88)] backdrop-blur-md shadow-[0_12px_28px_-10px_rgba(42,33,24,0.22)]"
+        style={{ '--reveal-delay': '1.05s' }}
+      >
+        <svg viewBox="0 0 100 100" aria-hidden="true" className="home-hero-seal-spin h-[88px] w-[88px]">
+          <defs>
+            <path
+              id={sealPathId}
+              d="M 50, 50 m -38, 0 a 38,38 0 1,1 76,0 a 38,38 0 1,1 -76,0"
+            />
+          </defs>
+          <text
+            fill="#8A6A1F"
+            fontSize="6"
+            fontWeight="600"
+            letterSpacing="1.1"
+            className="uppercase"
+          >
+            <textPath href={`#${sealPathId}`} startOffset="0%">
+              EAST AFRICA · FLEXIBLE PAY 50/100 · ANY EVENT ·{' '}
+            </textPath>
+          </text>
+        </svg>
+
+        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
+          <span className="font-display text-lg font-bold leading-none text-[#2A2118]">
+            500+
+          </span>
+          <span className="mt-0.5 text-[8px] font-semibold uppercase tracking-[0.22em] text-[#8A6A1F]">
+            EVENTS
+          </span>
+        </div>
+      </div>
     </div>
   );
 }
