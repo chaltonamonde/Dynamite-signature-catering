@@ -209,9 +209,9 @@ export default function BookingPage() {
   const progressPercent = ((step - 1) / (STEPS.length - 1)) * 100;
 
   return (
-    <div className="min-h-screen bg-bg pt-8 sm:pt-12 pb-24 sm:pb-16 text-ink">
+    <div className="min-h-screen bg-bg pt-4 sm:pt-12 pb-24 sm:pb-16 text-ink">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="py-4 sm:py-6">
+        <div className="py-3 sm:py-6">
           <SectionHeading
             as="h1"
             eyebrow="Instant Reservation & Estimate"
@@ -365,7 +365,7 @@ export default function BookingPage() {
                   </span>
                 </div>
 
-                <div className="mt-4 sm:mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                <div className="mt-4 sm:mt-5 grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3">
                   {liveServices.map((service) => {
                     const selected = draft.selectedServiceIds.includes(service.id);
                     return (
@@ -373,13 +373,13 @@ export default function BookingPage() {
                         key={service.id}
                         type="button"
                         onClick={() => toggleService(service.id)}
-                        className={`group relative flex sm:flex-col items-center sm:items-stretch gap-3 sm:gap-0 overflow-hidden rounded-xl border p-3 sm:p-0 text-left transition ${
+                        className={`group relative flex flex-col items-stretch overflow-hidden rounded-xl border text-left transition ${
                           selected
                             ? 'border-gold bg-bg ring-1 ring-gold'
                             : 'border-line bg-card hover:border-gold/70'
                         }`}
                       >
-                        <div className="relative h-16 w-16 shrink-0 sm:h-24 sm:w-full overflow-hidden rounded-lg sm:rounded-none bg-bg">
+                        <div className="relative h-[76px] sm:h-24 w-full overflow-hidden bg-bg">
                           <SafeImage
                             src={service.image}
                             alt={service.name}
@@ -387,7 +387,7 @@ export default function BookingPage() {
                             className="h-full w-full object-cover"
                           />
                           <span
-                            className={`hidden sm:flex absolute right-2.5 top-2.5 h-6 w-6 items-center justify-center rounded-full border transition ${
+                            className={`flex absolute right-2 top-2 sm:right-2.5 sm:top-2.5 h-6 w-6 items-center justify-center rounded-full border transition ${
                               selected
                                 ? 'border-gold bg-gold text-ink'
                                 : 'border-line bg-card/90 text-transparent'
@@ -403,37 +403,22 @@ export default function BookingPage() {
                           )}
                         </div>
 
-                        <div className="min-w-0 flex-1 sm:flex sm:flex-col sm:p-3.5">
-                          <h3 className="text-sm font-semibold text-ink group-hover:text-goldtext transition leading-snug">
+                        <div className="min-w-0 flex-1 flex flex-col p-2.5 sm:p-3.5">
+                          <h3 className="text-xs sm:text-sm font-semibold text-ink group-hover:text-goldtext transition leading-snug line-clamp-2">
                             {service.name}
                           </h3>
                           <p className="hidden sm:block mt-1 text-[11px] text-muted line-clamp-1 flex-1">
                             {service.tagline}
                           </p>
-                          <div className="mt-1 sm:mt-2 flex flex-wrap items-baseline justify-between gap-x-2 sm:border-t sm:border-line sm:pt-2">
-                            <span className="text-xs font-bold text-goldtext tabular-nums">
+                          <div className="mt-1.5 sm:mt-2 flex flex-wrap items-baseline justify-between gap-x-2 border-t border-line pt-1.5 sm:pt-2">
+                            <span className="text-[11px] sm:text-xs font-bold text-goldtext tabular-nums">
                               from {formatKES(service.startingPrice)}{' '}
-                              <span className="text-[10px] font-normal text-muted">
+                              <span className="hidden sm:inline text-[10px] font-normal text-muted">
                                 {service.unitLabel}
                               </span>
                             </span>
-                            {service.quoteEligible && (
-                              <span className="sm:hidden rounded-full border border-line bg-bg px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-goldtext">
-                                Quote
-                              </span>
-                            )}
                           </div>
                         </div>
-
-                        <span
-                          className={`sm:hidden flex h-6 w-6 shrink-0 items-center justify-center rounded-full border transition ${
-                            selected
-                              ? 'border-gold bg-gold text-ink'
-                              : 'border-line bg-bg text-transparent'
-                          }`}
-                        >
-                          <Check className="h-3.5 w-3.5" />
-                        </span>
                       </button>
                     );
                   })}
@@ -1111,6 +1096,40 @@ export default function BookingPage() {
           </aside>
         </div>
       </div>
+
+      {/* Mobile Sticky Bottom Action Bar */}
+      {step < 4 && (
+        <div className="lg:hidden fixed inset-x-0 bottom-0 z-40 border-t border-line bg-card/95 backdrop-blur-md px-4 py-2.5 safe-bottom">
+          <div className="mx-auto flex max-w-lg items-center justify-between gap-2.5">
+            <div className="min-w-0">
+              <p className="text-[10px] uppercase tracking-wider text-muted">Estimate</p>
+              <p className="text-sm font-bold text-goldtext tabular-nums truncate">
+                {formatKES(totals.totalAmount)}
+              </p>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              {step > 1 && (
+                <button
+                  type="button"
+                  onClick={handleBack}
+                  className="btn-outline-gold min-h-[44px] inline-flex items-center gap-1 rounded-full px-4 py-2 text-xs font-medium"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" />
+                  <span>Back</span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={handleNext}
+                className="btn-gold min-h-[44px] inline-flex items-center gap-1.5 rounded-full px-5 py-2 text-xs font-semibold"
+              >
+                <span>Continue</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

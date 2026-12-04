@@ -1,8 +1,10 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
   Award,
   CheckCircle2,
+  ChevronDown,
   Compass,
   Flame,
   HeartHandshake,
@@ -52,11 +54,14 @@ const PILLARS = [
 
 export default function AboutPage() {
   const { brand, images } = SITE_CONFIG;
+  const [bioExpanded, setBioExpanded] = useState(false);
+  const [openMobileVm, setOpenMobileVm] = useState('vision');
+  const [openPillarIdx, setOpenPillarIdx] = useState(0);
 
   return (
-    <div className="bg-bg pt-8 sm:pt-12 text-ink">
+    <div className="bg-bg pt-4 sm:pt-12 text-ink">
       {/* Page Hero */}
-      <section className="py-10 sm:py-12 lg:py-14 border-b border-line">
+      <section className="py-5 sm:py-12 lg:py-14 border-b border-line">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Reveal>
             <SectionHeading
@@ -71,30 +76,43 @@ export default function AboutPage() {
       </section>
 
       {/* Chef Daniel Evans Feature */}
-      <section className="py-12 sm:py-16 bg-card border-b border-line">
+      <section className="py-6 sm:py-16 bg-card border-b border-line">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-8 lg:gap-12 items-center">
             <Reveal className="lg:col-span-5">
               <div className="relative">
                 <FounderCrestCard variant="about" loading="eager" />
               </div>
             </Reveal>
 
-            <Reveal delay={100} className="lg:col-span-7 space-y-4 sm:space-y-5">
+            <Reveal delay={100} className="lg:col-span-7 space-y-3 sm:space-y-5">
               <span className="inline-flex items-center gap-2 text-[11px] sm:text-xs font-semibold tracking-[0.18em] text-goldtext uppercase">
                 <span className="h-px w-6 sm:w-8 bg-gold" />
                 Meet The Founder
               </span>
-              <h2 className="text-2xl sm:text-3xl font-semibold text-ink leading-tight">
+              <h2 className="text-[22px] sm:text-3xl font-semibold text-ink leading-tight">
                 {brand.founderName} — Culinary Visionary &amp; Hospitality Leader
               </h2>
-              <p className="text-sm sm:text-base leading-relaxed text-muted">
-                With years of executive kitchen leadership across fine-dining establishments,
-                luxury events, and large-scale culinary operations,{' '}
-                <strong className="text-ink">{brand.founderName}</strong> established Dynamite
-                Signature Catering &amp; Culinary Experiences to bridge world-class gastronomy with
-                the vibrant spirit of Kenyan hospitality.
-              </p>
+              <div>
+                <p
+                  className={`text-sm sm:text-base leading-relaxed text-muted ${
+                    bioExpanded ? '' : 'line-clamp-2 sm:line-clamp-none'
+                  }`}
+                >
+                  With years of executive kitchen leadership across fine-dining establishments,
+                  luxury events, and large-scale culinary operations,{' '}
+                  <strong className="text-ink">{brand.founderName}</strong> established Dynamite
+                  Signature Catering &amp; Culinary Experiences to bridge world-class gastronomy with
+                  the vibrant spirit of Kenyan hospitality.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setBioExpanded((v) => !v)}
+                  className="mt-1 sm:hidden min-h-[36px] text-xs font-semibold text-goldtext"
+                >
+                  {bioExpanded ? 'Show less' : 'Read more'}
+                </button>
+              </div>
               <p className="hidden sm:block text-sm leading-relaxed text-muted">
                 Known for his mastery of open-fire roasting, precision plating, disciplined kitchen
                 management, and menu profitability engineering, Chef Daniel personally oversees
@@ -103,7 +121,7 @@ export default function AboutPage() {
               </p>
 
               <blockquote
-                className="rounded-xl border-l-4 border-gold bg-bg p-4 sm:p-5 italic text-sm sm:text-base text-ink leading-relaxed"
+                className="rounded-xl border-l-4 border-gold bg-bg p-3 sm:p-5 italic text-sm sm:text-base text-ink leading-relaxed"
                 style={{ fontFamily: 'var(--font-display)' }}
               >
                 &ldquo;When guests take that first bite and pause in delight—that spark is our
@@ -111,7 +129,7 @@ export default function AboutPage() {
                 Well. Live Well.&rdquo;
               </blockquote>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+              <div className="grid grid-cols-2 gap-2.5 sm:gap-3 pt-1">
                 {[
                   'Executive Banquet Brigade',
                   'Menu R&D & Recipe Costing',
@@ -133,7 +151,7 @@ export default function AboutPage() {
       </section>
 
       {/* Vision & Mission */}
-      <section className="relative py-14 sm:py-16 lg:py-20 bg-bg border-b border-line">
+      <section className="relative py-6 sm:py-16 lg:py-20 bg-bg border-b border-line">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Reveal>
             <SectionHeading
@@ -144,19 +162,33 @@ export default function AboutPage() {
             />
           </Reveal>
 
-          <div className="mt-8 sm:mt-10 grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
+          <div className="mt-5 sm:mt-10 grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-6">
             <Reveal delay={50}>
-              <div className="h-full rounded-2xl border border-line bg-card p-6 sm:p-7">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-line bg-bg text-goldtext">
-                    <Compass className="h-5 w-5" />
+              <div className="h-full rounded-2xl border border-line bg-card p-3.5 sm:p-7">
+                <button
+                  type="button"
+                  onClick={() => setOpenMobileVm((v) => (v === 'vision' ? '' : 'vision'))}
+                  aria-expanded={openMobileVm === 'vision'}
+                  className="flex w-full items-center justify-between gap-3 sm:pointer-events-none"
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-9 w-9 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl border border-line bg-bg text-goldtext">
+                      <Compass className="h-4 w-4 sm:h-5 sm:w-5" />
+                    </div>
+                    <p className="text-xs font-semibold tracking-[0.2em] text-goldtext uppercase">
+                      Our Vision
+                    </p>
                   </div>
-                  <p className="text-xs font-semibold tracking-[0.2em] text-goldtext uppercase">
-                    Our Vision
-                  </p>
-                </div>
+                  <ChevronDown
+                    className={`h-4 w-4 text-muted sm:hidden transition-transform ${
+                      openMobileVm === 'vision' ? 'rotate-180' : ''
+                    }`}
+                  />
+                </button>
                 <p
-                  className="mt-4 text-lg sm:text-xl leading-relaxed text-ink font-medium"
+                  className={`mt-3 sm:mt-4 text-sm sm:text-xl leading-relaxed text-ink font-medium ${
+                    openMobileVm === 'vision' ? 'block' : 'hidden sm:block'
+                  }`}
                   style={{ fontFamily: 'var(--font-display)' }}
                 >
                   &ldquo;{brand.vision}&rdquo;
@@ -165,17 +197,31 @@ export default function AboutPage() {
             </Reveal>
 
             <Reveal delay={110}>
-              <div className="h-full rounded-2xl border border-line bg-card p-6 sm:p-7">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-line bg-bg text-goldtext">
-                    <Target className="h-5 w-5" />
+              <div className="h-full rounded-2xl border border-line bg-card p-3.5 sm:p-7">
+                <button
+                  type="button"
+                  onClick={() => setOpenMobileVm((v) => (v === 'mission' ? '' : 'mission'))}
+                  aria-expanded={openMobileVm === 'mission'}
+                  className="flex w-full items-center justify-between gap-3 sm:pointer-events-none"
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-9 w-9 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl border border-line bg-bg text-goldtext">
+                      <Target className="h-4 w-4 sm:h-5 sm:w-5" />
+                    </div>
+                    <p className="text-xs font-semibold tracking-[0.2em] text-goldtext uppercase">
+                      Our Mission
+                    </p>
                   </div>
-                  <p className="text-xs font-semibold tracking-[0.2em] text-goldtext uppercase">
-                    Our Mission
-                  </p>
-                </div>
+                  <ChevronDown
+                    className={`h-4 w-4 text-muted sm:hidden transition-transform ${
+                      openMobileVm === 'mission' ? 'rotate-180' : ''
+                    }`}
+                  />
+                </button>
                 <p
-                  className="mt-4 text-lg sm:text-xl leading-relaxed text-ink font-medium"
+                  className={`mt-3 sm:mt-4 text-sm sm:text-xl leading-relaxed text-ink font-medium ${
+                    openMobileVm === 'mission' ? 'block' : 'hidden sm:block'
+                  }`}
                   style={{ fontFamily: 'var(--font-display)' }}
                 >
                   &ldquo;{brand.mission}&rdquo;
@@ -187,7 +233,7 @@ export default function AboutPage() {
       </section>
 
       {/* Culinary Pillars */}
-      <section className="py-14 sm:py-16 lg:py-20 bg-card border-b border-line">
+      <section className="py-6 sm:py-16 lg:py-20 bg-card border-b border-line">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Reveal>
             <SectionHeading
@@ -197,20 +243,39 @@ export default function AboutPage() {
             />
           </Reveal>
 
-          <div className="mt-8 sm:mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+          <div className="mt-5 sm:mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-5">
             {PILLARS.map((pillar, idx) => {
               const Icon = pillar.icon;
+              const isOpen = openPillarIdx === idx;
               return (
                 <Reveal key={pillar.title} delay={idx * 55}>
-                  <div className="h-full rounded-2xl border border-line bg-bg p-5">
-                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-ink text-gold">
-                      <Icon className="h-5 w-5" />
-                    </div>
-                    <h3 className="mt-4 text-base sm:text-lg font-semibold text-ink leading-snug">
-                      <span className="sm:hidden">{pillar.title}</span>
-                      <span className="hidden sm:inline">{pillar.fullTitle}</span>
-                    </h3>
-                    <p className="mt-2 text-xs sm:text-[13px] leading-relaxed text-muted">
+                  <div className="h-full rounded-2xl border border-line bg-bg p-3 sm:p-5">
+                    <button
+                      type="button"
+                      onClick={() => setOpenPillarIdx(isOpen ? -1 : idx)}
+                      aria-expanded={isOpen}
+                      className="flex w-full items-center justify-between gap-2.5 sm:block text-left sm:pointer-events-none"
+                    >
+                      <div className="flex items-center gap-2.5 sm:block">
+                        <div className="flex h-9 w-9 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl bg-ink text-gold">
+                          <Icon className="h-4 w-4 sm:h-5 sm:w-5" />
+                        </div>
+                        <h3 className="sm:mt-4 text-sm sm:text-lg font-semibold text-ink leading-snug">
+                          <span className="sm:hidden">{pillar.title}</span>
+                          <span className="hidden sm:inline">{pillar.fullTitle}</span>
+                        </h3>
+                      </div>
+                      <ChevronDown
+                        className={`h-4 w-4 shrink-0 text-muted sm:hidden transition-transform ${
+                          isOpen ? 'rotate-180' : ''
+                        }`}
+                      />
+                    </button>
+                    <p
+                      className={`mt-2 text-xs sm:text-[13px] leading-relaxed text-muted ${
+                        isOpen ? 'block' : 'hidden sm:block'
+                      }`}
+                    >
                       <span className="sm:hidden">{pillar.shortDesc}</span>
                       <span className="hidden sm:inline">{pillar.description}</span>
                     </p>
@@ -223,26 +288,26 @@ export default function AboutPage() {
       </section>
 
       {/* Behind the Kitchen Action Strip & CTA */}
-      <section className="py-14 sm:py-16 lg:py-20 bg-bg">
+      <section className="py-6 sm:py-16 lg:py-20 bg-bg">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5 mb-10">
+          <div className="grid grid-cols-2 gap-2.5 sm:gap-5 mb-5 sm:mb-10">
             <Reveal>
-              <div className="overflow-hidden rounded-2xl border border-line bg-card">
+              <div className="overflow-hidden rounded-xl sm:rounded-2xl border border-line bg-card">
                 <SafeImage
                   src={images.about.kitchenAction}
                   alt="Spiced braised meat chafing spread by Dynamite Signature"
                   loading="lazy"
-                  className="h-44 sm:h-56 w-full object-cover"
+                  className="h-[110px] sm:h-56 w-full object-cover"
                 />
               </div>
             </Reveal>
             <Reveal delay={80}>
-              <div className="overflow-hidden rounded-2xl border border-line bg-card">
+              <div className="overflow-hidden rounded-xl sm:rounded-2xl border border-line bg-card">
                 <SafeImage
                   src={images.about.platingDetail}
                   alt="Precision chef plating for luxury dining"
                   loading="lazy"
-                  className="h-44 sm:h-56 w-full object-cover"
+                  className="h-[110px] sm:h-56 w-full object-cover"
                 />
               </div>
             </Reveal>

@@ -160,7 +160,7 @@ function LuxuryReelCard({
           isFocused ? 'border-gold' : 'border-line'
         }`}
       >
-        <div className="relative aspect-[4/5] lg:aspect-[9/16] w-full overflow-hidden rounded-[calc(1rem-1px)] bg-ink">
+        <div className="relative h-[140px] sm:h-auto sm:aspect-[4/5] lg:aspect-[9/16] w-full overflow-hidden rounded-[calc(1rem-1px)] bg-ink">
           <video
             ref={videoElRef}
             src={reel.src}
@@ -643,7 +643,7 @@ export default function ChefLiveShowcase() {
       id="live-kitchen-cinema"
       ref={sectionRef}
       aria-label="Dynamite Signature live culinary cinema showcase"
-      className="relative overflow-hidden bg-bg border-b border-line py-12 sm:py-16 lg:py-20 scroll-mt-20"
+      className="relative overflow-hidden bg-bg border-b border-line py-6 sm:py-16 lg:py-20 scroll-mt-20"
     >
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Compact Mobile / Tablet Header */}

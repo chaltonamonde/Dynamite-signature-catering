@@ -49,7 +49,7 @@ export default function FounderCrestCard({
           src={portraitSrc}
           alt={`${brand.founderName} — ${brand.founderTitle}`}
           loading={loading}
-          className="h-[380px] sm:h-[440px] lg:h-[480px] w-full object-cover object-[50%_28%]"
+          className="h-[140px] sm:h-[440px] lg:h-[480px] w-full object-cover object-[50%_28%]"
         />
 
         {watchLiveHref && videoSrc && (
@@ -62,7 +62,7 @@ export default function FounderCrestCard({
           </a>
         )}
 
-        <div className="border-t border-line bg-card px-4 py-3.5 sm:px-5">
+        <div className="border-t border-line bg-card px-3.5 py-3 sm:px-5 sm:py-3.5">
           <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-goldtext">
             {brand.founderTitle}
           </p>
@@ -91,7 +91,7 @@ export default function FounderCrestCard({
             playsInline
             preload="metadata"
             aria-label={`${brand.founderName} cooking live at an outdoor catering station`}
-            className="h-[320px] sm:h-[390px] lg:h-[410px] w-full object-cover object-top"
+            className="h-[140px] sm:h-[390px] lg:h-[410px] w-full object-cover object-top"
           />
 
           <div className="absolute inset-x-3 top-3 flex items-center justify-between gap-2">
@@ -121,7 +121,7 @@ export default function FounderCrestCard({
           </div>
         </div>
 
-        <div className="border-t border-line bg-card px-4 py-3.5 sm:px-5">
+        <div className="border-t border-line bg-card px-3.5 py-3 sm:px-5 sm:py-3.5">
           <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-goldtext">
             {brand.founderTitle}
           </p>

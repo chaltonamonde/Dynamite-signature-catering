@@ -23,7 +23,7 @@ export default function TestimonialsSlider() {
 
   return (
     <section
-      className="relative py-14 sm:py-16 lg:py-20 bg-card border-y border-line"
+      className="relative py-6 sm:py-16 lg:py-20 bg-card border-y border-line"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
@@ -38,7 +38,7 @@ export default function TestimonialsSlider() {
         </Reveal>
 
         <Reveal delay={100}>
-          <div className="mt-8 sm:mt-10 relative rounded-2xl border border-line bg-bg p-6 sm:p-8 lg:p-10">
+          <div className="mt-5 sm:mt-10 relative rounded-2xl border border-line bg-bg p-3.5 sm:p-8 lg:p-10">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-1 text-gold">
                 {Array.from({ length: current.rating }).map((_, i) => (

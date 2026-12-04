@@ -78,9 +78,9 @@ export default function ServicesPage() {
   };
 
   return (
-    <div className="bg-bg pt-8 sm:pt-12 text-ink">
+    <div className="bg-bg pt-4 sm:pt-12 text-ink">
       {/* Header & Filter Pills */}
-      <section className="py-10 sm:py-12">
+      <section className="py-5 sm:py-12">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Reveal>
             <SectionHeading
@@ -92,7 +92,7 @@ export default function ServicesPage() {
             />
           </Reveal>
 
-          <div className="mt-8 flex overflow-x-auto no-scrollbar -mx-4 px-4 gap-2 sm:mx-0 sm:px-0 sm:flex-wrap sm:justify-center sm:gap-2.5">
+          <div className="mt-5 sm:mt-8 flex overflow-x-auto no-scrollbar -mx-4 px-4 gap-2 sm:mx-0 sm:px-0 sm:flex-wrap sm:justify-center sm:gap-2.5">
             {FILTER_GROUPS.map((group) => (
               <button
                 key={group.id}
@@ -112,24 +112,35 @@ export default function ServicesPage() {
         </div>
       </section>
 
-      {/* Corporate Service Cards */}
-      <section className="pb-16">
+      {/* Corporate Service Cards: Horizontal Swipe Carousel on Mobile -> Grid on md+ */}
+      <section className="pb-6 sm:pb-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div className="mb-2.5 flex items-center justify-between text-xs uppercase tracking-[0.14em] text-goldtext md:hidden">
+            <span>{filteredServices.length} Services</span>
+            <span className="inline-flex items-center gap-1">
+              Swipe <ArrowRight className="h-3 w-3" />
+            </span>
+          </div>
+
+          <div className="flex overflow-x-auto snap-x snap-mandatory no-scrollbar -mx-4 px-4 gap-2.5 pb-1 md:mx-0 md:px-0 md:pb-0 md:grid md:grid-cols-2 lg:grid-cols-3 md:gap-5">
             {filteredServices.map((service, idx) => {
               const isExpanded = Boolean(expandedCards[service.id]);
               return (
-                <Reveal key={service.id} delay={(idx % 3) * 55}>
+                <Reveal
+                  key={service.id}
+                  delay={(idx % 3) * 55}
+                  className="w-[75vw] max-w-[295px] shrink-0 snap-center md:w-auto md:max-w-none flex"
+                >
                   <article
                     id={`service-${service.id}`}
-                    className={`group flex h-full flex-col overflow-hidden rounded-2xl border bg-card transition duration-200 hover:border-gold ${
+                    className={`group flex h-full w-full flex-col overflow-hidden rounded-2xl border bg-card transition duration-200 hover:border-gold ${
                       highlightedServiceId === service.id
                         ? 'border-gold ring-2 ring-gold/40'
                         : 'border-line'
                     }`}
                   >
-                    {/* Desktop Image */}
-                    <div className="hidden md:block relative h-44 overflow-hidden bg-bg border-b border-line">
+                    {/* Image (120px on mobile, 176px on md+) */}
+                    <div className="relative h-[120px] md:h-44 overflow-hidden bg-bg border-b border-line">
                       <SafeImage
                         src={service.image}
                         alt={service.name}
@@ -139,60 +150,26 @@ export default function ServicesPage() {
                     </div>
 
                     {/* Body */}
-                    <div className="flex flex-1 flex-col p-5">
-                      {/* Mobile Compact Header */}
-                      <div className="flex md:hidden items-start gap-3.5">
-                        <div className="h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-line bg-bg">
-                          <SafeImage
-                            src={service.image}
-                            alt={service.name}
-                            loading="lazy"
-                            className="h-full w-full object-cover"
-                          />
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="rounded-full border border-line bg-bg px-2.5 py-0.5 text-[10px] font-semibold text-goldtext">
-                              {service.category}
-                            </span>
-                            {service.quoteEligible && (
-                              <span className="inline-flex items-center gap-1 rounded-full border border-line bg-bg px-2 py-0.5 text-[10px] font-medium text-muted">
-                                Quote / Pay
-                              </span>
-                            )}
-                          </div>
-                          <h2 className="mt-1.5 text-lg font-semibold text-ink leading-snug">
-                            {service.name}
-                          </h2>
-                          <p className="mt-1 text-sm font-bold text-goldtext tabular-nums">
-                            from {formatKES(service.startingPrice)}{' '}
-                            <span className="text-[11px] font-normal text-muted">
-                              {service.unitLabel}
-                            </span>
-                          </p>
-                        </div>
-                      </div>
-
-                      {/* Desktop Title, Category & Price */}
-                      <div className="hidden md:block">
-                        <div className="flex items-center justify-between gap-2 mb-2">
-                          <span className="rounded-full border border-line bg-bg px-2.5 py-0.5 text-[11px] font-semibold text-goldtext">
+                    <div className="flex flex-1 flex-col p-3 sm:p-5">
+                      <div>
+                        <div className="flex items-center justify-between gap-2 mb-1.5 md:mb-2">
+                          <span className="rounded-full border border-line bg-bg px-2.5 py-0.5 text-[10px] md:text-[11px] font-semibold text-goldtext">
                             {service.category}
                           </span>
                           {service.quoteEligible && (
-                            <span className="inline-flex items-center gap-1 rounded-full border border-line bg-bg px-2.5 py-0.5 text-[10px] font-medium text-muted">
-                              <FileSpreadsheet className="h-3 w-3 text-goldtext" />
+                            <span className="inline-flex items-center gap-1 rounded-full border border-line bg-bg px-2 py-0.5 text-[10px] font-medium text-muted">
+                              <FileSpreadsheet className="hidden md:inline h-3 w-3 text-goldtext" />
                               Quote / Pay
                             </span>
                           )}
                         </div>
-                        <h2 className="text-lg xl:text-xl font-semibold text-ink leading-snug">
+                        <h2 className="text-base md:text-lg xl:text-xl font-semibold text-ink leading-snug line-clamp-2">
                           {service.name}
                         </h2>
-                        <p className="mt-1 text-xs italic text-goldtext line-clamp-1">
+                        <p className="hidden md:block mt-1 text-xs italic text-goldtext line-clamp-1">
                           {service.tagline}
                         </p>
-                        <p className="mt-2 text-sm font-bold text-goldtext tabular-nums">
+                        <p className="mt-1 md:mt-2 text-sm font-bold text-goldtext tabular-nums">
                           from {formatKES(service.startingPrice)}{' '}
                           <span className="text-xs font-normal text-muted">{service.unitLabel}</span>
                         </p>
@@ -275,7 +252,7 @@ export default function ServicesPage() {
       <SampleMenusSection />
 
       {/* Curated Add-Ons */}
-      <section className="border-t border-line bg-card py-14 sm:py-16 lg:py-20">
+      <section className="border-t border-line bg-card py-6 sm:py-16 lg:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Reveal>
             <SectionHeading

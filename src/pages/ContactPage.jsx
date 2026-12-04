@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import {
   AlertCircle,
   CheckCircle2,
+  ChevronDown,
   Clock,
   Loader2,
   Mail,
@@ -42,6 +43,7 @@ export default function ContactPage() {
   const [submitError, setSubmitError] = useState('');
   const [submittedTicket, setSubmittedTicket] = useState(null);
   const [privacyAccepted, setPrivacyAccepted] = useState(false);
+  const [showCoverageMobile, setShowCoverageMobile] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -84,8 +86,8 @@ export default function ContactPage() {
   };
 
   return (
-    <div className="bg-bg pt-8 sm:pt-12 text-ink">
-      <section className="py-8 sm:py-10 lg:py-12">
+    <div className="bg-bg pt-4 sm:pt-12 text-ink">
+      <section className="py-4 sm:py-10 lg:py-12">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Reveal>
             <SectionHeading
@@ -250,7 +252,7 @@ export default function ContactPage() {
 
             {/* Right Contact Form */}
             <Reveal delay={80} className="lg:col-span-7">
-              <div className="flex h-full flex-col justify-center rounded-2xl border border-line bg-card p-5 sm:p-7">
+              <div className="flex h-full flex-col justify-center rounded-2xl border border-line bg-card p-3.5 sm:p-7">
                 <h2 className="text-xl sm:text-2xl font-semibold text-ink">Send Us a Message</h2>
                 <p className="mt-1 text-xs sm:text-sm text-muted">
                   Tell us about your event vision, guest count, or hospitality consultancy goals.
@@ -430,8 +432,30 @@ export default function ContactPage() {
             </Reveal>
           </div>
 
+          {/* Mobile Coverage & Map Expander */}
+          <div className="sm:hidden mt-4">
+            <button
+              type="button"
+              onClick={() => setShowCoverageMobile((v) => !v)}
+              aria-expanded={showCoverageMobile}
+              className="btn-outline-gold w-full min-h-[44px] inline-flex items-center justify-between rounded-xl px-4 py-2.5 text-xs font-semibold"
+            >
+              <span className="inline-flex items-center gap-2">
+                <MapPin className="h-4 w-4 text-goldtext" />
+                <span>{showCoverageMobile ? 'Hide Service Zones & Map' : 'View Service Zones & Map'}</span>
+              </span>
+              <ChevronDown
+                className={`h-4 w-4 transition-transform ${showCoverageMobile ? 'rotate-180' : ''}`}
+              />
+            </button>
+          </div>
+
           {/* Mobile Service Zones Strip */}
-          <div className="lg:hidden mt-6 rounded-2xl border border-line bg-card p-4">
+          <div
+            className={`lg:hidden mt-3 sm:mt-6 rounded-2xl border border-line bg-card p-3.5 sm:p-4 ${
+              showCoverageMobile ? 'block' : 'hidden sm:block'
+            }`}
+          >
             <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-goldtext">
               Nairobi &amp; East Africa Service Zones
             </p>
@@ -448,8 +472,8 @@ export default function ContactPage() {
           </div>
 
           {/* Map & Regional Coverage */}
-          <Reveal delay={100}>
-            <div className="mt-6 lg:mt-7 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          <Reveal delay={100} className={showCoverageMobile ? 'block' : 'hidden sm:block'}>
+            <div className="mt-3 sm:mt-6 lg:mt-7 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-stretch">
               <div className="lg:col-span-7 flex flex-col overflow-hidden rounded-2xl border border-line bg-card">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 border-b border-line px-4 py-3 sm:px-5 sm:py-3.5">
                   <div>
@@ -467,7 +491,7 @@ export default function ContactPage() {
                 <iframe
                   title="Dynamite Signature Catering — Nairobi, Kenya Map"
                   src={brand.googleMapsEmbedUrl}
-                  className="h-56 lg:h-60 w-full flex-1"
+                  className="h-[140px] sm:h-56 lg:h-60 w-full flex-1"
                   style={{ border: 0 }}
                   allowFullScreen=""
                   loading="lazy"

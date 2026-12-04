@@ -268,6 +268,7 @@ export default function OrderFoodPage() {
   const [selectedDietary, setSelectedDietary] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [customizingDish, setCustomizingDish] = useState(null);
+  const [showAllMobile, setShowAllMobile] = useState(false);
 
   const dynamicCategories = useMemo(() => {
     const base = [...MENU_CATEGORIES];
@@ -323,22 +324,22 @@ export default function OrderFoodPage() {
       {/* =====================================================================
           1. CORPORATE CATERING MENU HEADER & FULFILLMENT BAR
          ===================================================================== */}
-      <section className="border-b border-line pb-8 pt-2 sm:pb-10">
+      <section className="border-b border-line pb-5 pt-1 sm:pb-10 sm:pt-2">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 sm:gap-6">
             <div className="max-w-2xl">
-              <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-line bg-card px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-goldtext">
+              <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-line bg-card px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-goldtext">
                 <span className="h-2 w-2 rounded-full bg-gold" />
                 <span>Kitchen Open Now</span>
                 <span className="text-line">&bull;</span>
                 <span className="text-muted">{RESTAURANT_CONFIG.kitchenHours}</span>
               </div>
 
-              <h1 className="mt-4 text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-ink leading-[1.1]">
+              <h1 className="mt-3 sm:mt-4 text-[28px] sm:text-4xl lg:text-5xl font-semibold tracking-tight text-ink leading-[1.1]">
                 Order Fresh From{' '}
                 <span className="text-goldtext italic">Chef Daniel&rsquo;s Kitchen</span>
               </h1>
-              <p className="mt-3 text-xs sm:text-sm lg:text-base text-muted leading-relaxed">
+              <p className="mt-2 sm:mt-3 text-sm sm:text-sm lg:text-base text-muted leading-relaxed line-clamp-2 sm:line-clamp-none">
                 Five-star plates, open-flame steaks, executive brunch, and gourmet platters cooked
                 to order and delivered piping hot across Nairobi — with{' '}
                 <span className="text-goldtext font-semibold">
@@ -349,7 +350,7 @@ export default function OrderFoodPage() {
             </div>
 
             {/* Express Delivery / Pickup Control Card */}
-            <div className="w-full lg:w-[370px] shrink-0 rounded-2xl border border-line bg-card p-4 space-y-3">
+            <div className="w-full lg:w-[370px] shrink-0 rounded-2xl border border-line bg-card p-3 sm:p-4 space-y-2.5 sm:space-y-3">
               <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-bg p-1 border border-line">
                 <button
                   type="button"
@@ -478,7 +479,7 @@ export default function OrderFoodPage() {
       {/* =====================================================================
           3. CORPORATE CATERING MENU — GROUPED BY CATEGORY WITH CLEAN ROWS
          ===================================================================== */}
-      <section className="mx-auto max-w-7xl px-4 pt-8 sm:px-6 sm:pt-10 lg:px-8">
+      <section className="mx-auto max-w-7xl px-4 pt-5 sm:px-6 sm:pt-10 lg:px-8">
         {groupedDishes.length === 0 ? (
           <div className="rounded-2xl border border-line bg-card p-10 text-center">
             <UtensilsCrossed className="mx-auto h-8 w-8 text-goldtext" />
@@ -499,142 +500,208 @@ export default function OrderFoodPage() {
             </button>
           </div>
         ) : (
-          <div className="space-y-10 sm:space-y-12">
-            {groupedDishes.map(([categoryName, items]) => (
-              <div key={categoryName}>
-                {/* Category Heading + Short Divider + Request a Quote */}
-                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-4 border-b border-line">
-                  <div>
-                    <h2 className="text-2xl sm:text-3xl font-semibold text-ink">
-                      {categoryName}
-                    </h2>
-                    <div className="mt-2 h-0.5 w-12 bg-gold" />
-                  </div>
-                  <Link
-                    to="/booking"
-                    className="btn-outline-gold self-start sm:self-auto inline-flex min-h-[40px] items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-medium"
-                  >
-                    <span>Request a Quote</span>
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </Link>
-                </div>
+          <div className="space-y-6 sm:space-y-12">
+            {(() => {
+              let runningIndex = 0;
+              return groupedDishes.map(([categoryName, items]) => {
+                const groupStartIdx = runningIndex;
+                runningIndex += items.length;
+                const hideGroupOnMobile =
+                  selectedCategory === 'All' && !showAllMobile && groupStartIdx >= 6;
 
-                {/* Clean Corporate Rows / Compact Cards */}
-                <div className="mt-5 grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {items.map((dish) => {
-                    const countInBag = getDishCount(dish.id);
-                    return (
-                      <article
-                        key={dish.id}
-                        className="flex flex-col justify-between rounded-xl border border-line bg-card p-4 transition hover:border-gold"
+                return (
+                  <div key={categoryName} className={hideGroupOnMobile ? 'hidden sm:block' : 'block'}>
+                    {/* Category Heading + Short Divider + Request a Quote */}
+                    <div className="flex items-end justify-between gap-3 pb-2.5 sm:pb-4 border-b border-line">
+                      <div>
+                        <h2 className="text-[22px] sm:text-3xl font-semibold text-ink">
+                          {categoryName}
+                        </h2>
+                        <div className="mt-1.5 sm:mt-2 h-0.5 w-12 bg-gold" />
+                      </div>
+                      <Link
+                        to="/booking"
+                        className="btn-outline-gold shrink-0 inline-flex min-h-[40px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium"
                       >
-                        <div className="flex items-start gap-3.5">
-                          <button
-                            type="button"
-                            onClick={() => setCustomizingDish(dish)}
-                            aria-label={`Customize ${dish.name}`}
-                            className="h-16 w-16 sm:h-20 sm:w-20 shrink-0 overflow-hidden rounded-lg border border-line bg-bg focus:outline-none"
-                          >
-                            <SafeImage
-                              src={dish.image}
-                              alt={dish.name}
-                              loading="lazy"
-                              className="h-full w-full object-cover"
-                            />
-                          </button>
+                        <span>Request a Quote</span>
+                        <ArrowRight className="h-3.5 w-3.5" />
+                      </Link>
+                    </div>
 
-                          <div className="min-w-0 flex-1">
-                            <div className="flex items-start justify-between gap-3">
+                    {/* Clean Corporate Rows / Compact Cards */}
+                    <div className="mt-3 sm:mt-5 grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-4">
+                      {items.map((dish, itemIdx) => {
+                        const globalIdx = groupStartIdx + itemIdx;
+                        const hideDishOnMobile =
+                          selectedCategory === 'All' && !showAllMobile && globalIdx >= 6;
+                        const countInBag = getDishCount(dish.id);
+                        return (
+                          <article
+                            key={dish.id}
+                            className={`flex flex-col justify-between rounded-xl border border-line bg-card p-3 sm:p-4 transition hover:border-gold ${
+                              hideDishOnMobile ? 'hidden sm:flex' : 'flex'
+                            }`}
+                          >
+                            <div className="flex items-center sm:items-start gap-3">
                               <button
                                 type="button"
                                 onClick={() => setCustomizingDish(dish)}
-                                className="text-left min-w-0"
+                                aria-label={`Customize ${dish.name}`}
+                                className="h-14 w-14 sm:h-20 sm:w-20 shrink-0 overflow-hidden rounded-lg border border-line bg-bg focus:outline-none"
                               >
-                                <h3 className="text-sm sm:text-base font-semibold text-ink hover:text-goldtext transition leading-snug">
-                                  {dish.name}
-                                </h3>
+                                <SafeImage
+                                  src={dish.image}
+                                  alt={dish.name}
+                                  loading="lazy"
+                                  className="h-full w-full object-cover"
+                                />
                               </button>
-                              <p className="shrink-0 text-sm sm:text-base font-bold text-goldtext tabular-nums">
-                                {formatKES(dish.price)}
-                              </p>
+
+                              <div className="min-w-0 flex-1">
+                                <div className="flex items-start justify-between gap-2 sm:gap-3">
+                                  <button
+                                    type="button"
+                                    onClick={() => setCustomizingDish(dish)}
+                                    className="text-left min-w-0"
+                                  >
+                                    <h3 className="text-sm sm:text-base font-semibold text-ink hover:text-goldtext transition leading-snug line-clamp-2">
+                                      {dish.name}
+                                    </h3>
+                                  </button>
+                                  <p className="shrink-0 text-sm sm:text-base font-bold text-goldtext tabular-nums">
+                                    {formatKES(dish.price)}
+                                  </p>
+                                </div>
+
+                                <p className="mt-0.5 sm:mt-1 text-xs leading-relaxed text-muted line-clamp-2">
+                                  {dish.description}
+                                </p>
+
+                                <div className="hidden sm:flex mt-2 flex-wrap items-center gap-1.5">
+                                  <span className="inline-flex items-center gap-1 text-[11px] text-muted">
+                                    <Clock className="h-3 w-3 text-goldtext" />
+                                    {dish.prepTime}
+                                  </span>
+                                  {(dish.dietary || []).map((tag) => (
+                                    <span
+                                      key={tag}
+                                      className="rounded-full border border-line bg-bg px-2 py-0.5 text-[10px] text-muted"
+                                    >
+                                      {tag}
+                                    </span>
+                                  ))}
+                                </div>
+                              </div>
+
+                              {/* Mobile inline Add / Stepper */}
+                              <div className="sm:hidden shrink-0">
+                                {countInBag > 0 ? (
+                                  <div className="inline-flex items-center gap-1 rounded-lg border border-gold bg-bg px-1.5 py-1 text-ink">
+                                    <button
+                                      type="button"
+                                      onClick={() => quickDecrementDish(dish.id)}
+                                      aria-label={`Remove one ${dish.name}`}
+                                      className="flex h-8 w-8 items-center justify-center rounded-md bg-card"
+                                    >
+                                      <Minus className="h-3 w-3" />
+                                    </button>
+                                    <span className="min-w-[16px] text-center text-xs font-bold tabular-nums">
+                                      {countInBag}
+                                    </span>
+                                    <button
+                                      type="button"
+                                      onClick={() => addItem({ itemId: dish.id, quantity: 1 })}
+                                      aria-label={`Add one more ${dish.name}`}
+                                      className="flex h-8 w-8 items-center justify-center rounded-md bg-card"
+                                    >
+                                      <Plus className="h-3 w-3" />
+                                    </button>
+                                  </div>
+                                ) : (
+                                  <button
+                                    type="button"
+                                    onClick={() => addItem({ itemId: dish.id, quantity: 1 })}
+                                    className="inline-flex min-h-[44px] items-center gap-1 rounded-lg border border-line bg-bg px-3 py-1.5 text-xs font-semibold text-ink hover:border-gold"
+                                  >
+                                    <Plus className="h-3.5 w-3.5" />
+                                    <span>Add</span>
+                                  </button>
+                                )}
+                              </div>
                             </div>
 
-                            <p className="mt-1 text-xs leading-relaxed text-muted line-clamp-2">
-                              {dish.description}
-                            </p>
+                            {/* Desktop Customize + Add row */}
+                            <div className="hidden sm:flex mt-3.5 items-center justify-end gap-2 border-t border-line pt-3">
+                              <button
+                                type="button"
+                                onClick={() => setCustomizingDish(dish)}
+                                aria-label={`Customize ${dish.name}`}
+                                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-line bg-bg px-3 py-1.5 text-xs font-medium text-muted hover:border-gold hover:text-ink transition"
+                              >
+                                <SlidersHorizontal className="h-3.5 w-3.5" />
+                                <span>Customize</span>
+                              </button>
 
-                            <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                              <span className="inline-flex items-center gap-1 text-[11px] text-muted">
-                                <Clock className="h-3 w-3 text-goldtext" />
-                                {dish.prepTime}
-                              </span>
-                              {(dish.dietary || []).map((tag) => (
-                                <span
-                                  key={tag}
-                                  className="rounded-full border border-line bg-bg px-2 py-0.5 text-[10px] text-muted"
+                              {countInBag > 0 ? (
+                                <div className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-gold bg-bg px-2 py-1 text-ink">
+                                  <button
+                                    type="button"
+                                    onClick={() => quickDecrementDish(dish.id)}
+                                    aria-label={`Remove one ${dish.name}`}
+                                    className="flex h-7 w-7 items-center justify-center rounded-md bg-card hover:bg-gold transition"
+                                  >
+                                    <Minus className="h-3 w-3" />
+                                  </button>
+                                  <span className="min-w-[18px] text-center text-xs font-bold tabular-nums">
+                                    {countInBag}
+                                  </span>
+                                  <button
+                                    type="button"
+                                    onClick={() => addItem({ itemId: dish.id, quantity: 1 })}
+                                    aria-label={`Add one more ${dish.name}`}
+                                    className="flex h-7 w-7 items-center justify-center rounded-md bg-card hover:bg-gold transition"
+                                  >
+                                    <Plus className="h-3 w-3" />
+                                  </button>
+                                </div>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={() => addItem({ itemId: dish.id, quantity: 1 })}
+                                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-line bg-card px-3.5 py-1.5 text-xs font-semibold text-ink transition hover:border-gold hover:text-goldtext"
                                 >
-                                  {tag}
-                                </span>
-                              ))}
+                                  <Plus className="h-3.5 w-3.5" />
+                                  <span>Add</span>
+                                </button>
+                              )}
                             </div>
-                          </div>
-                        </div>
+                          </article>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              });
+            })()}
+          </div>
+        )}
 
-                        <div className="mt-3.5 flex items-center justify-end gap-2 border-t border-line pt-3">
-                          <button
-                            type="button"
-                            onClick={() => setCustomizingDish(dish)}
-                            aria-label={`Customize ${dish.name}`}
-                            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-line bg-bg px-3 py-1.5 text-xs font-medium text-muted hover:border-gold hover:text-ink transition"
-                          >
-                            <SlidersHorizontal className="h-3.5 w-3.5" />
-                            <span>Customize</span>
-                          </button>
-
-                          {countInBag > 0 ? (
-                            <div className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-gold bg-bg px-2 py-1 text-ink">
-                              <button
-                                type="button"
-                                onClick={() => quickDecrementDish(dish.id)}
-                                aria-label={`Remove one ${dish.name}`}
-                                className="flex h-7 w-7 items-center justify-center rounded-md bg-card hover:bg-gold transition"
-                              >
-                                <Minus className="h-3 w-3" />
-                              </button>
-                              <span className="min-w-[18px] text-center text-xs font-bold tabular-nums">
-                                {countInBag}
-                              </span>
-                              <button
-                                type="button"
-                                onClick={() => addItem({ itemId: dish.id, quantity: 1 })}
-                                aria-label={`Add one more ${dish.name}`}
-                                className="flex h-7 w-7 items-center justify-center rounded-md bg-card hover:bg-gold transition"
-                              >
-                                <Plus className="h-3 w-3" />
-                              </button>
-                            </div>
-                          ) : (
-                            <button
-                              type="button"
-                              onClick={() => addItem({ itemId: dish.id, quantity: 1 })}
-                              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-line bg-card px-3.5 py-1.5 text-xs font-semibold text-ink transition hover:border-gold hover:text-goldtext"
-                            >
-                              <Plus className="h-3.5 w-3.5" />
-                              <span>Add</span>
-                            </button>
-                          )}
-                        </div>
-                      </article>
-                    );
-                  })}
-                </div>
-              </div>
-            ))}
+        {selectedCategory === 'All' && filteredDishes.length > 6 && (
+          <div className="mt-5 text-center sm:hidden">
+            <button
+              type="button"
+              onClick={() => setShowAllMobile((v) => !v)}
+              className="btn-outline-gold min-h-[44px] rounded-full px-6 py-2 text-xs font-semibold"
+            >
+              {showAllMobile
+                ? 'Show fewer dishes'
+                : `Show ${filteredDishes.length - 6} more dishes`}
+            </button>
           </div>
         )}
 
         {/* Catering Upsell Strip for Large Groups */}
-        <div className="mt-12 rounded-2xl border border-line bg-card p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-4 text-center md:text-left">
+        <div className="mt-8 sm:mt-12 rounded-2xl border border-line bg-card p-4 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-3 sm:gap-4 text-center md:text-left">
           <div className="flex flex-col md:flex-row items-center gap-4">
             <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-line bg-bg">
               <Flame className="h-5 w-5 text-goldtext" />

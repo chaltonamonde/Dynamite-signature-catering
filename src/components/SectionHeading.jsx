@@ -25,7 +25,7 @@ export default function SectionHeading({
       )}
 
       <HeadingTag
-        className={`mt-2.5 text-[26px] sm:text-3xl lg:text-[38px] xl:text-[42px] font-semibold leading-[1.15] tracking-tight ${
+        className={`mt-2 text-[22px] sm:text-3xl lg:text-[38px] xl:text-[42px] font-semibold leading-[1.15] tracking-tight ${
           dark ? 'text-card' : 'text-ink'
         }`}
       >

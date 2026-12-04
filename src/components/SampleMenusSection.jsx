@@ -18,6 +18,7 @@ export default function SampleMenusSection() {
   const { applyPresetBooking } = useBooking();
   const menus = SITE_CONFIG.sampleMenus || [];
   const [activeId, setActiveId] = useState(menus[0]?.id || '');
+  const [activeCourseKey, setActiveCourseKey] = useState('starters');
 
   const activeMenu = menus.find((m) => m.id === activeId) || menus[0];
   if (!activeMenu) return null;
@@ -32,7 +33,7 @@ export default function SampleMenusSection() {
   };
 
   return (
-    <section className="border-t border-line bg-bg py-14 sm:py-16 lg:py-20">
+    <section className="border-t border-line bg-bg py-6 sm:py-16 lg:py-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <Reveal>
           <SectionHeading
@@ -43,7 +44,7 @@ export default function SampleMenusSection() {
           />
         </Reveal>
 
-        <div className="mt-7 flex overflow-x-auto no-scrollbar -mx-4 px-4 gap-2 sm:mx-0 sm:px-0 sm:flex-wrap sm:justify-center">
+        <div className="mt-5 sm:mt-7 flex overflow-x-auto no-scrollbar -mx-4 px-4 gap-2 sm:mx-0 sm:px-0 sm:flex-wrap sm:justify-center">
           {menus.map((menu) => (
             <button
               key={menu.id}
@@ -60,8 +61,8 @@ export default function SampleMenusSection() {
           ))}
         </div>
 
-        <div className="mt-6 rounded-2xl border border-line bg-card p-5 sm:p-8">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-line pb-5">
+        <div className="mt-4 sm:mt-6 rounded-2xl border border-line bg-card p-3.5 sm:p-8">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4 border-b border-line pb-4 sm:pb-5">
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <span className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-goldtext">
@@ -102,11 +103,34 @@ export default function SampleMenusSection() {
             </div>
           </div>
 
-          <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4 lg:gap-5">
+          {/* Mobile Course Tabs (1 course visible at a time on phones) */}
+          <div className="mt-4 flex overflow-x-auto no-scrollbar gap-1.5 md:hidden">
+            {COURSE_LABELS.map((course) => {
+              const active = activeCourseKey === course.key;
+              return (
+                <button
+                  key={course.key}
+                  type="button"
+                  onClick={() => setActiveCourseKey(course.key)}
+                  className={`shrink-0 min-h-[40px] rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                    active
+                      ? 'bg-ink text-card'
+                      : 'border border-line bg-bg text-muted'
+                  }`}
+                >
+                  {course.title.split(' ')[0]}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="mt-3 md:mt-6 grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 lg:gap-5">
             {COURSE_LABELS.map((course) => (
               <div
                 key={course.key}
-                className="rounded-xl border border-line bg-bg p-4 sm:p-5"
+                className={`rounded-xl border border-line bg-bg p-3.5 sm:p-5 ${
+                  activeCourseKey === course.key ? 'block' : 'hidden md:block'
+                }`}
               >
                 <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-goldtext">
                   <Sparkles className="h-3.5 w-3.5 text-goldtext" />
