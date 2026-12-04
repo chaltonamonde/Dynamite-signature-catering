@@ -94,8 +94,12 @@ export default function CartDrawer() {
   const [email, setEmail] = useState('');
   const [deliveryAddress, setDeliveryAddress] = useState('');
   const [deliveryNotes, setDeliveryNotes] = useState('');
-  const [mpesaStkReady, setMpesaStkReady] = useState(false);
-  const [paymentChoice, setPaymentChoice] = useState('pay_on_delivery');
+  const [gatewayInfo, setGatewayInfo] = useState({
+    loaded: false,
+    stkLive: false,
+    virtualAllowed: false,
+  });
+  const [paymentChoice, setPaymentChoice] = useState('mpesa_stk');
   const [mpesaPhone, setMpesaPhone] = useState('');
   const [mpesaCode, setMpesaCode] = useState('');
   const [bankReference, setBankReference] = useState('');
@@ -125,11 +129,11 @@ export default function CartDrawer() {
     let active = true;
     fetchGatewayStatus().then((res) => {
       if (!active || !res?.ok || !res.configured) return;
-      const ready = Boolean(res.configured.mpesaStk || res.configured.virtualPaymentsAllowed);
-      setMpesaStkReady(ready);
-      if (ready) {
-        setPaymentChoice((prev) => (prev === 'pay_on_delivery' ? 'mpesa_stk' : prev));
-      }
+      setGatewayInfo({
+        loaded: true,
+        stkLive: Boolean(res.configured.mpesaStk),
+        virtualAllowed: Boolean(res.configured.virtualPaymentsAllowed),
+      });
     });
     return () => {
       active = false;
@@ -750,10 +754,7 @@ export default function CartDrawer() {
                   Choose Payment Option
                 </p>
                 <div className="grid grid-cols-1 gap-2">
-                  {PAYMENT_OPTIONS.filter((opt) => {
-                    if (opt.id === 'mpesa_stk') return mpesaStkReady;
-                    return true;
-                  }).map((opt) => {
+                  {PAYMENT_OPTIONS.map((opt) => {
                     const Icon = opt.icon;
                     const selected = paymentChoice === opt.id;
                     return (
@@ -794,13 +795,22 @@ export default function CartDrawer() {
 
                 {/* Extra M-Pesa STK Phone Input */}
                 {paymentChoice === 'mpesa_stk' && (
-                  <div className="rounded-xl border border-line bg-bg p-3 space-y-1.5">
-                    <label
-                      htmlFor="order-mpesa-phone"
-                      className="block text-[10px] font-semibold uppercase tracking-[0.16em] text-goldtext"
-                    >
-                      M-Pesa Number For STK Prompt
-                    </label>
+                  <div className="rounded-xl border border-gold/60 bg-bg p-3 space-y-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <label
+                        htmlFor="order-mpesa-phone"
+                        className="block text-[10px] font-semibold uppercase tracking-[0.16em] text-goldtext"
+                      >
+                        M-Pesa Number For STK Push *
+                      </label>
+                      <span className="rounded-full border border-line bg-card px-2 py-0.5 text-[9px] font-semibold text-goldtext">
+                        {gatewayInfo.stkLive
+                          ? 'Daraja STK Live'
+                          : gatewayInfo.virtualAllowed
+                            ? 'Staging STK Test'
+                            : 'Daraja Keys Needed'}
+                      </span>
+                    </div>
                     <input
                       id="order-mpesa-phone"
                       type="tel"
@@ -809,8 +819,12 @@ export default function CartDrawer() {
                       onChange={(e) => setMpesaPhone(e.target.value)}
                       className="min-h-[44px] w-full rounded-xl border border-line bg-card px-3 py-2 text-xs text-ink placeholder:text-muted/60 focus:border-gold focus:outline-none"
                     />
-                    <p className="text-[10px] text-muted">
-                      Leave blank to prompt the phone number entered above.
+                    <p className="text-[10px] text-muted leading-relaxed">
+                      Leave blank to trigger the Safaricom PIN prompt on the phone number entered
+                      above.
+                      {gatewayInfo.loaded && !gatewayInfo.stkLive && !gatewayInfo.virtualAllowed
+                        ? ' Requires MPESA_* Daraja keys in Vercel environment variables for live PIN prompts.'
+                        : ''}
                     </p>
                   </div>
                 )}
@@ -837,6 +851,13 @@ export default function CartDrawer() {
                       onChange={(e) => setMpesaCode(e.target.value.toUpperCase())}
                       className="min-h-[44px] w-full rounded-xl border border-line bg-card px-3 py-2 font-mono text-xs uppercase tracking-wider text-ink placeholder:text-muted/60 focus:border-gold focus:outline-none"
                     />
+                    <button
+                      type="button"
+                      onClick={() => setPaymentChoice('mpesa_stk')}
+                      className="text-[11px] font-semibold text-goldtext underline hover:text-ink"
+                    >
+                      Send automatic M-Pesa STK Push instead &rarr;
+                    </button>
                   </div>
                 )}
 
@@ -897,8 +918,13 @@ export default function CartDrawer() {
               </div>
             </div>
 
-            {/* Sticky Place Order Button */}
-            <div className="border-t border-line bg-bg px-4 py-4 sm:px-5">
+            {/* Sticky Place Order / STK Push Trigger Button */}
+            <div className="border-t border-line bg-bg px-4 py-4 sm:px-5 space-y-2">
+              {error && (
+                <p role="alert" className="text-[11px] font-medium text-[#8B1E1E]">
+                  {error}
+                </p>
+              )}
               <button
                 type="submit"
                 disabled={submitting}
@@ -906,13 +932,19 @@ export default function CartDrawer() {
               >
                 {submitting ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
+                ) : paymentChoice === 'mpesa_stk' ? (
+                  <Smartphone className="h-4 w-4" />
                 ) : (
                   <CheckCircle2 className="h-4 w-4" />
                 )}
                 <span>
                   {submitting
-                    ? 'Sending To Kitchen...'
-                    : `Place Order • ${formatKES(totals.totalAmount)}`}
+                    ? paymentChoice === 'mpesa_stk'
+                      ? 'Waiting for M-Pesa PIN...'
+                      : 'Sending To Kitchen...'
+                    : paymentChoice === 'mpesa_stk'
+                      ? `Send M-Pesa STK Push • ${formatKES(totals.totalAmount)}`
+                      : `Place Order • ${formatKES(totals.totalAmount)}`}
                 </span>
               </button>
             </div>

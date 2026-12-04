@@ -104,6 +104,7 @@ export default function CheckoutPage() {
   const [selectedMethod, setSelectedMethod] = useState(
     SITE_CONFIG.payments.mpesaTill.enabled ? 'mpesa_till' : 'concierge_invoice'
   );
+  const [selectedMethod, setSelectedMethod] = useState('mpesa_stk');
   const [confirmedBooking, setConfirmedBooking] = useState(null);
   const [mobileOrderOpen, setMobileOrderOpen] = useState(false);
 
@@ -563,17 +564,19 @@ export default function CheckoutPage() {
     if (method.id === 'mpesa_stk') return mpesaStkAvailable;
     if (method.id === 'paypal') return paypalAvailable;
     return true; // M-Pesa Till, Bank Account Transfer & Concierge Invoice are always visible
+    return true; // M-Pesa STK Push, Till, Bank Account Transfer & Concierge Invoice are always visible
   });
 
   const activeMethodId = availableMethods.some((m) => m.id === selectedMethod)
     ? selectedMethod
     : availableMethods[0]?.id || 'mpesa_till';
+    : availableMethods[0]?.id || 'mpesa_stk';
 
   return (
     <div className="min-h-screen bg-bg pt-8 sm:pt-12 pb-24 sm:pb-16 text-ink">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="py-4 sm:py-6">
-            <SectionHeading
+          <SectionHeading
             eyebrow="Secure Checkout"
             title="Payment &"
             highlight="Booking Confirmation"
@@ -604,9 +607,8 @@ export default function CheckoutPage() {
             <span className="inline-flex items-center gap-1 rounded-full border border-line bg-bg px-3 py-1.5 text-[11px] font-medium text-ink shrink-0">
               <span>{mobileOrderOpen ? 'Hide' : 'Summary'}</span>
               <ChevronDown
-                className={`h-3.5 w-3.5 transition-transform ${
-                  mobileOrderOpen ? 'rotate-180' : ''
-                }`}
+                className={`h-3.5 w-3.5 transition-transform ${mobileOrderOpen ? 'rotate-180' : ''
+                  }`}
               />
             </span>
           </button>
@@ -672,11 +674,10 @@ export default function CheckoutPage() {
                 <button
                   type="button"
                   onClick={() => handlePlanChange('half')}
-                  className={`rounded-xl border p-4 text-left transition ${
-                    paymentPlan === 'half'
+                  className={`rounded-xl border p-4 text-left transition ${paymentPlan === 'half'
                       ? 'border-gold bg-bg ring-1 ring-gold'
                       : 'border-line bg-card hover:border-gold/60'
-                  }`}
+                    }`}
                 >
                   <div className="flex items-center justify-between gap-1">
                     <span className="text-xs font-bold uppercase tracking-wider text-goldtext">
@@ -684,11 +685,10 @@ export default function CheckoutPage() {
                       <span className="hidden sm:inline">A) Half Payment (50% Deposit)</span>
                     </span>
                     <span
-                      className={`h-5 w-5 shrink-0 rounded-full border flex items-center justify-center ${
-                        paymentPlan === 'half'
+                      className={`h-5 w-5 shrink-0 rounded-full border flex items-center justify-center ${paymentPlan === 'half'
                           ? 'border-gold bg-gold text-ink'
                           : 'border-line'
-                      }`}
+                        }`}
                     >
                       {paymentPlan === 'half' && <Check className="h-3 w-3" />}
                     </span>
@@ -705,11 +705,10 @@ export default function CheckoutPage() {
                 <button
                   type="button"
                   onClick={() => handlePlanChange('full')}
-                  className={`rounded-xl border p-4 text-left transition ${
-                    paymentPlan === 'full'
+                  className={`rounded-xl border p-4 text-left transition ${paymentPlan === 'full'
                       ? 'border-gold bg-bg ring-1 ring-gold'
                       : 'border-line bg-card hover:border-gold/60'
-                  }`}
+                    }`}
                 >
                   <div className="flex items-center justify-between gap-1">
                     <span className="text-xs font-bold uppercase tracking-wider text-goldtext">
@@ -717,11 +716,10 @@ export default function CheckoutPage() {
                       <span className="hidden sm:inline">B) Full Payment (100%)</span>
                     </span>
                     <span
-                      className={`h-5 w-5 shrink-0 rounded-full border flex items-center justify-center ${
-                        paymentPlan === 'full'
+                      className={`h-5 w-5 shrink-0 rounded-full border flex items-center justify-center ${paymentPlan === 'full'
                           ? 'border-gold bg-gold text-ink'
                           : 'border-line'
-                      }`}
+                        }`}
                     >
                       {paymentPlan === 'full' && <Check className="h-3 w-3" />}
                     </span>
@@ -746,13 +744,12 @@ export default function CheckoutPage() {
               </div>
 
               <div
-                className={`mt-4 grid gap-2.5 ${
-                  availableMethods.length <= 2
+                className={`mt-4 grid gap-2.5 ${availableMethods.length <= 2
                     ? 'grid-cols-1 sm:grid-cols-2'
                     : availableMethods.length === 3
                       ? 'grid-cols-1 sm:grid-cols-3'
                       : 'grid-cols-2 lg:grid-cols-3'
-                }`}
+                  }`}
               >
                 {availableMethods.map((method) => {
                   const Icon = method.icon;
@@ -765,19 +762,17 @@ export default function CheckoutPage() {
                         setSelectedMethod(method.id);
                         setErrorMessage('');
                       }}
-                      className={`flex min-h-[88px] flex-col items-start gap-2 rounded-xl border p-3.5 text-left transition ${
-                        active
+                      className={`flex min-h-[88px] flex-col items-start gap-2 rounded-xl border p-3.5 text-left transition ${active
                           ? 'border-gold bg-bg ring-1 ring-gold'
                           : 'border-line bg-card hover:border-gold/60'
-                      }`}
+                        }`}
                     >
                       <div className="flex w-full items-center justify-between gap-2">
                         <div
-                          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border ${
-                            active
+                          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border ${active
                               ? 'border-gold bg-gold text-ink'
                               : 'border-line bg-bg text-goldtext'
-                          }`}
+                            }`}
                         >
                           <Icon className="h-4 w-4" />
                         </div>
@@ -876,10 +871,38 @@ export default function CheckoutPage() {
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-gold bg-card px-3 py-1 text-xs font-semibold text-goldtext">
                     Lipa na M-Pesa Online (STK Push)
                   </span>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-gold bg-card px-3 py-1 text-xs font-semibold text-goldtext">
+                      Lipa na M-Pesa Online (STK Push)
+                    </span>
+                    <span className="rounded-full border border-line bg-card px-2.5 py-0.5 text-[10px] font-semibold text-goldtext">
+                      {gatewayStatus.mpesaStkLive
+                        ? 'Daraja Live Ready'
+                        : gatewayStatus.virtualAllowed
+                          ? 'Staging STK Test'
+                          : 'Daraja Keys Needed'}
+                    </span>
+                  </div>
                   <p className="text-xs text-muted leading-relaxed">
                     Enter your Safaricom M-Pesa number to receive an instant PIN prompt for{' '}
+                    Enter your Safaricom M-Pesa number below to send an instant STK PIN prompt to
+                    your phone for{' '}
                     <strong className="text-ink">{formatKES(amountDueNow)}</strong>.
                   </p>
+                  {gatewayStatus.loaded &&
+                    !gatewayStatus.mpesaStkLive &&
+                    !gatewayStatus.virtualAllowed && (
+                      <p className="rounded-xl border border-gold/50 bg-card px-3.5 py-2.5 text-[11px] text-muted leading-relaxed">
+                        Live Safaricom prompts require{' '}
+                        <code className="font-mono text-ink">MPESA_CONSUMER_KEY</code>,{' '}
+                        <code className="font-mono text-ink">MPESA_CONSUMER_SECRET</code>,{' '}
+                        <code className="font-mono text-ink">MPESA_SHORTCODE</code>,{' '}
+                        <code className="font-mono text-ink">MPESA_PASSKEY</code>,{' '}
+                        <code className="font-mono text-ink">MPESA_CALLBACK_URL</code> &amp;{' '}
+                        <code className="font-mono text-ink">MPESA_CALLBACK_SECRET</code> on the
+                        server. You can still test the trigger or switch to Till / Bank anytime.
+                      </p>
+                    )}
 
                   <div>
                     <label
@@ -913,6 +936,7 @@ export default function CheckoutPage() {
                       <>
                         <Smartphone className="h-4 w-4 shrink-0" />
                         <span>Pay Now &bull; {formatKES(amountDueNow)}</span>
+                        <span>Send M-Pesa STK Push &bull; {formatKES(amountDueNow)}</span>
                       </>
                     )}
                   </button>
@@ -962,6 +986,16 @@ export default function CheckoutPage() {
                     )}
                     <span>Verify Till Code &amp; Get Receipt ({formatKES(amountDueNow)})</span>
                   </button>
+
+                  <div className="text-center">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedMethod('mpesa_stk')}
+                      className="text-xs font-semibold text-goldtext underline hover:text-ink"
+                    >
+                      Prefer an automatic M-Pesa PIN popup? Send M-Pesa STK Push instead &rarr;
+                    </button>
+                  </div>
                 </form>
               )}
 
@@ -1005,11 +1039,10 @@ export default function CheckoutPage() {
                       </label>
                       <label
                         htmlFor="bank-proof-upload"
-                        className={`flex min-h-[48px] cursor-pointer items-center justify-between gap-2 rounded-xl border border-dashed px-3.5 py-2.5 text-xs transition ${
-                          bankProofFile
+                        className={`flex min-h-[48px] cursor-pointer items-center justify-between gap-2 rounded-xl border border-dashed px-3.5 py-2.5 text-xs transition ${bankProofFile
                             ? 'border-gold bg-card text-ink'
                             : 'border-line bg-card text-muted hover:border-gold'
-                        }`}
+                          }`}
                       >
                         <span className="inline-flex items-center gap-2 min-w-0 truncate">
                           {bankProofFile ? (
