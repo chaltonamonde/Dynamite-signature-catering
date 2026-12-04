@@ -84,7 +84,7 @@ export default function ContactPage() {
   };
 
   return (
-    <div className="bg-[#0A0A0A] pt-20 sm:pt-24 text-white">
+    <div className="bg-bg pt-8 sm:pt-12 text-ink">
       <section className="py-8 sm:py-10 lg:py-12">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Reveal>
@@ -97,53 +97,53 @@ export default function ContactPage() {
             />
           </Reveal>
 
-          {/* MOBILE 3-ACTION QUICK CONCIERGE BAR (Replaces 3 stacked cards before the form) */}
+          {/* Mobile Quick Concierge Bar */}
           <div className="lg:hidden mt-6 mb-5 space-y-2.5">
             <div className="grid grid-cols-3 gap-2.5">
               <a
                 href={getWhatsAppUrl()}
                 target="_blank"
                 rel="noreferrer"
-                className="flex flex-col items-center justify-center gap-1.5 rounded-2xl border border-[#25D366]/45 bg-[#0F1E15] px-2 py-3.5 text-center transition active:scale-95"
+                className="flex min-h-[84px] flex-col items-center justify-center gap-1.5 rounded-2xl border border-gold bg-card px-2 py-3 text-center transition active:scale-95"
               >
-                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#25D366] text-[#0A0A0A]">
-                  <MessageCircle className="h-4 w-4 fill-current" />
+                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gold text-ink">
+                  <MessageCircle className="h-4 w-4" />
                 </span>
-                <span className="text-xs font-semibold text-white">WhatsApp</span>
-                <span className="text-[10px] text-[#25D366]">Fastest</span>
+                <span className="text-xs font-semibold text-ink">WhatsApp</span>
+                <span className="text-[10px] font-medium text-goldtext">Fastest</span>
               </a>
 
               <a
                 href={`tel:${brand.phoneDisplay.replace(/\s+/g, '')}`}
-                className="flex flex-col items-center justify-center gap-1.5 rounded-2xl border border-[#D4AF37]/35 bg-[#141210] px-2 py-3.5 text-center transition active:scale-95"
+                className="flex min-h-[84px] flex-col items-center justify-center gap-1.5 rounded-2xl border border-line bg-card px-2 py-3 text-center transition hover:border-gold active:scale-95"
               >
-                <span className="flex h-9 w-9 items-center justify-center rounded-full border border-[#D4AF37]/40 bg-[#0A0A0A] text-[#D4AF37]">
+                <span className="flex h-9 w-9 items-center justify-center rounded-full border border-line bg-bg text-goldtext">
                   <Phone className="h-4 w-4" />
                 </span>
-                <span className="text-xs font-semibold text-white">Call Desk</span>
-                <span className="text-[10px] text-white/60">
+                <span className="text-xs font-semibold text-ink">Call Desk</span>
+                <span className="text-[10px] text-muted">
                   {brand.phoneDisplay.replace(/^\+254\s?/, '0')}
                 </span>
               </a>
 
               <a
                 href={`mailto:${brand.email}`}
-                className="flex flex-col items-center justify-center gap-1.5 rounded-2xl border border-[#D4AF37]/35 bg-[#141210] px-2 py-3.5 text-center transition active:scale-95"
+                className="flex min-h-[84px] flex-col items-center justify-center gap-1.5 rounded-2xl border border-line bg-card px-2 py-3 text-center transition hover:border-gold active:scale-95"
               >
-                <span className="flex h-9 w-9 items-center justify-center rounded-full border border-[#D4AF37]/40 bg-[#0A0A0A] text-[#D4AF37]">
+                <span className="flex h-9 w-9 items-center justify-center rounded-full border border-line bg-bg text-goldtext">
                   <Mail className="h-4 w-4" />
                 </span>
-                <span className="text-xs font-semibold text-white">Email</span>
-                <span className="text-[10px] text-white/55">RFPs &amp; Info</span>
+                <span className="text-xs font-semibold text-ink">Email</span>
+                <span className="text-[10px] text-muted">RFPs &amp; Info</span>
               </a>
             </div>
 
-            <div className="flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-[#141210] px-3.5 py-2.5 text-[11px] text-white/70">
+            <div className="flex items-center justify-between gap-2 rounded-xl border border-line bg-card px-3.5 py-2.5 text-[11px] text-muted">
               <span className="inline-flex items-center gap-1.5">
-                <MapPin className="h-3.5 w-3.5 text-[#C8102E] shrink-0" />
+                <MapPin className="h-3.5 w-3.5 text-goldtext shrink-0" />
                 <span>{brand.regionServed}</span>
               </span>
-              <span className="inline-flex items-center gap-1 text-[#F3DA82] shrink-0">
+              <span className="inline-flex items-center gap-1 text-goldtext font-medium shrink-0">
                 <Clock className="h-3 w-3" />
                 <span>Mon–Sun</span>
               </span>
@@ -151,21 +151,20 @@ export default function ContactPage() {
           </div>
 
           <div className="mt-4 lg:mt-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-            {/* Desktop Left Contact Info & WhatsApp Column (Hidden on mobile where Quick Bar sits above) */}
+            {/* Desktop Left Contact Info Column */}
             <Reveal className="hidden lg:block lg:col-span-5">
               <div className="flex h-full flex-col gap-4">
-                {/* Direct WhatsApp Card */}
-                <div className="rounded-2xl border border-[#25D366]/35 bg-gradient-to-br from-[#0F1E15] to-[#12100E] p-5">
+                <div className="rounded-2xl border border-line bg-card p-5">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#25D366]/15 px-2.5 py-0.5 text-[11px] font-semibold text-[#25D366]">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-gold bg-bg px-2.5 py-0.5 text-[11px] font-semibold text-goldtext">
                       Fastest Response
                     </span>
-                    <span className="text-[11px] text-white/45">Direct Events Desk</span>
+                    <span className="text-[11px] text-muted">Direct Events Desk</span>
                   </div>
-                  <h2 className="mt-2.5 text-lg font-semibold text-white">
+                  <h2 className="mt-2.5 text-lg font-semibold text-ink">
                     Instant WhatsApp Concierge
                   </h2>
-                  <p className="mt-1.5 text-xs text-white/70 leading-relaxed">
+                  <p className="mt-1.5 text-xs text-muted leading-relaxed">
                     Message our events desk directly to check date availability, request sample
                     menus, or schedule a private tasting.
                   </p>
@@ -173,122 +172,120 @@ export default function ContactPage() {
                     href={getWhatsAppUrl()}
                     target="_blank"
                     rel="noreferrer"
-                    className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#25D366] px-5 py-2.5 text-xs font-bold text-[#0A0A0A] shadow-lg transition hover:brightness-105"
+                    className="btn-gold mt-4 min-h-[44px] inline-flex w-full items-center justify-center gap-2 rounded-full px-5 py-2.5 text-xs font-semibold"
                   >
                     <MessageCircle className="h-4 w-4" />
                     <span>Chat on WhatsApp &bull; {brand.phoneDisplay}</span>
                   </a>
                 </div>
 
-                {/* Direct Contact Details Card — Matched to Form Height */}
-                <div className="flex-1 flex flex-col justify-between rounded-2xl border border-white/10 bg-[#141210] p-5 space-y-3.5">
+                <div className="flex-1 flex flex-col justify-between rounded-2xl border border-line bg-card p-5 space-y-4">
                   <div className="flex items-start gap-3.5">
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#D4AF37]/35 bg-[#0A0A0A] text-[#D4AF37]">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-line bg-bg text-goldtext">
                       <Phone className="h-4 w-4" />
                     </div>
                     <div>
-                      <p className="text-[10px] uppercase tracking-widest text-white/50">
+                      <p className="text-[10px] uppercase tracking-widest text-muted">
                         Call Directly
                       </p>
                       <a
                         href={`tel:${brand.phoneDisplay.replace(/\s+/g, '')}`}
-                        className="text-sm font-semibold text-white hover:text-[#F3DA82]"
+                        className="text-sm font-semibold text-ink hover:text-goldtext"
                       >
                         {brand.phoneDisplay}
                       </a>
-                      <p className="text-[11px] text-white/55">
+                      <p className="text-[11px] text-muted">
                         {brand.founderName}, {brand.founderTitle}
                       </p>
                     </div>
                   </div>
 
                   <div className="flex items-start gap-3.5">
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#D4AF37]/35 bg-[#0A0A0A] text-[#D4AF37]">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-line bg-bg text-goldtext">
                       <Mail className="h-4 w-4" />
                     </div>
                     <div>
-                      <p className="text-[10px] uppercase tracking-widest text-white/50">
+                      <p className="text-[10px] uppercase tracking-widest text-muted">
                         Email Desk
                       </p>
                       <a
                         href={`mailto:${brand.email}`}
-                        className="text-sm font-semibold text-white break-all hover:text-[#F3DA82]"
+                        className="text-sm font-semibold text-ink break-all hover:text-goldtext"
                       >
                         {brand.email}
                       </a>
-                      <p className="text-[11px] text-white/55">
+                      <p className="text-[11px] text-muted">
                         Proposals, RFPs &amp; corporate LPOs
                       </p>
                     </div>
                   </div>
 
                   <div className="flex items-start gap-3.5">
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#D4AF37]/35 bg-[#0A0A0A] text-[#C8102E]">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-line bg-bg text-goldtext">
                       <MapPin className="h-4 w-4" />
                     </div>
                     <div>
-                      <p className="text-[10px] uppercase tracking-widest text-white/50">
+                      <p className="text-[10px] uppercase tracking-widest text-muted">
                         Location
                       </p>
-                      <p className="text-sm font-semibold text-white">{brand.regionServed}</p>
-                      <p className="text-[11px] text-white/55">
+                      <p className="text-sm font-semibold text-ink">{brand.regionServed}</p>
+                      <p className="text-[11px] text-muted">
                         On-site catering &amp; central kitchen delivery
                       </p>
                     </div>
                   </div>
 
                   <div className="flex items-start gap-3.5">
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#D4AF37]/35 bg-[#0A0A0A] text-[#D4AF37]">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-line bg-bg text-goldtext">
                       <Clock className="h-4 w-4" />
                     </div>
                     <div>
-                      <p className="text-[10px] uppercase tracking-widest text-white/50">Hours</p>
-                      <p className="text-xs text-white/85 leading-snug">{brand.hours}</p>
+                      <p className="text-[10px] uppercase tracking-widest text-muted">Hours</p>
+                      <p className="text-xs text-ink leading-snug">{brand.hours}</p>
                     </div>
                   </div>
                 </div>
               </div>
             </Reveal>
 
-            {/* Right Contact Form (Immediate Focus on Mobile, Compact Executive Card on Laptop) */}
+            {/* Right Contact Form */}
             <Reveal delay={80} className="lg:col-span-7">
-              <div className="flex h-full flex-col justify-center rounded-2xl border border-[#D4AF37]/30 bg-[#141210] p-4 sm:p-6 lg:p-7 shadow-2xl">
-                <h2 className="text-xl sm:text-2xl font-semibold text-white">Send Us a Message</h2>
-                <p className="mt-1 text-xs sm:text-sm text-white/60">
+              <div className="flex h-full flex-col justify-center rounded-2xl border border-line bg-card p-5 sm:p-7">
+                <h2 className="text-xl sm:text-2xl font-semibold text-ink">Send Us a Message</h2>
+                <p className="mt-1 text-xs sm:text-sm text-muted">
                   Tell us about your event vision, guest count, or hospitality consultancy goals.
                 </p>
 
                 {submittedTicket ? (
-                  <div className="mt-6 rounded-2xl border border-emerald-400/40 bg-emerald-500/10 p-5 sm:p-6 text-center space-y-3">
-                    <CheckCircle2 className="mx-auto h-10 w-10 sm:h-12 sm:w-12 text-emerald-400" />
-                    <h3 className="text-lg sm:text-xl font-semibold text-white">
+                  <div className="mt-6 rounded-2xl border border-gold bg-bg p-6 text-center space-y-3">
+                    <CheckCircle2 className="mx-auto h-10 w-10 sm:h-12 sm:w-12 text-goldtext" />
+                    <h3 className="text-lg sm:text-xl font-semibold text-ink">
                       Inquiry Received!
                     </h3>
-                    <p className="text-xs sm:text-sm text-white/75">
+                    <p className="text-xs sm:text-sm text-muted">
                       Reference{' '}
-                      <strong className="font-mono text-[#F3DA82]">{submittedTicket}</strong>. Chef
+                      <strong className="font-mono text-goldtext">{submittedTicket}</strong>. Chef
                       Daniel&rsquo;s hospitality desk will respond shortly.
                     </p>
                     <button
                       type="button"
                       onClick={() => setSubmittedTicket(null)}
-                      className="btn-outline-gold mt-2 rounded-full px-5 py-2 text-xs font-semibold"
+                      className="btn-outline-gold mt-2 min-h-[44px] rounded-full px-5 py-2 text-xs font-semibold"
                     >
                       Send Another Inquiry
                     </button>
                   </div>
                 ) : (
-                  <form onSubmit={handleSubmit} className="mt-5 space-y-4 sm:space-y-3.5">
+                  <form onSubmit={handleSubmit} className="mt-5 space-y-4">
                     {submitError && (
                       <div
                         role="alert"
-                        className="flex items-start gap-2.5 rounded-xl border border-[#C8102E]/60 bg-[#C8102E]/15 p-3.5 text-xs text-rose-100"
+                        className="flex items-start gap-2.5 rounded-xl border border-ink bg-bg p-3.5 text-xs text-ink"
                       >
-                        <AlertCircle className="h-4 w-4 shrink-0 text-[#C8102E] mt-0.5" />
+                        <AlertCircle className="h-4 w-4 shrink-0 text-goldtext mt-0.5" />
                         <span>{submitError}</span>
                       </div>
                     )}
-                    {/* Silent bot honeypot field */}
                     <input
                       type="text"
                       name="website"
@@ -303,7 +300,7 @@ export default function ContactPage() {
                       <div>
                         <label
                           htmlFor="contact-name"
-                          className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.16em] text-[#D4AF37]"
+                          className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.14em] text-goldtext"
                         >
                           Full Name *
                         </label>
@@ -314,13 +311,13 @@ export default function ContactPage() {
                           placeholder="Your Name"
                           value={form.name}
                           onChange={(e) => setForm({ ...form, name: e.target.value })}
-                          className="w-full rounded-xl border border-white/15 bg-[#0A0A0A] px-3.5 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#D4AF37] focus:outline-none"
+                          className="min-h-[46px] w-full rounded-xl border border-line bg-bg px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/60 focus:border-gold focus:outline-none"
                         />
                       </div>
                       <div>
                         <label
                           htmlFor="contact-phone"
-                          className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.16em] text-[#D4AF37]"
+                          className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.14em] text-goldtext"
                         >
                           Phone / WhatsApp *
                         </label>
@@ -331,7 +328,7 @@ export default function ContactPage() {
                           placeholder="+254 7XX XXX XXX"
                           value={form.phone}
                           onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                          className="w-full rounded-xl border border-white/15 bg-[#0A0A0A] px-3.5 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#D4AF37] focus:outline-none"
+                          className="min-h-[46px] w-full rounded-xl border border-line bg-bg px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/60 focus:border-gold focus:outline-none"
                         />
                       </div>
                     </div>
@@ -340,7 +337,7 @@ export default function ContactPage() {
                       <div>
                         <label
                           htmlFor="contact-email"
-                          className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.16em] text-[#D4AF37]"
+                          className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.14em] text-goldtext"
                         >
                           Email Address *
                         </label>
@@ -351,13 +348,13 @@ export default function ContactPage() {
                           placeholder="you@example.com"
                           value={form.email}
                           onChange={(e) => setForm({ ...form, email: e.target.value })}
-                          className="w-full rounded-xl border border-white/15 bg-[#0A0A0A] px-3.5 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#D4AF37] focus:outline-none"
+                          className="min-h-[46px] w-full rounded-xl border border-line bg-bg px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/60 focus:border-gold focus:outline-none"
                         />
                       </div>
                       <div>
                         <label
                           htmlFor="contact-topic"
-                          className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.16em] text-[#D4AF37]"
+                          className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.14em] text-goldtext"
                         >
                           Inquiry Subject
                         </label>
@@ -365,10 +362,10 @@ export default function ContactPage() {
                           id="contact-topic"
                           value={form.topic}
                           onChange={(e) => setForm({ ...form, topic: e.target.value })}
-                          className="w-full rounded-xl border border-white/15 bg-[#0A0A0A] px-3.5 py-2.5 text-sm text-white focus:border-[#D4AF37] focus:outline-none"
+                          className="min-h-[46px] w-full rounded-xl border border-line bg-bg px-3.5 py-2.5 text-sm text-ink focus:border-gold focus:outline-none"
                         >
                           {INQUIRY_TYPES.map((t) => (
-                            <option key={t} value={t} className="bg-[#0A0A0A]">
+                            <option key={t} value={t} className="bg-card">
                               {t}
                             </option>
                           ))}
@@ -379,7 +376,7 @@ export default function ContactPage() {
                     <div>
                       <label
                         htmlFor="contact-message"
-                        className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.16em] text-[#D4AF37]"
+                        className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.14em] text-goldtext"
                       >
                         Message *
                       </label>
@@ -390,25 +387,25 @@ export default function ContactPage() {
                         placeholder="Share your anticipated event date, guest count, venue, or consultancy needs..."
                         value={form.message}
                         onChange={(e) => setForm({ ...form, message: e.target.value })}
-                        className="w-full lg:h-24 rounded-xl border border-white/15 bg-[#0A0A0A] px-3.5 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#D4AF37] focus:outline-none"
+                        className="w-full lg:h-24 rounded-xl border border-line bg-bg px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/60 focus:border-gold focus:outline-none"
                       />
                     </div>
 
                     <label
                       htmlFor="contact-privacy-checkbox"
-                      className="flex items-start gap-2.5 text-[11px] sm:text-xs text-white/70 cursor-pointer"
+                      className="flex items-start gap-2.5 text-[11px] sm:text-xs text-muted cursor-pointer"
                     >
                       <input
                         id="contact-privacy-checkbox"
                         type="checkbox"
                         checked={privacyAccepted}
                         onChange={(e) => setPrivacyAccepted(e.target.checked)}
-                        className="mt-0.5 rounded accent-[#D4AF37]"
+                        className="mt-0.5 h-4 w-4 rounded accent-gold"
                       />
                       <span>
                         I consent to {brand.shortName} using my details to respond to this inquiry
                         in accordance with the{' '}
-                        <Link to="/privacy" className="text-[#F3DA82] underline hover:text-white">
+                        <Link to="/privacy" className="text-goldtext underline hover:text-ink">
                           Privacy Policy
                         </Link>
                         .
@@ -418,7 +415,7 @@ export default function ContactPage() {
                     <button
                       type="submit"
                       disabled={submitting}
-                      className="btn-gold w-full inline-flex items-center justify-center gap-2 rounded-full py-3.5 sm:py-3 text-sm disabled:opacity-60"
+                      className="btn-gold w-full min-h-[48px] inline-flex items-center justify-center gap-2 rounded-full py-3.5 text-sm disabled:opacity-60"
                     >
                       {submitting ? (
                         <Loader2 className="h-4 w-4 animate-spin" />
@@ -433,16 +430,16 @@ export default function ContactPage() {
             </Reveal>
           </div>
 
-          {/* Mobile Single-Line Scrollable Service Zones Strip */}
-          <div className="lg:hidden mt-6 rounded-2xl border border-white/10 bg-[#141210] p-4">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#D4AF37]">
+          {/* Mobile Service Zones Strip */}
+          <div className="lg:hidden mt-6 rounded-2xl border border-line bg-card p-4">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-goldtext">
               Nairobi &amp; East Africa Service Zones
             </p>
             <div className="mt-2.5 flex overflow-x-auto no-scrollbar gap-2 pb-0.5">
               {deliveryAreas.map((area) => (
                 <span
                   key={area}
-                  className="shrink-0 rounded-full border border-white/10 bg-[#0A0A0A] px-3 py-1.5 text-[11px] text-white/80"
+                  className="shrink-0 rounded-full border border-line bg-bg px-3 py-1.5 text-[11px] text-ink"
                 >
                   {area}
                 </span>
@@ -450,20 +447,20 @@ export default function ContactPage() {
             </div>
           </div>
 
-          {/* Paired Map & Regional Coverage Row (Full-Width Map on Mobile -> 7/5 Split on Laptop) */}
+          {/* Map & Regional Coverage */}
           <Reveal delay={100}>
             <div className="mt-6 lg:mt-7 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-              <div className="lg:col-span-7 flex flex-col overflow-hidden rounded-2xl border border-[#D4AF37]/30 bg-[#141210] shadow-2xl">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 border-b border-white/10 px-4 py-3 sm:px-5 sm:py-3.5">
+              <div className="lg:col-span-7 flex flex-col overflow-hidden rounded-2xl border border-line bg-card">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 border-b border-line px-4 py-3 sm:px-5 sm:py-3.5">
                   <div>
-                    <h3 className="text-base font-semibold text-white">
+                    <h3 className="text-base font-semibold text-ink">
                       Operating Across Nairobi &amp; East Africa
                     </h3>
-                    <p className="text-[11px] sm:text-xs text-white/55">
+                    <p className="text-[11px] sm:text-xs text-muted">
                       Central Catering Operations &bull; Nairobi, Kenya
                     </p>
                   </div>
-                  <span className="text-[11px] sm:text-xs text-[#D4AF37] font-medium">
+                  <span className="text-[11px] sm:text-xs text-goldtext font-medium">
                     On-site Events &amp; Regional Consultancy
                   </span>
                 </div>
@@ -471,20 +468,19 @@ export default function ContactPage() {
                   title="Dynamite Signature Catering — Nairobi, Kenya Map"
                   src={brand.googleMapsEmbedUrl}
                   className="h-56 lg:h-60 w-full flex-1"
-                  style={{ border: 0, filter: 'grayscale(30%) contrast(1.05)' }}
+                  style={{ border: 0 }}
                   allowFullScreen=""
                   loading="lazy"
                   referrerPolicy="no-referrer-when-downgrade"
                 />
               </div>
 
-              {/* Desktop Service Coverage Zones (Paired Beside Map) */}
-              <div className="hidden lg:flex lg:col-span-5 flex-col justify-between rounded-2xl border border-white/10 bg-[#141210] p-5 shadow-2xl">
+              <div className="hidden lg:flex lg:col-span-5 flex-col justify-between rounded-2xl border border-line bg-card p-5">
                 <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#D4AF37]">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-goldtext">
                     Nairobi &amp; Regional Service Zones
                   </p>
-                  <p className="mt-1.5 text-xs text-white/60 leading-relaxed">
+                  <p className="mt-1.5 text-xs text-muted leading-relaxed">
                     Full-service mobile kitchen setups, plated gala service, and central kitchen
                     deliveries across greater Nairobi and major regional destinations.
                   </p>
@@ -492,16 +488,16 @@ export default function ContactPage() {
                     {deliveryAreas.map((area) => (
                       <span
                         key={area}
-                        className="rounded-full border border-white/10 bg-[#0A0A0A] px-3 py-1 text-xs text-white/80"
+                        className="rounded-full border border-line bg-bg px-3 py-1 text-xs text-ink"
                       >
                         {area}
                       </span>
                     ))}
                   </div>
                 </div>
-                <div className="mt-4 border-t border-white/10 pt-3 flex items-center justify-between text-[11px] text-white/55">
+                <div className="mt-4 border-t border-line pt-3 flex items-center justify-between text-[11px] text-muted">
                   <span>Destination Weddings &amp; Retreats</span>
-                  <span className="text-[#F3DA82] font-medium">Kenya &amp; East Africa</span>
+                  <span className="text-goldtext font-semibold">Kenya &amp; East Africa</span>
                 </div>
               </div>
             </div>
@@ -509,7 +505,6 @@ export default function ContactPage() {
         </div>
       </section>
 
-      {/* FAQ Accordion */}
       <FaqAccordion compact />
     </div>
   );

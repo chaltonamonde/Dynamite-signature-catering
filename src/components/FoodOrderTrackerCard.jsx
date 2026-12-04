@@ -55,32 +55,32 @@ export default function FoodOrderTrackerCard({
 
   return (
     <div
-      className={`rounded-2xl sm:rounded-3xl border border-[#D4AF37]/35 bg-[#12100E] ${
+      className={`rounded-2xl border border-line bg-card text-ink ${
         compact ? 'p-4' : 'p-5 sm:p-6'
-      } shadow-2xl space-y-5`}
+      } space-y-5`}
     >
       {/* Header Row */}
-      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-white/10 pb-4">
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line pb-4">
         <div>
-          <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#D4AF37]">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-goldtext">
             Dynamite Kitchen Ticket
           </p>
           <div className="mt-1 flex items-center gap-2">
-            <span className="font-mono text-lg sm:text-xl font-bold tracking-wider text-white">
+            <span className="font-mono text-lg sm:text-xl font-bold tracking-wider text-ink">
               {order.ref}
             </span>
             <button
               type="button"
               onClick={handleCopyRef}
               aria-label="Copy order reference"
-              className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/5 px-2 py-0.5 text-[10px] text-white/75 hover:border-[#D4AF37] hover:text-[#F3DA82] transition"
+              className="inline-flex min-h-[32px] items-center gap-1 rounded-full border border-line bg-bg px-2.5 py-0.5 text-[10px] font-medium text-ink hover:border-gold hover:text-goldtext transition"
             >
-              {copied ? <Check className="h-3 w-3 text-emerald-400" /> : <Copy className="h-3 w-3" />}
+              {copied ? <Check className="h-3 w-3 text-goldtext" /> : <Copy className="h-3 w-3" />}
               <span>{copied ? 'Copied' : 'Copy'}</span>
             </button>
           </div>
           {order.createdAt && (
-            <p className="mt-1 text-[11px] text-white/50">
+            <p className="mt-1 text-[11px] text-muted">
               Placed{' '}
               {new Date(order.createdAt).toLocaleString('en-KE', {
                 dateStyle: 'medium',
@@ -98,15 +98,15 @@ export default function FoodOrderTrackerCard({
 
       {/* Live 4-Stage Visual Kitchen Progress Stepper */}
       {isCancelled ? (
-        <div className="flex items-center gap-2.5 rounded-2xl border border-rose-500/40 bg-rose-500/10 p-3.5 text-xs text-rose-200">
-          <XCircle className="h-4 w-4 shrink-0 text-rose-400" />
+        <div className="flex items-center gap-2.5 rounded-xl border border-ink bg-bg p-3.5 text-xs text-ink">
+          <XCircle className="h-4 w-4 shrink-0 text-ink" />
           <span>This order has been cancelled. Reach us on WhatsApp if you need assistance.</span>
         </div>
       ) : (
         <div className="space-y-3">
           <div className="flex items-center justify-between text-[11px]">
-            <span className="inline-flex items-center gap-1.5 font-semibold uppercase tracking-[0.18em] text-[#F3DA82]">
-              <Flame className="h-3.5 w-3.5 text-[#C8102E]" />
+            <span className="inline-flex items-center gap-1.5 font-semibold uppercase tracking-[0.16em] text-goldtext">
+              <Flame className="h-3.5 w-3.5 text-goldtext" />
               <span>Live Kitchen Progress</span>
             </span>
             {onRefresh && (
@@ -114,7 +114,7 @@ export default function FoodOrderTrackerCard({
                 type="button"
                 onClick={onRefresh}
                 disabled={refreshing}
-                className="inline-flex items-center gap-1 text-white/70 hover:text-[#F3DA82] transition disabled:opacity-50"
+                className="inline-flex min-h-[32px] items-center gap-1 text-muted hover:text-ink transition disabled:opacity-50"
               >
                 <RefreshCw className={`h-3 w-3 ${refreshing ? 'animate-spin' : ''}`} />
                 <span>Refresh</span>
@@ -132,23 +132,17 @@ export default function FoodOrderTrackerCard({
                   <div
                     className={`relative flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full border transition ${
                       current
-                        ? 'border-[#F3DA82] bg-gold-gradient text-[#0A0A0A] shadow-[0_0_20px_rgba(212,175,55,0.5)]'
+                        ? 'border-gold bg-gold text-ink'
                         : done
-                          ? 'border-emerald-400/60 bg-emerald-500/20 text-emerald-300'
-                          : 'border-white/15 bg-[#0A0A0A] text-white/35'
+                          ? 'border-ink bg-ink text-card'
+                          : 'border-line bg-bg text-muted'
                     }`}
                   >
                     <Icon className="h-4 w-4" />
-                    {current && step !== 'Delivered' && (
-                      <span className="absolute -right-0.5 -top-0.5 flex h-2.5 w-2.5">
-                        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#C8102E] opacity-80" />
-                        <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#C8102E]" />
-                      </span>
-                    )}
                   </div>
                   <p
                     className={`mt-1.5 text-[10px] sm:text-[11px] font-medium leading-tight ${
-                      current ? 'text-[#F3DA82]' : done ? 'text-white/85' : 'text-white/40'
+                      current ? 'text-goldtext font-semibold' : done ? 'text-ink' : 'text-muted'
                     }`}
                   >
                     {step}
@@ -161,56 +155,56 @@ export default function FoodOrderTrackerCard({
       )}
 
       {/* Fulfillment & Customer Summary */}
-      <div className="rounded-2xl border border-white/10 bg-[#0A0A0A]/80 p-3.5 text-xs space-y-1.5">
-        <div className="flex items-start gap-2 text-white/85">
-          <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#D4AF37]" />
+      <div className="rounded-xl border border-line bg-bg p-3.5 text-xs space-y-1.5">
+        <div className="flex items-start gap-2 text-ink">
+          <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-goldtext" />
           <div>
-            <p className="font-semibold text-white">
+            <p className="font-semibold text-ink">
               {isPickup ? 'Self Pickup' : `Delivery — ${order.deliveryZone}`}
             </p>
-            <p className="text-white/65">
+            <p className="text-muted">
               {isPickup ? RESTAURANT_CONFIG.pickupLocation : order.deliveryAddress}
             </p>
           </div>
         </div>
         {order.deliveryNotes && (
-          <p className="pl-5 text-[11px] italic text-white/55">Note: {order.deliveryNotes}</p>
+          <p className="pl-5 text-[11px] italic text-muted">Note: {order.deliveryNotes}</p>
         )}
       </div>
 
       {/* Ordered Dishes Breakdown */}
       <div className="space-y-2">
-        <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/50">
+        <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-muted">
           Items Ordered ({(order.items || []).reduce((s, i) => s + (i.quantity || 1), 0)})
         </p>
-        <ul className="divide-y divide-white/10 rounded-2xl border border-white/10 bg-[#0A0A0A]/65">
+        <ul className="divide-y divide-line rounded-xl border border-line bg-bg">
           {(order.items || []).map((item, idx) => (
             <li key={`${item.itemId || idx}-${idx}`} className="flex items-start justify-between gap-3 p-3 text-xs">
               <div className="min-w-0">
-                <p className="font-medium text-white">
-                  <span className="text-[#F3DA82] font-semibold">{item.quantity}x</span>{' '}
+                <p className="font-medium text-ink">
+                  <span className="text-goldtext font-semibold">{item.quantity}x</span>{' '}
                   {item.name}
                 </p>
-                <div className="mt-0.5 flex flex-wrap gap-1.5 text-[10px] text-white/55">
+                <div className="mt-0.5 flex flex-wrap gap-1.5 text-[10px] text-muted">
                   {item.spiceLevel && (
-                    <span className="rounded-full border border-white/10 bg-white/5 px-2 py-0.5">
+                    <span className="rounded-full border border-line bg-card px-2 py-0.5">
                       {item.spiceLevel}
                     </span>
                   )}
                   {(item.addons || []).map((addon) => (
                     <span
                       key={addon.id || addon.name}
-                      className="rounded-full border border-[#D4AF37]/30 bg-[#D4AF37]/10 px-2 py-0.5 text-[#F3DA82]"
+                      className="rounded-full border border-gold bg-card px-2 py-0.5 text-goldtext"
                     >
                       + {addon.name}
                     </span>
                   ))}
                 </div>
                 {item.notes && (
-                  <p className="mt-1 text-[10px] italic text-white/50">&ldquo;{item.notes}&rdquo;</p>
+                  <p className="mt-1 text-[10px] italic text-muted">&ldquo;{item.notes}&rdquo;</p>
                 )}
               </div>
-              <span className="shrink-0 font-semibold tabular-nums text-white/90">
+              <span className="shrink-0 font-semibold tabular-nums text-ink">
                 {formatKES(item.lineTotal)}
               </span>
             </li>
@@ -219,23 +213,23 @@ export default function FoodOrderTrackerCard({
       </div>
 
       {/* Totals & Payment Method */}
-      <div className="space-y-1.5 border-t border-white/10 pt-3 text-xs">
-        <div className="flex justify-between text-white/65">
+      <div className="space-y-1.5 border-t border-line pt-3 text-xs">
+        <div className="flex justify-between text-muted">
           <span>Dishes Subtotal</span>
           <span className="tabular-nums">{formatKES(order.subtotal)}</span>
         </div>
-        <div className="flex justify-between text-white/65">
+        <div className="flex justify-between text-muted">
           <span>{isPickup ? 'Self Pickup' : 'Delivery Fee'}</span>
-          <span className={order.deliveryFee === 0 ? 'font-semibold text-emerald-400' : 'tabular-nums'}>
+          <span className={order.deliveryFee === 0 ? 'font-semibold text-goldtext' : 'tabular-nums'}>
             {order.deliveryFee === 0 ? 'FREE' : formatKES(order.deliveryFee)}
           </span>
         </div>
-        <div className="flex justify-between border-t border-white/10 pt-2 text-sm font-bold text-white">
+        <div className="flex justify-between border-t border-line pt-2 text-sm font-bold text-ink">
           <span>Total ({order.paymentMethod})</span>
-          <span className="text-[#F3DA82] tabular-nums">{formatKES(order.totalAmount)}</span>
+          <span className="text-goldtext tabular-nums">{formatKES(order.totalAmount)}</span>
         </div>
         {order.transactionRef && (
-          <p className="text-[11px] text-white/50 font-mono">
+          <p className="text-[11px] text-muted font-mono">
             Transaction Ref: {order.transactionRef}
           </p>
         )}
@@ -246,7 +240,7 @@ export default function FoodOrderTrackerCard({
         href={whatsappUrl || fallbackWa}
         target="_blank"
         rel="noreferrer"
-        className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#25D366] px-5 py-3 text-xs sm:text-sm font-semibold text-[#0A0A0A] transition hover:brightness-105"
+        className="btn-gold w-full min-h-[48px] inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 text-xs sm:text-sm"
       >
         <MessageCircle className="h-4 w-4" />
         <span>Share Order Ticket on WhatsApp</span>
@@ -254,4 +248,3 @@ export default function FoodOrderTrackerCard({
     </div>
   );
 }
-

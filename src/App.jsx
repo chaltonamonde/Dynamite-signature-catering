@@ -4,7 +4,6 @@ import ErrorBoundary from './components/ErrorBoundary';
 import RouteSeo from './components/RouteSeo';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
-import FloatingWhatsApp from './components/FloatingWhatsApp';
 import CartDrawer from './components/CartDrawer';
 import CookieNotice from './components/CookieNotice';
 import HomePage from './pages/HomePage';
@@ -32,8 +31,8 @@ function ScrollToTop() {
 
 function PageLoader() {
   return (
-    <div className="min-h-[60vh] bg-[#0A0A0A] pt-28 flex items-center justify-center">
-      <div className="h-8 w-8 rounded-full border-2 border-[#D4AF37]/30 border-t-[#D4AF37] animate-spin" />
+    <div className="min-h-[60vh] bg-bg pt-28 flex items-center justify-center">
+      <div className="h-8 w-8 rounded-full border-2 border-line border-t-goldtext animate-spin" />
     </div>
   );
 }
@@ -41,10 +40,10 @@ function PageLoader() {
 export default function App() {
   return (
     <ErrorBoundary>
-      <div className="flex min-h-screen flex-col bg-[#0A0A0A] text-white">
+      <div className="flex min-h-screen flex-col bg-bg text-ink">
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-[#D4AF37] focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-[#0A0A0A]"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-gold focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-ink"
         >
           Skip to main content
         </a>
@@ -75,7 +74,6 @@ export default function App() {
         <Footer />
         <CartDrawer />
         <CookieNotice />
-        <FloatingWhatsApp />
       </div>
     </ErrorBoundary>
   );

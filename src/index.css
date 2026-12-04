@@ -1,33 +1,43 @@
 @import "tailwindcss";
 
+:root {
+  --bg: #FBF7F0;
+  --card: #FFFFFF;
+  --ink: #1C1814;
+  --muted: #4A4034;
+  --line: #E6DCC8;
+  --gold: #D4A93C;
+  --goldtext: #7A5B12;
+}
+
 @theme {
-  --color-obsidian: #0A0A0A;
-  --color-obsidian-soft: #12100E;
-  --color-obsidian-card: #161412;
-  --color-obsidian-elevated: #1E1B18;
-  --color-gold: #D4AF37;
-  --color-gold-light: #F3DA82;
-  --color-gold-deep: #9E771A;
-  --color-ember: #C8102E;
-  --color-ember-glow: #E62444;
-  --color-ivory: #FAF7F2;
+  --color-bg: var(--bg);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-gold: var(--gold);
+  --color-goldtext: var(--goldtext);
 
   --font-display: "Playfair Display", Georgia, serif;
-  --font-crest: "Cinzel", Georgia, serif;
+  --font-crest: "Playfair Display", Georgia, serif;
   --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
 @layer base {
   html {
-    background-color: #0A0A0A;
-    color: #FFFFFF;
+    background-color: var(--bg);
+    color: var(--ink);
     font-family: var(--font-sans);
     scroll-behavior: smooth;
   }
 
   body {
     overflow-x: clip;
-    background-color: #0A0A0A;
+    background-color: var(--bg);
+    color: var(--ink);
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
   }
 
   h1, h2, h3, h4 {
@@ -35,200 +45,81 @@
   }
 
   :is(a, button, input, select, textarea, [tabindex]):focus-visible {
-    outline: 2px solid #D4AF37;
+    outline: 2px solid var(--goldtext);
     outline-offset: 2px;
   }
 }
 
 /* ==========================================================================
-   LUXURY GOLD GRADIENTS, SHIMMER & FLAME DETAILS
+   CORPORATE LIGHT THEME UTILITIES & BUTTONS
    ========================================================================== */
 
 .text-gold-gradient {
-  background: linear-gradient(120deg, #F8E6A0 0%, #D4AF37 45%, #B88A1E 75%, #F3DA82 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--goldtext);
 }
 
 .bg-gold-gradient {
-  background: linear-gradient(135deg, #E8C766 0%, #D4AF37 45%, #B0831A 100%);
+  background-color: var(--gold);
 }
 
 .btn-gold {
   position: relative;
-  overflow: hidden;
-  background: linear-gradient(135deg, #ECCF72 0%, #D4AF37 50%, #A97D19 100%);
-  color: #0A0A0A;
+  background-color: var(--gold);
+  color: var(--ink);
   font-weight: 600;
-  letter-spacing: 0.04em;
-  transition: transform 0.25s ease, box-shadow 0.3s ease, filter 0.3s ease;
-  box-shadow: 0 8px 28px -6px rgba(212, 175, 55, 0.45);
-}
-
-.btn-gold::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: -120%;
-  width: 75%;
-  height: 100%;
-  background: linear-gradient(
-    105deg,
-    transparent 0%,
-    rgba(255, 255, 255, 0.42) 50%,
-    transparent 100%
-  );
-  transform: skewX(-20deg);
-  transition: left 0.7s ease;
+  letter-spacing: 0.02em;
+  border: 1px solid var(--gold);
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
 }
 
 .btn-gold:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 14px 36px -6px rgba(212, 175, 55, 0.62);
-  filter: brightness(1.04);
-}
-
-.btn-gold:hover::before {
-  left: 145%;
+  background-color: color-mix(in srgb, var(--gold) 88%, var(--ink));
+  border-color: color-mix(in srgb, var(--gold) 88%, var(--ink));
 }
 
 .btn-gold:active {
-  transform: translateY(0);
+  transform: translateY(1px);
+}
+
+.btn-gold:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 
 .btn-outline-gold {
-  border: 1px solid rgba(212, 175, 55, 0.55);
-  color: #F3DA82;
-  background: rgba(10, 10, 10, 0.55);
-  backdrop-filter: blur(8px);
-  transition: all 0.28s ease;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  background-color: var(--card);
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
 }
 
 .btn-outline-gold:hover {
-  border-color: #D4AF37;
-  background: rgba(212, 175, 55, 0.12);
-  color: #FFFFFF;
-  box-shadow: 0 0 24px rgba(212, 175, 55, 0.2);
+  border-color: var(--gold);
+  background-color: var(--bg);
+  color: var(--goldtext);
+}
+
+.btn-outline-gold:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 
 .gold-hairline {
   height: 1px;
-  background: linear-gradient(90deg, transparent 0%, rgba(212, 175, 55, 0.65) 50%, transparent 100%);
+  background-color: var(--line);
 }
 
-.ember-glow {
-  box-shadow: 0 0 36px -8px rgba(200, 16, 46, 0.42);
+.safe-top {
+  padding-top: env(safe-area-inset-top);
 }
 
-/* Subtle floating ember particle pulse */
-@keyframes emberFloat {
-  0%, 100% {
-    opacity: 0.35;
-    transform: translateY(0) scale(1);
-  }
-  50% {
-    opacity: 0.85;
-    transform: translateY(-10px) scale(1.12);
-  }
-}
-
-.animate-ember {
-  animation: emberFloat 5.5s ease-in-out infinite;
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom);
 }
 
 /* ==========================================================================
-   LIVE CULINARY CINEMA SHOWCASE ANIMATIONS (GPU-ACCELERATED)
+   SUBTLE MOTION & MODAL TRANSITIONS
    ========================================================================== */
-
-@property --cinema-angle {
-  syntax: "<angle>";
-  initial-value: 0deg;
-  inherits: false;
-}
-
-@keyframes cinemaBorderSpin {
-  to {
-    --cinema-angle: 360deg;
-  }
-}
-
-.cinema-gold-ring {
-  --cinema-angle: 135deg;
-  background: conic-gradient(
-    from var(--cinema-angle),
-    rgba(212, 175, 55, 0.14) 0deg,
-    rgba(243, 218, 130, 0.78) 65deg,
-    rgba(200, 16, 46, 0.55) 130deg,
-    rgba(212, 175, 55, 0.12) 210deg,
-    rgba(243, 218, 130, 0.52) 295deg,
-    rgba(212, 175, 55, 0.14) 360deg
-  );
-  animation: cinemaBorderSpin 9s linear infinite;
-}
-
-@keyframes auraBreath {
-  0%, 100% {
-    opacity: 0.55;
-    transform: scale(1) translate3d(0, 0, 0);
-  }
-  50% {
-    opacity: 0.92;
-    transform: scale(1.06) translate3d(0, -6px, 0);
-  }
-}
-
-.animate-aura-breath {
-  animation: auraBreath 7.5s ease-in-out infinite;
-}
-
-@keyframes emberRise {
-  0% {
-    opacity: 0;
-    transform: translate3d(0, 18px, 0) scale(0.75);
-  }
-  20% {
-    opacity: 0.85;
-  }
-  80% {
-    opacity: 0.45;
-  }
-  100% {
-    opacity: 0;
-    transform: translate3d(8px, -42px, 0) scale(1.15);
-  }
-}
-
-.animate-ember-rise {
-  animation: emberRise 6.5s ease-in-out infinite;
-}
-
-@keyframes floatGentle {
-  0%, 100% {
-    transform: translate3d(0, 0, 0);
-  }
-  50% {
-    transform: translate3d(0, -6px, 0);
-  }
-}
-
-.animate-float-gentle {
-  animation: floatGentle 5.5s ease-in-out infinite;
-}
-
-@keyframes eqDance {
-  0%, 100% {
-    transform: scaleY(0.32);
-  }
-  50% {
-    transform: scaleY(1);
-  }
-}
-
-.animate-eq-bar {
-  transform-origin: bottom;
-  animation: eqDance 0.85s ease-in-out infinite;
-}
 
 @keyframes cinemaFadeIn {
   from {
@@ -242,7 +133,7 @@
 @keyframes cinemaZoomIn {
   from {
     opacity: 0;
-    transform: scale(0.95) translateY(10px);
+    transform: scale(0.97) translateY(6px);
   }
   to {
     opacity: 1;
@@ -251,17 +142,17 @@
 }
 
 .animate-cinema-fade {
-  animation: cinemaFadeIn 0.25s ease-out forwards;
+  animation: cinemaFadeIn 0.2s ease-out forwards;
 }
 
 .animate-cinema-zoom {
-  animation: cinemaZoomIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: cinemaZoomIn 0.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 @keyframes sceneCaptionIn {
   from {
     opacity: 0;
-    transform: translateY(5px);
+    transform: translateY(4px);
   }
   to {
     opacity: 1;
@@ -270,31 +161,13 @@
 }
 
 .animate-scene-caption {
-  animation: sceneCaptionIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-@keyframes swipeNudge {
-  0%, 100% {
-    transform: translateX(0);
-  }
-  50% {
-    transform: translateX(4px);
-  }
-}
-
-.animate-swipe-nudge {
-  animation: swipeNudge 1.8s ease-in-out infinite;
+  animation: sceneCaptionIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cinema-gold-ring,
-  .animate-aura-breath,
-  .animate-ember-rise,
-  .animate-float-gentle,
-  .animate-eq-bar,
-  .animate-ember,
-  .animate-swipe-nudge,
-  .animate-scene-caption {
+  .animate-scene-caption,
+  .animate-cinema-fade,
+  .animate-cinema-zoom {
     animation: none !important;
   }
 }
@@ -302,8 +175,8 @@
 /* Scroll reveal transition */
 .reveal-hidden {
   opacity: 0;
-  transform: translateY(26px);
-  transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1), transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translateY(16px);
+  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .reveal-visible {
@@ -311,7 +184,7 @@
   transform: translateY(0);
 }
 
-/* Hide scrollbars cleanly for luxury mobile horizontal swipe carousels */
+/* Hide scrollbars cleanly for mobile horizontal carousels */
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
@@ -321,34 +194,33 @@
   display: none;
 }
 
-/* Custom subtle dark scrollbar */
+/* Custom subtle light scrollbar */
 ::-webkit-scrollbar {
   width: 9px;
   height: 9px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #0A0A0A;
+  background: var(--bg);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #2C251C;
+  background: var(--line);
   border-radius: 999px;
-  border: 2px solid #0A0A0A;
+  border: 2px solid var(--bg);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #D4AF37;
+  background: var(--muted);
 }
 
 /* ==========================================================================
    PRINT / PDF RECEIPT STYLESHEET
-   Ensures "Download / Print PDF Receipt" outputs a clean luxury document
    ========================================================================== */
 @media print {
   body {
-    background: #FFFFFF !important;
-    color: #111111 !important;
+    background: var(--card) !important;
+    color: var(--ink) !important;
   }
 
   .no-print {
@@ -357,10 +229,10 @@
 
   .printable-receipt {
     display: block !important;
-    background: #FFFFFF !important;
-    color: #111111 !important;
+    background: var(--card) !important;
+    color: var(--ink) !important;
     box-shadow: none !important;
-    border: 1px solid #D4AF37 !important;
+    border: 1px solid var(--line) !important;
     margin: 0 !important;
     padding: 24px !important;
     width: 100% !important;

@@ -151,27 +151,16 @@ function LuxuryReelCard({
   return (
     <div
       onClick={onFocus}
-      className={`relative mx-auto h-full w-full transition duration-300 ${
+      className={`relative mx-auto h-full w-full transition duration-200 ${
         isFocused ? 'opacity-100' : 'opacity-90 hover:opacity-100'
       }`}
     >
-      {/* Ambient Gold/Crimson Halo */}
       <div
-        aria-hidden="true"
-        className={`animate-aura-breath pointer-events-none absolute -inset-2 rounded-[2rem] bg-gradient-to-tr from-[#C8102E]/26 via-[#D4AF37]/24 to-[#F3DA82]/14 blur-xl transition-opacity ${
-          isFocused ? 'opacity-100' : 'opacity-50'
-        }`}
-      />
-
-      {/* Slim Rotating Champagne-Gold Rim */}
-      <div
-        className={`relative rounded-[1.75rem] p-[1.5px] shadow-[0_24px_70px_rgba(0,0,0,0.9)] transition ${
-          isFocused
-            ? 'cinema-gold-ring'
-            : 'bg-gradient-to-b from-[#D4AF37]/45 via-white/15 to-[#D4AF37]/30'
+        className={`relative rounded-2xl border transition ${
+          isFocused ? 'border-gold' : 'border-line'
         }`}
       >
-        <div className="relative aspect-[4/5] lg:aspect-[9/16] w-full overflow-hidden rounded-[calc(1.75rem-1.5px)] bg-[#080706]">
+        <div className="relative aspect-[4/5] lg:aspect-[9/16] w-full overflow-hidden rounded-[calc(1rem-1px)] bg-ink">
           <video
             ref={videoElRef}
             src={reel.src}
@@ -197,20 +186,10 @@ function LuxuryReelCard({
             className="h-full w-full cursor-pointer object-cover object-[50%_36%] lg:object-center"
           />
 
-          {/* Jewelry-Grade Inner Hairline & Top Glass Specular Highlight */}
+          {/* Subtle Edge Vignette for Video Controls */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-[6px] z-10 rounded-[calc(1.75rem-7px)] border border-[#F3DA82]/18"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-8 top-0 z-10 h-px bg-gradient-to-r from-transparent via-white/45 to-transparent"
-          />
-
-          {/* Silky Edge-to-Edge Vignette */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#0A0A0A]/62 via-transparent via-32% to-[#0A0A0A]/94"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-b from-ink/50 via-transparent via-35% to-ink/85"
           />
 
           {/* Center Play Button When Paused */}
@@ -223,20 +202,17 @@ function LuxuryReelCard({
                 onTogglePlay();
               }}
               aria-label={`Play ${reel.shortLabel}`}
-              className="absolute inset-0 z-20 m-auto flex h-13 w-13 items-center justify-center rounded-full border border-[#D4AF37]/75 bg-[#0A0A0A]/75 text-[#F3DA82] backdrop-blur-md shadow-[0_0_32px_rgba(212,175,55,0.45)] transition hover:scale-105 hover:bg-[#D4AF37] hover:text-[#0A0A0A]"
+              className="absolute inset-0 z-20 m-auto flex h-13 w-13 items-center justify-center rounded-full border border-gold bg-ink/85 text-gold transition hover:scale-105 hover:bg-gold hover:text-ink"
             >
               <Play className="ml-0.5 h-5 w-5 fill-current" />
             </button>
           )}
 
-          {/* Top Floating Pill + Sound EQ + Fullscreen */}
+          {/* Top Pill + Sound + Fullscreen */}
           <div className="absolute inset-x-3 top-3 z-20 flex items-center justify-between gap-1.5">
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-[#D4AF37]/40 bg-[#0A0A0A]/80 px-2.5 py-1 backdrop-blur-xl shadow-md">
-              <span className="relative flex h-1.5 w-1.5">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#C8102E] opacity-80" />
-                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[#C8102E]" />
-              </span>
-              <span className="text-[9px] sm:text-[10px] font-semibold uppercase tracking-[0.16em] text-[#F3DA82]">
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-gold/50 bg-ink/85 px-2.5 py-1">
+              <span className="h-1.5 w-1.5 rounded-full bg-gold" />
+              <span className="text-[9px] sm:text-[10px] font-semibold uppercase tracking-[0.14em] text-card">
                 {reel.badge}
               </span>
             </div>
@@ -250,32 +226,16 @@ function LuxuryReelCard({
                   onToggleMute();
                 }}
                 aria-label={state.muted ? `Unmute ${reel.shortLabel}` : `Mute ${reel.shortLabel}`}
-                className={`flex h-8 items-center justify-center gap-1 rounded-full border px-2 backdrop-blur-xl transition ${
+                className={`flex h-9 items-center justify-center gap-1 rounded-full border px-2.5 transition ${
                   !state.muted
-                    ? 'border-[#D4AF37]/75 bg-[#D4AF37]/25 text-[#F3DA82]'
-                    : 'border-white/20 bg-[#0A0A0A]/75 text-white hover:border-[#D4AF37] hover:text-[#F3DA82]'
+                    ? 'border-gold bg-gold text-ink'
+                    : 'border-card/30 bg-ink/80 text-card hover:border-gold hover:text-gold'
                 }`}
               >
                 {state.muted ? (
                   <VolumeX className="h-3.5 w-3.5" />
                 ) : (
-                  <>
-                    <Volume2 className="h-3.5 w-3.5" />
-                    <span aria-hidden="true" className="flex h-3 items-end gap-[2px]">
-                      <span
-                        className="animate-eq-bar h-full w-[2px] rounded-full bg-[#F3DA82]"
-                        style={{ animationDelay: '0ms' }}
-                      />
-                      <span
-                        className="animate-eq-bar h-full w-[2px] rounded-full bg-[#D4AF37]"
-                        style={{ animationDelay: '180ms' }}
-                      />
-                      <span
-                        className="animate-eq-bar h-full w-[2px] rounded-full bg-[#F3DA82]"
-                        style={{ animationDelay: '340ms' }}
-                      />
-                    </span>
-                  </>
+                  <Volume2 className="h-3.5 w-3.5" />
                 )}
               </button>
 
@@ -287,14 +247,14 @@ function LuxuryReelCard({
                   onExpand();
                 }}
                 aria-label={`Fullscreen ${reel.shortLabel}`}
-                className="flex h-8 w-8 items-center justify-center rounded-full border border-white/20 bg-[#0A0A0A]/75 text-white backdrop-blur-xl transition hover:border-[#D4AF37] hover:text-[#F3DA82]"
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-card/30 bg-ink/80 text-card transition hover:border-gold hover:text-gold"
               >
                 <Maximize2 className="h-3.5 w-3.5" />
               </button>
             </div>
           </div>
 
-          {/* Ultra-Clean Bottom Floating Controls + Edge Scrubber */}
+          {/* Bottom Controls + Edge Scrubber */}
           <div className="absolute inset-x-0 bottom-0 z-20 px-3.5 pb-3 pt-8">
             <div className="flex items-center justify-between gap-2">
               <div className="flex min-w-0 items-center gap-2">
@@ -306,26 +266,26 @@ function LuxuryReelCard({
                     onTogglePlay();
                   }}
                   aria-label={state.playing ? `Pause ${reel.shortLabel}` : `Play ${reel.shortLabel}`}
-                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gold-gradient text-[#0A0A0A] shadow-md transition hover:brightness-105 active:scale-95"
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gold text-ink transition active:scale-95"
                 >
                   {state.playing ? (
-                    <Pause className="h-3 w-3 fill-current" />
+                    <Pause className="h-3.5 w-3.5 fill-current" />
                   ) : (
-                    <Play className="ml-0.5 h-3 w-3 fill-current" />
+                    <Play className="ml-0.5 h-3.5 w-3.5 fill-current" />
                   )}
                 </button>
 
                 <div key={activeChapter.id} className="animate-scene-caption min-w-0">
-                  <p className="text-[9px] font-semibold uppercase tracking-[0.18em] text-[#D4AF37]">
+                  <p className="text-[9px] font-semibold uppercase tracking-[0.16em] text-gold">
                     {reel.eyebrow}
                   </p>
-                  <p className="truncate text-[11px] sm:text-xs font-medium text-white">
+                  <p className="truncate text-[11px] sm:text-xs font-medium text-card">
                     {activeChapter.title}
                   </p>
                 </div>
               </div>
 
-              <span className="shrink-0 font-mono text-[10px] tabular-nums text-white/75">
+              <span className="shrink-0 font-mono text-[10px] tabular-nums text-bg/85">
                 {formatClock(state.currentTime)} / {formatClock(state.duration)}
               </span>
             </div>
@@ -341,23 +301,23 @@ function LuxuryReelCard({
               onKeyDown={handleScrubKeyDown}
               className="group/scrub relative mt-2 flex h-3.5 cursor-pointer items-center"
             >
-              <div className="relative h-[3px] group-hover/scrub:h-1.5 w-full overflow-hidden rounded-full bg-white/20 transition-[height]">
+              <div className="relative h-[3px] group-hover/scrub:h-1.5 w-full overflow-hidden rounded-full bg-card/30 transition-[height]">
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-[#C8102E] via-[#D4AF37] to-[#F3DA82] transition-[width] duration-150"
+                  className="h-full rounded-full bg-gold transition-[width] duration-150"
                   style={{ width: `${progressPct}%` }}
                 />
                 {chapters.slice(1).map((ch) => (
                   <span
                     key={ch.id}
                     aria-hidden="true"
-                    className="absolute top-0 bottom-0 w-[2px] bg-[#0A0A0A]/80"
+                    className="absolute top-0 bottom-0 w-[2px] bg-ink/80"
                     style={{ left: `${(ch.start / state.duration) * 100}%` }}
                   />
                 ))}
               </div>
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute h-2.5 w-2.5 -translate-x-1/2 rounded-full border border-[#0A0A0A] bg-[#F3DA82] shadow-[0_0_10px_rgba(243,218,130,0.95)] transition-transform group-hover/scrub:scale-125"
+                className="pointer-events-none absolute h-2.5 w-2.5 -translate-x-1/2 rounded-full border border-ink bg-gold transition-transform group-hover/scrub:scale-125"
                 style={{ left: `${progressPct}%` }}
               />
             </div>
@@ -683,65 +643,28 @@ export default function ChefLiveShowcase() {
       id="live-kitchen-cinema"
       ref={sectionRef}
       aria-label="Dynamite Signature live culinary cinema showcase"
-      className="relative overflow-hidden bg-[#0A0A0A] py-10 sm:py-14 lg:py-20 scroll-mt-20"
+      className="relative overflow-hidden bg-bg border-b border-line py-12 sm:py-16 lg:py-20 scroll-mt-20"
     >
-      <div className="gold-hairline absolute inset-x-0 top-0" />
-
-      {/* Atmospheric Full-Bleed Aura Backdrop */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-        {activeReel.poster && (
-          <img
-            src={activeReel.poster}
-            alt=""
-            loading="lazy"
-            className="h-full w-full scale-125 object-cover opacity-[0.12] blur-3xl saturate-125"
-          />
-        )}
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              'linear-gradient(to bottom, #0A0A0A 0%, rgba(10,10,10,0.68) 22%, rgba(10,10,10,0.78) 78%, #0A0A0A 100%)',
-          }}
-        />
-        <div
-          className="animate-aura-breath absolute -left-24 top-1/2 h-[380px] w-[380px] -translate-y-1/2 rounded-full blur-3xl"
-          style={{
-            background:
-              'radial-gradient(circle, rgba(212,175,55,0.22) 0%, rgba(200,16,46,0.12) 48%, transparent 72%)',
-          }}
-        />
-        <div
-          className="animate-aura-breath absolute -right-24 top-1/3 h-[340px] w-[340px] rounded-full blur-3xl"
-          style={{
-            animationDelay: '3.2s',
-            background:
-              'radial-gradient(circle, rgba(200,16,46,0.16) 0%, rgba(212,175,55,0.12) 45%, transparent 72%)',
-          }}
-        />
-      </div>
-
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Compact Mobile / Tablet Header */}
         <div className="mb-4 flex items-end justify-between gap-3 lg:hidden">
           <div>
-            <div className="inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#D4AF37]">
-              <span className="h-px w-4 bg-gradient-to-r from-transparent to-[#D4AF37]" />
+            <div className="inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-goldtext">
+              <span className="h-px w-4 bg-line" />
               <span>Live Culinary Cinema</span>
-              <span className="h-1.5 w-1.5 rotate-45 bg-[#C8102E]" />
             </div>
-            <h2 className="mt-1 text-2xl sm:text-3xl font-semibold leading-tight text-white">
-              Live Kitchen <span className="text-gold-gradient italic">&amp; Banquets</span>
+            <h2 className="mt-1 text-2xl sm:text-3xl font-semibold leading-tight text-ink">
+              Live Kitchen <span className="text-goldtext italic">&amp; Banquets</span>
             </h2>
           </div>
 
           <button
             type="button"
             onClick={() => scrollToSlide((activeSlide + 1) % (reels.length + 1))}
-            className="shrink-0 inline-flex items-center gap-1 rounded-full border border-[#D4AF37]/35 bg-[#12100E]/85 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#F3DA82] backdrop-blur-md transition active:scale-95"
+            className="shrink-0 inline-flex min-h-[44px] items-center gap-1 rounded-full border border-line bg-card px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-ink transition hover:border-gold hover:text-goldtext active:scale-95"
           >
             <span>Next Reel</span>
-            <ArrowRight className="h-3 w-3 animate-swipe-nudge" />
+            <ArrowRight className="h-3 w-3" />
           </button>
         </div>
 
@@ -800,7 +723,7 @@ export default function ChefLiveShowcase() {
           <div className="w-[82vw] max-w-[345px] shrink-0 snap-center lg:w-auto lg:max-w-none lg:col-span-5 flex">
             <Reveal
               delay={120}
-              className="flex w-full flex-col justify-between rounded-[1.75rem] border border-[#D4AF37]/30 bg-gradient-to-b from-[#161310]/95 to-[#0E0C0A]/95 p-4 sm:p-5 shadow-[0_24px_60px_rgba(0,0,0,0.8)] lg:rounded-none lg:border-0 lg:bg-none lg:p-0 lg:shadow-none lg:gap-5"
+              className="flex w-full flex-col justify-between rounded-2xl border border-line bg-card p-4 sm:p-5 lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:gap-5"
             >
               {/* Full Editorial Heading (Desktop Only) */}
               <div className="hidden lg:block">
@@ -813,8 +736,8 @@ export default function ChefLiveShowcase() {
                 />
               </div>
 
-              {/* Reel Switcher Pill Bar (Controls Which Reel's Scenes Are Shown) */}
-              <div className="grid grid-cols-2 gap-1.5 rounded-2xl border border-white/10 bg-[#0A0A0A]/90 p-1">
+              {/* Reel Switcher Pill Bar */}
+              <div className="grid grid-cols-2 gap-1.5 rounded-xl border border-line bg-bg p-1">
                 {reels.map((reel) => {
                   const selected = activeReel.key === reel.key;
                   return (
@@ -822,10 +745,10 @@ export default function ChefLiveShowcase() {
                       key={reel.key}
                       type="button"
                       onClick={() => setActiveReelKey(reel.key)}
-                      className={`rounded-xl py-2 px-2.5 text-[11px] font-semibold transition ${
+                      className={`min-h-[40px] rounded-lg py-2 px-2.5 text-xs font-semibold transition ${
                         selected
-                          ? 'bg-gold-gradient text-[#0A0A0A]'
-                          : 'text-white/70 hover:text-[#F3DA82]'
+                          ? 'bg-gold text-ink'
+                          : 'text-muted hover:text-ink'
                       }`}
                     >
                       {reel.tabLabel}
@@ -851,18 +774,18 @@ export default function ChefLiveShowcase() {
                         type="button"
                         onClick={() => handleSeek(activeReel.key, chapter.start, true)}
                         aria-current={isActive ? 'step' : undefined}
-                        className={`group relative w-full overflow-hidden rounded-xl lg:rounded-2xl border p-3 lg:p-3.5 text-left transition duration-300 ${
+                        className={`group relative w-full overflow-hidden rounded-xl border p-3 lg:p-3.5 text-left transition duration-200 ${
                           isActive
-                            ? 'border-[#D4AF37]/65 bg-gradient-to-r from-[#1D1711] via-[#16120E] to-[#12100E] shadow-[0_10px_30px_rgba(212,175,55,0.14)]'
-                            : 'border-white/10 bg-[#0E0C0A]/80 hover:border-[#D4AF37]/40 hover:bg-[#171411]'
+                            ? 'border-gold bg-card'
+                            : 'border-line bg-bg hover:border-gold/60 hover:bg-card'
                         }`}
                       >
                         <div className="flex items-start gap-2.5">
                           <span
                             className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[11px] font-bold tracking-wider transition ${
                               isActive
-                                ? 'bg-gold-gradient text-[#0A0A0A]'
-                                : 'border border-white/15 bg-[#0A0A0A] text-[#D4AF37]'
+                                ? 'bg-gold text-ink'
+                                : 'border border-line bg-card text-goldtext'
                             }`}
                           >
                             {chapter.num}
@@ -871,29 +794,25 @@ export default function ChefLiveShowcase() {
                             <div className="flex items-center justify-between gap-2">
                               <h3
                                 className={`truncate text-xs sm:text-sm font-semibold transition ${
-                                  isActive ? 'text-[#F3DA82]' : 'text-white group-hover:text-[#F3DA82]'
+                                  isActive ? 'text-goldtext' : 'text-ink group-hover:text-goldtext'
                                 }`}
                               >
                                 {chapter.title}
                               </h3>
-                              <span className="shrink-0 rounded-full border border-white/10 bg-[#0A0A0A]/80 px-1.5 py-0.5 font-mono text-[9px] text-white/65">
+                              <span className="shrink-0 rounded-full border border-line bg-bg px-2 py-0.5 font-mono text-[10px] text-muted">
                                 {chapter.timeLabel}
                               </span>
                             </div>
-                            <p className="mt-0.5 text-[11px] leading-snug text-white/65">
+                            <p className="mt-0.5 text-[11px] leading-snug text-muted">
                               <span className="lg:hidden">{chapter.shortDetail}</span>
                               <span className="hidden lg:inline">{chapter.detail}</span>
                             </p>
                           </div>
                         </div>
 
-                        <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[2px] bg-white/5">
+                        <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[2px] bg-line">
                           <div
-                            className={`h-full transition-[width] duration-200 ${
-                              isActive
-                                ? 'bg-gradient-to-r from-[#C8102E] via-[#D4AF37] to-[#F3DA82]'
-                                : 'bg-[#D4AF37]/30'
-                            }`}
+                            className="h-full bg-gold transition-[width] duration-200"
                             style={{ width: `${chapterProgress}%` }}
                           />
                         </div>
@@ -904,11 +823,11 @@ export default function ChefLiveShowcase() {
               </ol>
 
               {/* Action Row */}
-              <div className="flex flex-col gap-2 pt-1">
+              <div className="flex flex-col gap-2.5 pt-1">
                 <button
                   type="button"
                   onClick={handleBookLiveStation}
-                  className="btn-gold w-full inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 text-xs sm:text-sm"
+                  className="btn-gold w-full min-h-[48px] inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 text-xs sm:text-sm"
                 >
                   <Flame className="h-4 w-4" />
                   <span>Book Live Station &amp; Banquet</span>
@@ -918,9 +837,9 @@ export default function ChefLiveShowcase() {
                 <button
                   type="button"
                   onClick={() => handleOpenTheater(activeReel.key)}
-                  className="btn-outline-gold w-full inline-flex items-center justify-center gap-2 rounded-full px-4 py-2.5 text-xs font-medium"
+                  className="btn-outline-gold w-full min-h-[48px] inline-flex items-center justify-center gap-2 rounded-full px-4 py-2.5 text-xs font-medium"
                 >
-                  <Volume2 className="h-4 w-4 text-[#D4AF37]" />
+                  <Volume2 className="h-4 w-4 text-goldtext" />
                   <span>Watch {activeReel.shortLabel} Fullscreen</span>
                 </button>
               </div>
@@ -941,10 +860,10 @@ export default function ChefLiveShowcase() {
                     role="tab"
                     aria-selected={isSelected}
                     onClick={() => scrollToSlide(tab.idx)}
-                    className={`rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] transition ${
+                    className={`min-h-[40px] rounded-full px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] transition ${
                       isSelected
-                        ? 'bg-gold-gradient text-[#0A0A0A] shadow-[0_0_14px_rgba(212,175,55,0.4)]'
-                        : 'border border-white/15 bg-[#12100E] text-white/65 hover:text-[#F3DA82]'
+                        ? 'bg-gold text-ink'
+                        : 'border border-line bg-card text-muted hover:text-ink'
                     }`}
                   >
                     {tab.label}
@@ -957,15 +876,13 @@ export default function ChefLiveShowcase() {
           <button
             type="button"
             onClick={handleBookLiveStation}
-            className="shrink-0 inline-flex items-center gap-1 text-[11px] font-semibold text-[#F3DA82] hover:text-white transition"
+            className="shrink-0 inline-flex min-h-[40px] items-center gap-1 text-xs font-semibold text-goldtext hover:text-ink transition"
           >
             <span>Book</span>
             <ArrowRight className="h-3.5 w-3.5" />
           </button>
         </div>
       </div>
-
-      <div className="gold-hairline absolute inset-x-0 bottom-0" />
 
       {/* Fullscreen Cinema Theater Modal */}
       {theaterReel && (
@@ -974,20 +891,20 @@ export default function ChefLiveShowcase() {
           aria-modal="true"
           aria-label={`${theaterReel.shortLabel} fullscreen video`}
           onClick={handleCloseTheater}
-          className="animate-cinema-fade fixed inset-0 z-[60] flex items-center justify-center bg-black/92 p-4 sm:p-6 backdrop-blur-xl"
+          className="animate-cinema-fade fixed inset-0 z-[60] flex items-center justify-center bg-ink/85 p-4 sm:p-6 backdrop-blur-sm"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="animate-cinema-zoom relative flex max-h-[92svh] w-full max-w-[430px] flex-col overflow-hidden rounded-3xl border border-[#D4AF37]/50 bg-[#0D0B09] shadow-[0_30px_100px_rgba(0,0,0,0.95)]"
+            className="animate-cinema-zoom relative flex max-h-[92svh] w-full max-w-[430px] flex-col overflow-hidden rounded-2xl border border-line bg-card text-ink"
           >
-            <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
+            <div className="flex items-center justify-between border-b border-line px-4 py-3">
               <div className="flex items-center gap-2">
-                <span className="h-2 w-2 rounded-full bg-[#C8102E] animate-pulse" />
+                <span className="h-2 w-2 rounded-full bg-gold" />
                 <div>
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#D4AF37]">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-goldtext">
                     {theaterReel.badge}
                   </p>
-                  <p className="text-xs font-medium text-white">{theaterReel.eyebrow}</p>
+                  <p className="text-xs font-medium text-ink">{theaterReel.eyebrow}</p>
                 </div>
               </div>
               <button
@@ -995,13 +912,13 @@ export default function ChefLiveShowcase() {
                 type="button"
                 onClick={handleCloseTheater}
                 aria-label="Close fullscreen cinema"
-                className="flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white transition hover:border-[#D4AF37] hover:text-[#F3DA82]"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-line bg-bg text-ink transition hover:border-gold hover:text-goldtext"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="relative flex-1 bg-black overflow-hidden">
+            <div className="relative flex-1 bg-ink overflow-hidden">
               <video
                 ref={modalVideoRef}
                 src={theaterReel.src}
@@ -1009,12 +926,12 @@ export default function ChefLiveShowcase() {
                 controls
                 playsInline
                 loop
-                className="h-full max-h-[72svh] w-full object-contain bg-black"
+                className="h-full max-h-[72svh] w-full object-contain bg-ink"
               />
             </div>
 
-            <div className="flex items-center justify-between gap-3 border-t border-white/10 bg-[#12100E] px-4 py-3">
-              <p className="text-[11px] text-white/70 leading-snug">
+            <div className="flex items-center justify-between gap-3 border-t border-line bg-bg px-4 py-3">
+              <p className="text-[11px] text-muted leading-snug">
                 Bring this exact culinary experience to your event across Nairobi &amp; East Africa.
               </p>
               <button
@@ -1023,7 +940,7 @@ export default function ChefLiveShowcase() {
                   handleCloseTheater();
                   handleBookLiveStation();
                 }}
-                className="btn-gold shrink-0 inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold"
+                className="btn-gold shrink-0 min-h-[44px] inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold"
               >
                 <span>Reserve</span>
                 <ArrowRight className="h-3.5 w-3.5" />
