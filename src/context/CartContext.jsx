@@ -35,6 +35,8 @@ export function CartProvider({ children }) {
   const { menuItems } = useCatalog();
   const [state, setState] = useState(loadInitialCart);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [drawerView, setDrawerView] = useState('bag'); // 'bag' | 'checkout' | 'confirmed'
+  const [cartBumpCount, setCartBumpCount] = useState(0);
   const [lastOrder, setLastOrder] = useState(null);
 
   useEffect(() => {
@@ -53,6 +55,7 @@ export function CartProvider({ children }) {
       const cleanNotes = String(notes || '').trim().slice(0, 220);
       const cartKey = buildCartKey({ itemId, addonIds, spiceLevel: safeSpice, notes: cleanNotes });
 
+      setCartBumpCount((c) => c + 1);
       setState((prev) => {
         const existingIdx = prev.items.findIndex((i) => i.cartKey === cartKey);
         if (existingIdx >= 0) {
@@ -139,7 +142,14 @@ export function CartProvider({ children }) {
     setState((prev) => ({ ...prev, deliveryZoneId }));
   }, []);
 
-  const openDrawer = useCallback(() => setDrawerOpen(true), []);
+  const openDrawer = useCallback(() => {
+    setDrawerView('bag');
+    setDrawerOpen(true);
+  }, []);
+  const openCheckoutDrawer = useCallback(() => {
+    setDrawerView('checkout');
+    setDrawerOpen(true);
+  }, []);
   const closeDrawer = useCallback(() => setDrawerOpen(false), []);
   const toggleDrawer = useCallback(() => setDrawerOpen((v) => !v), []);
 
@@ -180,6 +190,8 @@ export function CartProvider({ children }) {
       deliveryZoneId: state.deliveryZoneId,
       totals,
       drawerOpen,
+      drawerView,
+      cartBumpCount,
       lastOrder,
       addItem,
       updateQuantity,
@@ -189,8 +201,10 @@ export function CartProvider({ children }) {
       setFulfillmentType,
       setDeliveryZoneId,
       openDrawer,
+      openCheckoutDrawer,
       closeDrawer,
       toggleDrawer,
+      setDrawerView,
       setLastOrder,
       getDishCount,
     }),
@@ -201,6 +215,8 @@ export function CartProvider({ children }) {
       state.deliveryZoneId,
       totals,
       drawerOpen,
+      drawerView,
+      cartBumpCount,
       lastOrder,
       addItem,
       updateQuantity,
@@ -210,6 +226,7 @@ export function CartProvider({ children }) {
       setFulfillmentType,
       setDeliveryZoneId,
       openDrawer,
+      openCheckoutDrawer,
       closeDrawer,
       toggleDrawer,
       getDishCount,

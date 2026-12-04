@@ -38,9 +38,16 @@ function PageLoader() {
 }
 
 export default function App() {
+  const { pathname } = useLocation();
+  const isHomePage = pathname === '/';
+
   return (
     <ErrorBoundary>
-      <div className="flex min-h-screen flex-col bg-bg text-ink">
+      <div
+        className={`flex min-h-screen flex-col ${
+          isHomePage ? 'bg-[#FAF5EC] text-[#2A2118]' : 'bg-bg text-ink'
+        }`}
+      >
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-gold focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-ink"
@@ -50,7 +57,7 @@ export default function App() {
 
         <ScrollToTop />
         <RouteSeo />
-        <Navbar />
+        {!isHomePage && <Navbar />}
 
         <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
           <Suspense fallback={<PageLoader />}>
@@ -71,7 +78,7 @@ export default function App() {
           </Suspense>
         </main>
 
-        <Footer />
+        {!isHomePage && <Footer />}
         <CartDrawer />
         <CookieNotice />
       </div>

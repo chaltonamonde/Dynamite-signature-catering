@@ -6,7 +6,7 @@ const ROUTE_META = {
   '/': {
     title: 'Dynamite Signature Catering & Culinary Experiences | Luxury Catering in Nairobi, Kenya',
     description:
-      'Exceptional Food. Explosive Experiences. Luxury wedding banquets, corporate dining, live-fire BBQ, private chefs & hospitality consultancy in Nairobi led by Chef Daniel Evans.',
+      'Exceptional Food. Explosive Experiences. Luxury wedding banquets, corporate dining, live-fire BBQ, and private chefs in Nairobi by Dynamite Signature Catering & Culinary Experiences.',
   },
   '/about': {
     title: 'About Chef Daniel Evans | Dynamite Signature Catering Nairobi',

@@ -8,6 +8,16 @@
   --line: #E6DCC8;
   --gold: #D4A93C;
   --goldtext: #7A5B12;
+
+  /* Editorial Home Design System Tokens */
+  --cream: #FAF5EC;
+  --gold-primary: #D4A63A;
+  --gold-deep: #8A6A1F;
+  --brown-ink: #2A2118;
+  --brown-soft: #4A3D2C;
+  --border-cream: #E6D9BC;
+  --glass-white: rgba(255, 255, 255, 0.85);
+  --whatsapp: #25D366;
 }
 
 @theme {
@@ -168,6 +178,266 @@
   .animate-scene-caption,
   .animate-cinema-fade,
   .animate-cinema-zoom {
+    animation: none !important;
+  }
+}
+
+/* ==========================================================================
+   HOME EDITORIAL EXPERIENCE: ANIMATIONS & ACCESSIBLE REDUCED MOTION
+   ========================================================================== */
+
+@keyframes homeBgDrift {
+  0% {
+    transform: scale(1.02) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: scale(1.14) translate3d(-1%, -1%, 0);
+  }
+}
+
+@keyframes homeBokehPulse {
+  0% {
+    opacity: 0.25;
+    transform: scale(0.95);
+  }
+  100% {
+    opacity: 0.6;
+    transform: scale(1.1);
+  }
+}
+
+@keyframes homeDustRise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) scale(0.8);
+  }
+  20% {
+    opacity: 0.7;
+  }
+  80% {
+    opacity: 0.5;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(6px, -110px, 0) scale(1.1);
+  }
+}
+
+@keyframes homeCurtainLine {
+  0% {
+    transform: scaleX(0);
+    opacity: 0.4;
+  }
+  55% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+
+@keyframes homeCurtainOut {
+  0%, 62% {
+    opacity: 1;
+    visibility: visible;
+  }
+  100% {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@keyframes homeFadeReveal {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes homeMaskRise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 108%, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes homeArchReveal {
+  0% {
+    opacity: 0.15;
+    clip-path: inset(100% 0 0 0 round 126px 126px 18px 18px);
+    transform: translate3d(0, 18px, 0);
+  }
+  100% {
+    opacity: 1;
+    clip-path: inset(0 0 0 0 round 126px 126px 18px 18px);
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes homeArchKenBurns {
+  0% {
+    transform: scale(1);
+  }
+  100% {
+    transform: scale(1.18);
+  }
+}
+
+@keyframes homeSealSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes homeShimmer {
+  0%, 72% {
+    transform: translateX(-140%) skewX(-20deg);
+  }
+  100% {
+    transform: translateX(260%) skewX(-20deg);
+  }
+}
+
+@keyframes homeMarqueeLoop {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes homeWhatsappRing {
+  0% {
+    transform: scale(1);
+    opacity: 0.72;
+  }
+  75%, 100% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
+@keyframes homeBadgePop {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.35);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.home-bg-kenburns {
+  animation: homeBgDrift 22s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.home-bokeh-dot {
+  animation: homeBokehPulse var(--bokeh-dur, 7s) ease-in-out var(--bokeh-delay, 0s) infinite alternate;
+}
+
+.home-dust-particle {
+  animation: homeDustRise var(--dust-dur, 11s) linear var(--dust-delay, 0s) infinite;
+}
+
+.home-curtain {
+  animation: homeCurtainOut 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+}
+
+.home-curtain-line {
+  transform-origin: center;
+  animation: homeCurtainLine 1.3s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+}
+
+.home-reveal {
+  opacity: 0;
+  animation: homeFadeReveal 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) var(--reveal-delay, 0s) forwards;
+}
+
+.home-line-rise {
+  opacity: 0;
+  animation: homeMaskRise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) var(--reveal-delay, 0s) forwards;
+}
+
+.home-arch-reveal {
+  opacity: 0.15;
+  clip-path: inset(100% 0 0 0 round 126px 126px 18px 18px);
+  animation: homeArchReveal 1s cubic-bezier(0.2, 0.7, 0.2, 1) 1.5s forwards;
+}
+
+.home-arch-zoom {
+  animation: homeArchKenBurns 6.5s ease-out forwards;
+  will-change: transform;
+}
+
+.home-seal-spin {
+  animation: homeSealSpin 20s linear infinite;
+  transform-origin: center;
+}
+
+.home-book-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+  animation: homeShimmer 4s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.home-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: homeMarqueeLoop 26s linear infinite;
+}
+
+.home-whatsapp-pulse {
+  animation: homeWhatsappRing 2.6s cubic-bezier(0.2, 0.7, 0.2, 1) infinite;
+}
+
+.home-badge-pop {
+  animation: homeBadgePop 0.36s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-bg-kenburns,
+  .home-bokeh-dot,
+  .home-dust-particle,
+  .home-arch-zoom,
+  .home-seal-spin,
+  .home-book-shimmer::after,
+  .home-marquee-track,
+  .home-whatsapp-pulse,
+  .home-badge-pop {
+    animation: none !important;
+  }
+
+  .home-curtain {
+    display: none !important;
+  }
+
+  .home-reveal,
+  .home-line-rise,
+  .home-arch-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
     animation: none !important;
   }
 }

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   AlertCircle,
   ArrowLeft,
@@ -63,10 +63,12 @@ const QUICK_VENUES = [
 
 export default function BookingPage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { draft, updateDraft, resetDraft, setLastConfirmedBooking } = useBooking();
   const { services: liveServices } = useCatalog();
 
-  const [step, setStep] = useState(1);
+  const hasPrefillParams = Boolean(searchParams.get('date') && (searchParams.get('service') || searchParams.get('type')));
+  const [step, setStep] = useState(() => (hasPrefillParams ? 2 : 1));
   const [error, setError] = useState('');
   const [submittingQuote, setSubmittingQuote] = useState(false);
   const [confirmedQuote, setConfirmedQuote] = useState(null);
@@ -219,6 +221,16 @@ export default function BookingPage() {
             highlight="Culinary Experience"
             subtitle="Pick your services, choose your date and guest count, and view live KES pricing instantly."
           />
+          {hasPrefillParams && (
+            <div className="mt-3 inline-flex flex-wrap items-center gap-2 rounded-full border border-[#E6D9BC] bg-[#FAF5EC] px-4 py-1.5 text-xs text-[#2A2118]">
+              <span className="h-2 w-2 rounded-full bg-[#D4A63A]" aria-hidden="true" />
+              <span>
+                Reservation prefilled{draft.eventOccasion ? ` · ${draft.eventOccasion}` : ''}
+                {draft.eventDate ? ` · ${draft.eventDate}` : ''}
+                {draft.guests ? ` · ${draft.guests} guests` : ''}
+              </span>
+            </div>
+          )}
         </div>
 
         {/* Multi-Step Progress Bar */}

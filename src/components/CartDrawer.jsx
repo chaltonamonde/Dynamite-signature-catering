@@ -64,6 +64,7 @@ export default function CartDrawer() {
     deliveryZoneId,
     totals,
     drawerOpen,
+    drawerView: view,
     lastOrder,
     updateQuantity,
     removeItem,
@@ -71,10 +72,10 @@ export default function CartDrawer() {
     setFulfillmentType,
     setDeliveryZoneId,
     closeDrawer,
+    setDrawerView: setView,
     setLastOrder,
   } = useCart();
 
-  const [view, setView] = useState('bag'); // 'bag' | 'checkout' | 'confirmed'
   const [customerName, setCustomerName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');

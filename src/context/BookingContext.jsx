@@ -24,16 +24,68 @@ const DEFAULT_DRAFT = {
   paymentPlan: 'half', // 'half' | 'full'
 };
 
+function getQueryBookingOverrides() {
+  try {
+    const hashQueryIndex = window.location.hash.indexOf('?');
+    const search =
+      window.location.search || (hashQueryIndex >= 0 ? window.location.hash.slice(hashQueryIndex) : '');
+    const isBookingRoute =
+      window.location.pathname.includes('/booking') || window.location.hash.includes('/booking');
+    if (!isBookingRoute || !search) return null;
+
+    const params = new URLSearchParams(search);
+    const serviceParam = params.get('service');
+    const typeParam = params.get('type');
+    const dateParam = params.get('date');
+    const guestsParam = Number(params.get('guests'));
+
+    const TYPE_TO_SERVICE = {
+      wedding: 'wedding-catering',
+      corporate: 'corporate-catering',
+      bbq: 'outdoor-bbq',
+      'private-chef': 'private-chef',
+    };
+
+    const TYPE_TO_LABEL = {
+      wedding: 'Wedding',
+      corporate: 'Corporate',
+      bbq: 'BBQ',
+      'private-chef': 'Private chef',
+    };
+
+    const patch = {};
+    const resolvedService = serviceParam || (typeParam && TYPE_TO_SERVICE[typeParam]) || '';
+    if (resolvedService) {
+      patch.selectedServiceIds = [resolvedService];
+    }
+    if (typeParam && TYPE_TO_LABEL[typeParam]) {
+      patch.eventOccasion = TYPE_TO_LABEL[typeParam];
+    }
+    if (dateParam && /^\d{4}-\d{2}-\d{2}$/.test(dateParam)) {
+      patch.eventDate = dateParam;
+    }
+    if (Number.isFinite(guestsParam) && guestsParam >= 10 && guestsParam <= 1000) {
+      patch.guests = guestsParam;
+    }
+
+    return Object.keys(patch).length > 0 ? patch : null;
+  } catch {
+    return null;
+  }
+}
+
 export function BookingProvider({ children }) {
   const { services: liveServices } = useCatalog();
   const [draft, setDraft] = useState(() => {
+    let base = DEFAULT_DRAFT;
     try {
       const saved = sessionStorage.getItem(STORAGE_KEYS.DRAFT);
-      if (saved) return { ...DEFAULT_DRAFT, ...JSON.parse(saved) };
+      if (saved) base = { ...DEFAULT_DRAFT, ...JSON.parse(saved) };
     } catch {
       // Ignore storage error
     }
-    return DEFAULT_DRAFT;
+    const queryOverrides = getQueryBookingOverrides();
+    return queryOverrides ? { ...base, ...queryOverrides } : base;
   });
 
   // Authoritative server-created booking awaiting payment (holds real DSC-YYYY-XXXX ref)
