@@ -49,7 +49,7 @@ export default function FounderCrestCard({
           src={portraitSrc}
           alt={`${brand.founderName} — ${brand.founderTitle}`}
           loading={loading}
-          className="h-[140px] sm:h-[440px] lg:h-[480px] w-full object-cover object-[50%_28%]"
+          className="h-[260px] sm:h-[440px] lg:h-[480px] w-full object-cover object-[50%_28%]"
         />
 
         {watchLiveHref && videoSrc && (
