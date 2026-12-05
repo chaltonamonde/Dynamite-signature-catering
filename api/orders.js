@@ -22,6 +22,7 @@ import {
   updateFoodOrderByRef,
 } from './_lib/db.js';
 import { sendFoodOrderNotifications } from './_lib/email.js';
+import { getDarajaConfig, initiateDarajaStkPush } from './_lib/daraja.js';
 import { enforceRateLimit } from './_lib/rateLimit.js';
 import { getLiveCatalog } from './catalog.js';
 
@@ -46,55 +47,6 @@ const WHATSAPP_PHONE = '254763645179';
 function lastNineDigits(phone) {
   const digits = String(phone || '').replace(/\D/g, '');
   return digits.length >= 9 ? digits.slice(-9) : digits;
-}
-
-function getDarajaConfig() {
-  const consumerKey = (process.env.MPESA_CONSUMER_KEY || '').trim();
-  const consumerSecret = (process.env.MPESA_CONSUMER_SECRET || '').trim();
-  const shortcode = (process.env.MPESA_SHORTCODE || '').trim();
-  const passkey = (process.env.MPESA_PASSKEY || '').trim();
-  const callbackBase = (process.env.MPESA_CALLBACK_URL || '').trim();
-  const callbackSecret = (process.env.MPESA_CALLBACK_SECRET || '').trim();
-  const env = (process.env.MPESA_ENV || 'sandbox').trim().toLowerCase();
-  const transactionType =
-    (process.env.MPESA_TRANSACTION_TYPE || '').trim() === 'CustomerBuyGoodsOnline'
-      ? 'CustomerBuyGoodsOnline'
-      : 'CustomerPayBillOnline';
-  const partyB = (process.env.MPESA_PARTY_B || '').trim() || shortcode;
-
-  if (!consumerKey || !consumerSecret || !shortcode || !passkey || !callbackBase || !callbackSecret) {
-    return null;
-  }
-
-  const baseUrl =
-    env === 'production'
-      ? 'https://api.safaricom.co.ke'
-      : 'https://sandbox.safaricom.co.ke';
-
-  const separator = callbackBase.includes('?') ? '&' : '?';
-  const callbackUrl = `${callbackBase}${separator}token=${encodeURIComponent(callbackSecret)}`;
-
-  return {
-    consumerKey,
-    consumerSecret,
-    shortcode,
-    partyB,
-    transactionType,
-    passkey,
-    callbackUrl,
-    baseUrl,
-  };
-}
-
-function getDarajaTimestamp() {
-  const nairobi = new Date(Date.now() + 3 * 3600 * 1000);
-  const y = nairobi.getUTCFullYear();
-  const m = String(nairobi.getUTCMonth() + 1).padStart(2, '0');
-  const d = String(nairobi.getUTCDate()).padStart(2, '0');
-  const hh = String(nairobi.getUTCHours()).padStart(2, '0');
-  const mm = String(nairobi.getUTCMinutes()).padStart(2, '0');
-  const ss = String(nairobi.getUTCSeconds()).padStart(2, '0');
-  return `${y}${m}${d}${hh}${mm}${ss}`;
 }
 
 function buildOrderWhatsAppUrl(order) {
@@ -372,49 +324,23 @@ export default async function handler(req, res) {
           'Virtual test M-Pesa payment confirmed (staging only). Order sent to kitchen!';
       } else {
         const refPreview = await generateServerOrderRef();
-        const basicAuth = Buffer.from(`${cfg.consumerKey}:${cfg.consumerSecret}`).toString('base64');
-        const authRes = await fetch(
-          `${cfg.baseUrl}/oauth/v1/generate?grant_type=client_credentials`,
-          { headers: { Authorization: `Basic ${basicAuth}` } }
-        );
-        const authJson = await authRes.json();
-        if (!authRes.ok || !authJson.access_token) {
-          throw new Error('Could not connect to Safaricom Daraja API. Please choose Pay on Delivery.');
-        }
-
-        const timestamp = getDarajaTimestamp();
-        const password = Buffer.from(`${cfg.shortcode}${cfg.passkey}${timestamp}`).toString('base64');
-        const stkRes = await fetch(`${cfg.baseUrl}/mpesa/stkpush/v1/processrequest`, {
-          method: 'POST',
-          headers: {
-            Authorization: `Bearer ${authJson.access_token}`,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            BusinessShortCode: cfg.shortcode,
-            Password: password,
-            Timestamp: timestamp,
-            TransactionType: cfg.transactionType,
-            Amount: Math.round(totals.totalAmount),
-            PartyA: normalizedMpesa,
-            PartyB: cfg.partyB,
-            PhoneNumber: normalizedMpesa,
-            CallBackURL: cfg.callbackUrl,
-            AccountReference: refPreview.slice(0, 12),
-            TransactionDesc: `Dynamite Food ${refPreview}`.slice(0, 20),
-          }),
+        const stkResult = await initiateDarajaStkPush(cfg, {
+          amountKES: totals.totalAmount,
+          phone: normalizedMpesa,
+          accountRef: refPreview,
+          description: 'Food Order',
         });
-        const stkJson = await stkRes.json();
-        if (!stkRes.ok || stkJson.ResponseCode !== '0') {
+        if (!stkResult.ok) {
           sendJson(res, 502, {
             ok: false,
             error:
-              stkJson.errorMessage ||
-              stkJson.ResponseDescription ||
+              stkResult.stkJson?.errorMessage ||
+              stkResult.stkJson?.ResponseDescription ||
               'Could not send M-Pesa prompt. Try Pay on Delivery or M-Pesa Till.',
           });
           return;
         }
+        const { stkJson } = stkResult;
 
         const order = await insertFoodOrder({
           ref: refPreview,

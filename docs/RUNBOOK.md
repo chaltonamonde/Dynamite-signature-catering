@@ -18,16 +18,17 @@ If a new deployment introduces a bug:
 4. Alternatively via CLI: `vercel rollback` or `git revert <bad-commit> && git push origin main`.
 
 ## 4. Safaricom Daraja Credential Rotation & Switch (Sandbox → Live)
-1. Complete Safaricom Go-Live on https://developer.safaricom.co.ke for your business Paybill or Buy Goods Till.
+1. Complete Safaricom Go-Live on https://developer.safaricom.co.ke for your business Buy Goods Till (or Paybill).
 2. In Vercel **Production** Environment Variables, set:
    - `MPESA_ENV=production`
-   - `MPESA_CONSUMER_KEY`, `MPESA_CONSUMER_SECRET`, `MPESA_SHORTCODE`, `MPESA_PASSKEY`
-   - `MPESA_TRANSACTION_TYPE` (`CustomerPayBillOnline` for Paybill OR `CustomerBuyGoodsOnline` for Buy Goods Till)
-   - `MPESA_PARTY_B` (your Buy Goods Till number if using `CustomerBuyGoodsOnline`; leave empty for Paybill)
+   - `MPESA_CONSUMER_KEY`, `MPESA_CONSUMER_SECRET`, `MPESA_PASSKEY`
+   - `MPESA_SHORTCODE` (your Store / Head Office number from the M-Pesa Portal; if omitted, falls back to your Till number)
+   - `MPESA_TRANSACTION_TYPE=CustomerBuyGoodsOnline` (default; sends STK Push funds directly to your Buy Goods Till)
+   - `MPESA_PARTY_B` (or `MPESA_TILL_NUMBER` / `VITE_MPESA_TILL_NUMBER` — your Buy Goods Till number receiving the money)
    - `MPESA_CALLBACK_URL=https://<your-domain>/api/payments/mpesa-callback`
    - `MPESA_CALLBACK_SECRET=<48-byte random hex>`
    - `VITE_MPESA_TILL_NUMBER=<your public Buy Goods Till>`
-3. Redeploy production (`vercel --prod`), verify `GET /api/health` shows `mpesaStk: true` & `mpesaTill: true`, then execute one real KES 10 live test order and verify it flips to `Paid` automatically in `/chef-portal`.
+3. Redeploy production (`vercel --prod`), verify `GET /api/health` shows `mpesaStk: true`, `mpesaStkToTill: true` & `mpesaTill: true`, then execute one real KES 10 live test order and verify it flips to `Paid` automatically in `/chef-portal`.
 
 ## 5. Health Check & Monitoring
 - Monitor `GET https://<your-domain>/api/health` every 5 minutes using UptimeRobot or BetterStack.

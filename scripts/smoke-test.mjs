@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import { calculateAuthoritativeTotals, SERVICES_CATALOG } from '../shared/catalog.js';
 import { calculateOrderTotals, MENU_ITEMS } from '../shared/menuCatalog.js';
 import { allowVirtualPayments, detectFileMagicType } from '../api/_lib/http.js';
+import { buildDarajaStkPayload, getDarajaConfig } from '../api/_lib/daraja.js';
 
 async function runUnitChecks() {
   // 1. Live Service Catalog override pricing
@@ -73,7 +74,70 @@ async function runUnitChecks() {
   if (prevFlag === undefined) delete process.env.ALLOW_VIRTUAL_PAYMENTS;
   else process.env.ALLOW_VIRTUAL_PAYMENTS = prevFlag;
 
-  // 5. Verify built bundles if dist exists
+  // 5. Daraja STK Push Buy Goods Till configuration & payload checks
+  const tillCfg = getDarajaConfig({
+    MPESA_ENV: 'production',
+    MPESA_CONSUMER_KEY: 'key',
+    MPESA_CONSUMER_SECRET: 'secret',
+    MPESA_SHORTCODE: '8001234',
+    VITE_MPESA_TILL_NUMBER: '4123456',
+    MPESA_PASSKEY: 'passkey123',
+    MPESA_CALLBACK_URL: 'https://example.com/api/payments/mpesa-callback',
+    MPESA_CALLBACK_SECRET: 'tok',
+  });
+  assert.ok(tillCfg);
+  assert.equal(tillCfg.transactionType, 'CustomerBuyGoodsOnline');
+  assert.equal(tillCfg.shortcode, '8001234');
+  assert.equal(tillCfg.partyB, '4123456');
+  assert.equal(tillCfg.baseUrl, 'https://api.safaricom.co.ke');
+
+  const tillPayload = buildDarajaStkPayload(tillCfg, {
+    amountKES: 1500.4,
+    phone: '254712345678',
+    accountRef: 'DSC-2026-0001',
+    description: 'Dynamite Catering Payment',
+    timestamp: '20261204180000',
+  });
+  assert.equal(tillPayload.BusinessShortCode, '8001234');
+  assert.equal(tillPayload.PartyB, '4123456');
+  assert.equal(tillPayload.TransactionType, 'CustomerBuyGoodsOnline');
+  assert.equal(tillPayload.Amount, 1500);
+  assert.equal(
+    tillPayload.Password,
+    Buffer.from('8001234passkey12320261204180000').toString('base64')
+  );
+  assert.ok(tillPayload.AccountReference.length <= 12);
+  assert.equal(tillPayload.AccountReference, 'DSC20260001');
+  assert.ok(tillPayload.TransactionDesc.length <= 13);
+
+  const tillOnlyCfg = getDarajaConfig({
+    MPESA_CONSUMER_KEY: 'key',
+    MPESA_CONSUMER_SECRET: 'secret',
+    MPESA_TILL_NUMBER: '4123456',
+    MPESA_PASSKEY: 'passkey123',
+    MPESA_CALLBACK_URL: 'https://example.com/api/payments/mpesa-callback',
+    MPESA_CALLBACK_SECRET: 'tok',
+  });
+  assert.ok(tillOnlyCfg);
+  assert.equal(tillOnlyCfg.transactionType, 'CustomerBuyGoodsOnline');
+  assert.equal(tillOnlyCfg.shortcode, '4123456');
+  assert.equal(tillOnlyCfg.partyB, '4123456');
+
+  const paybillOverrideCfg = getDarajaConfig({
+    MPESA_CONSUMER_KEY: 'key',
+    MPESA_CONSUMER_SECRET: 'secret',
+    MPESA_SHORTCODE: '174379',
+    MPESA_TRANSACTION_TYPE: 'CustomerPayBillOnline',
+    VITE_MPESA_TILL_NUMBER: '4123456',
+    MPESA_PASSKEY: 'passkey123',
+    MPESA_CALLBACK_URL: 'https://example.com/api/payments/mpesa-callback',
+    MPESA_CALLBACK_SECRET: 'tok',
+  });
+  assert.ok(paybillOverrideCfg);
+  assert.equal(paybillOverrideCfg.transactionType, 'CustomerPayBillOnline');
+  assert.equal(paybillOverrideCfg.partyB, '174379');
+
+  // 6. Verify built bundles if dist exists
   if (fs.existsSync('dist/index.html') && fs.existsSync('dist/portal.html')) {
     const idxHtml = fs.readFileSync('dist/index.html', 'utf8');
     const portalHtml = fs.readFileSync('dist/portal.html', 'utf8');

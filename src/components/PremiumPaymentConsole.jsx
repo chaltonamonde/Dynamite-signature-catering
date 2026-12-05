@@ -92,28 +92,26 @@ export default function PremiumPaymentConsole({
   const strokeDashoffset = circumference * (1 - clampedRemain / maxWaitSec);
 
   const askTillWa = getWhatsAppUrl(
-    `Hello Dynamite Signature Catering! I am paying ${formatKES(amountKes)}${
-      reference ? ` (${reference})` : ''
+    `Hello Dynamite Signature Catering! I am paying ${formatKES(amountKes)}${reference ? ` (${reference})` : ''
     } via M-Pesa Buy Goods Till. Please confirm the live Till number.`
   );
   const askBankWa = getWhatsAppUrl(
-    `Hello Dynamite Signature Catering! I am paying ${formatKES(amountKes)}${
-      reference ? ` (${reference})` : ''
+    `Hello Dynamite Signature Catering! I am paying ${formatKES(amountKes)}${reference ? ` (${reference})` : ''
     } by Bank Transfer / PesaLink. Please confirm the bank account details.`
   );
 
   const secondaryOptions =
     mode === 'order'
       ? [
-          { id: 'pay_on_delivery', label: 'Pay on Delivery / Pickup', icon: Banknote },
-          { id: 'whatsapp', label: 'WhatsApp Order', icon: MessageCircle },
-        ]
+        { id: 'pay_on_delivery', label: 'Pay on Delivery / Pickup', icon: Banknote },
+        { id: 'whatsapp', label: 'WhatsApp Order', icon: MessageCircle },
+      ]
       : [
-          ...(gatewayStatus.paypalLive || gatewayStatus.virtualAllowed
-            ? [{ id: 'paypal', label: `PayPal (${formatUSDFromKES(amountKes)})`, icon: Globe }]
-            : []),
-          { id: 'concierge_invoice', label: 'Concierge Invoice', icon: FileText },
-        ];
+        ...(gatewayStatus.paypalLive || gatewayStatus.virtualAllowed
+          ? [{ id: 'paypal', label: `PayPal (${formatUSDFromKES(amountKes)})`, icon: Globe }]
+          : []),
+        { id: 'concierge_invoice', label: 'Concierge Invoice', icon: FileText },
+      ];
 
   return (
     <div className={compact ? 'space-y-3' : 'space-y-4'}>
@@ -135,16 +133,14 @@ export default function PremiumPaymentConsole({
               role="tab"
               aria-selected={active}
               onClick={() => onSelectMethod?.(ch.id)}
-              className={`flex flex-col items-center justify-center rounded-xl px-2 py-2.5 text-center transition ${
-                active
+              className={`flex flex-col items-center justify-center rounded-xl px-2 py-2.5 text-center transition ${active
                   ? 'bg-card border border-gold shadow-xs text-ink'
                   : 'border border-transparent text-muted hover:text-ink'
-              }`}
+                }`}
             >
               <span
-                className={`flex h-7 w-7 items-center justify-center rounded-lg transition ${
-                  active ? 'bg-gold text-ink' : 'bg-card border border-line text-goldtext'
-                }`}
+                className={`flex h-7 w-7 items-center justify-center rounded-lg transition ${active ? 'bg-gold text-ink' : 'bg-card border border-line text-goldtext'
+                  }`}
               >
                 <Icon className="h-3.5 w-3.5" aria-hidden="true" />
               </span>
@@ -170,11 +166,10 @@ export default function PremiumPaymentConsole({
               key={opt.id}
               type="button"
               onClick={() => onSelectMethod?.(opt.id)}
-              className={`inline-flex items-center gap-1 rounded-full border px-3 py-1 font-medium transition ${
-                active
+              className={`inline-flex items-center gap-1 rounded-full border px-3 py-1 font-medium transition ${active
                   ? 'border-gold bg-gold/20 text-ink font-semibold'
                   : 'border-line bg-card text-muted hover:border-gold hover:text-ink'
-              }`}
+                }`}
             >
               <Icon className="h-3 w-3 text-goldtext" aria-hidden="true" />
               <span>{opt.label}</span>
@@ -207,13 +202,12 @@ export default function PremiumPaymentConsole({
                       />
                     )}
                     <span
-                      className={`relative flex h-6 w-6 items-center justify-center rounded-full border text-[10px] font-bold ${
-                        done
+                      className={`relative flex h-6 w-6 items-center justify-center rounded-full border text-[10px] font-bold ${done
                           ? 'border-gold bg-gold text-ink'
                           : current
                             ? 'border-gold bg-bg text-goldtext'
                             : 'border-line bg-bg text-muted'
-                      }`}
+                        }`}
                     >
                       {done ? (
                         <Check className="h-3 w-3" aria-hidden="true" />
@@ -225,9 +219,8 @@ export default function PremiumPaymentConsole({
                     </span>
                   </div>
                   <span
-                    className={`mt-1 text-[10px] font-medium ${
-                      current ? 'text-goldtext font-semibold' : done ? 'text-ink' : 'text-muted'
-                    }`}
+                    className={`mt-1 text-[10px] font-medium ${current ? 'text-goldtext font-semibold' : done ? 'text-ink' : 'text-muted'
+                      }`}
                   >
                     {st.label}
                   </span>
@@ -284,7 +277,13 @@ export default function PremiumPaymentConsole({
               <div className="rounded-xl border border-gold/50 bg-card px-3 py-2 text-left text-[11px] font-mono text-ink">
                 <span className="text-goldtext font-bold">Lipa na M-Pesa &bull; </span>
                 Enter PIN to pay <strong>{formatKES(amountKes)}</strong> to{' '}
-                <strong>DYNAMITE SIGNATURE</strong>
+                <strong>{mpesaTill.businessName || 'DYNAMITE SIGNATURE'}</strong>
+                {tillReady && (
+                  <>
+                    {' '}
+                    (Till <strong>{mpesaTill.tillNumber}</strong>)
+                  </>
+                )}
               </div>
 
               {onAbortToMethod && (
@@ -340,7 +339,9 @@ export default function PremiumPaymentConsole({
               </div>
               <div className="min-w-0">
                 <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-goldtext">
-                  Direct M-Pesa PIN Popup
+                  {tillReady
+                    ? `Direct M-Pesa STK • Till ${mpesaTill.tillNumber}`
+                    : 'Direct M-Pesa STK • Buy Goods Till'}
                 </p>
                 <p className="text-xs font-medium text-ink truncate">
                   Pushes <strong>{formatKES(amountKes)}</strong> prompt straight to your phone
@@ -349,13 +350,12 @@ export default function PremiumPaymentConsole({
             </div>
             <span className="shrink-0 inline-flex items-center gap-1 rounded-full border border-line bg-bg px-2.5 py-0.5 text-[10px] font-semibold text-ink">
               <span
-                className={`h-1.5 w-1.5 rounded-full ${
-                  gatewayStatus.mpesaStkLive
+                className={`h-1.5 w-1.5 rounded-full ${gatewayStatus.mpesaStkLive
                     ? 'bg-[#25D366]'
                     : gatewayStatus.virtualAllowed
                       ? 'bg-gold'
                       : 'bg-goldtext'
-                }`}
+                  }`}
               />
               <span>
                 {gatewayStatus.mpesaStkLive
@@ -569,11 +569,10 @@ export default function PremiumPaymentConsole({
               </label>
               <label
                 htmlFor="checkout-bank-slip"
-                className={`flex min-h-[48px] cursor-pointer items-center justify-between gap-2 rounded-xl border border-dashed px-3.5 py-2.5 text-xs transition ${
-                  bankFile
+                className={`flex min-h-[48px] cursor-pointer items-center justify-between gap-2 rounded-xl border border-dashed px-3.5 py-2.5 text-xs transition ${bankFile
                     ? 'border-gold bg-card text-ink'
                     : 'border-line bg-card text-muted hover:border-gold'
-                }`}
+                  }`}
               >
                 <span className="inline-flex items-center gap-2 min-w-0 truncate">
                   {bankFile ? (
