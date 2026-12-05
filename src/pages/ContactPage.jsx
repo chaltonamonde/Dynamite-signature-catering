@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import { SITE_CONFIG, getWhatsAppUrl } from '../config/config';
 import { submitContactInquiry } from '../services/paymentHandlers';
-import SectionHeading from '../components/SectionHeading';
+import PageHeroBanner from '../components/PageHeroBanner';
 import Reveal from '../components/Reveal';
 import FaqAccordion from '../components/FaqAccordion';
 
@@ -86,18 +86,53 @@ export default function ContactPage() {
   };
 
   return (
-    <div className="bg-bg pt-4 sm:pt-12 text-ink">
-      <section className="py-4 sm:py-10 lg:py-12">
+    <div className="bg-bg text-ink">
+      {/* Option-A Architectural Page Hero */}
+      <PageHeroBanner
+        breadcrumbLabel="Contact Concierge"
+        eyebrow="Get In Touch"
+        title="Speak With"
+        highlight="Chef Daniel’s Concierge"
+        subtitle="Planning a wedding, corporate gala, private dinner, or consultancy project in Nairobi or East Africa? Reach us directly."
+        badges={['Mon–Sun Desk', 'Same-Day Proposals', brand.regionServed]}
+        aside={
+          <div className="rounded-2xl border border-gold/35 bg-card p-5 space-y-3.5 shadow-[0_16px_38px_-18px_rgba(42,33,24,0.16)]">
+            <div className="flex items-center justify-between border-b border-line pb-2.5">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-goldtext">
+                Direct Booking &amp; RFP Desk
+              </span>
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-ink">
+                <span className="h-2 w-2 rounded-full bg-emerald-600" aria-hidden="true" />
+                Active
+              </span>
+            </div>
+            <div className="grid grid-cols-2 gap-2.5 text-xs">
+              <div className="rounded-xl border border-line bg-bg p-3">
+                <p className="text-[10px] uppercase tracking-wider text-muted">Direct Line</p>
+                <a
+                  href={`tel:${brand.phoneDisplay.replace(/\s+/g, '')}`}
+                  className="mt-1 block font-semibold text-ink hover:text-goldtext truncate"
+                >
+                  {brand.phoneDisplay}
+                </a>
+              </div>
+              <div className="rounded-xl border border-line bg-bg p-3">
+                <p className="text-[10px] uppercase tracking-wider text-muted">Consultations</p>
+                <p className="mt-1 font-semibold text-ink">Nairobi &amp; EA</p>
+              </div>
+            </div>
+            <a
+              href="#contact-message-form"
+              className="btn-outline-gold flex min-h-[42px] w-full items-center justify-center rounded-full px-4 py-2 text-xs font-semibold"
+            >
+              Write Inquiry Below &darr;
+            </a>
+          </div>
+        }
+      />
+
+      <section className="py-6 sm:py-10 lg:py-14">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <Reveal>
-            <SectionHeading
-              as="h1"
-              eyebrow="Get In Touch"
-              title="Speak With"
-              highlight="Chef Daniel’s Concierge"
-              subtitle="Planning a wedding, corporate gala, private dinner, or consultancy project in Nairobi or East Africa? Reach us directly."
-            />
-          </Reveal>
 
           {/* Mobile Quick Concierge Bar */}
           <div className="lg:hidden mt-6 mb-5 space-y-2.5">
@@ -152,7 +187,7 @@ export default function ContactPage() {
             </div>
           </div>
 
-          <div className="mt-4 lg:mt-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          <div id="contact-message-form" className="mt-2 lg:mt-4 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
             {/* Desktop Left Contact Info Column */}
             <Reveal className="hidden lg:block lg:col-span-5">
               <div className="flex h-full flex-col gap-4">
@@ -252,11 +287,13 @@ export default function ContactPage() {
 
             {/* Right Contact Form */}
             <Reveal delay={80} className="lg:col-span-7">
-              <div className="flex h-full flex-col justify-center rounded-2xl border border-line bg-card p-3.5 sm:p-7">
-                <h2 className="text-xl sm:text-2xl font-semibold text-ink">Send Us a Message</h2>
-                <p className="mt-1 text-xs sm:text-sm text-muted">
-                  Tell us about your event vision, guest count, or hospitality consultancy goals.
-                </p>
+              <div className="flex h-full flex-col rounded-2xl border border-line bg-card p-4 sm:p-7 shadow-[0_14px_34px_-18px_rgba(42,33,24,0.14)]">
+                <div>
+                  <h2 className="text-xl sm:text-2xl font-semibold text-ink">Send Us a Message</h2>
+                  <p className="mt-1 text-xs sm:text-sm text-muted">
+                    Tell us about your event vision, guest count, or hospitality consultancy goals.
+                  </p>
+                </div>
 
                 {submittedTicket ? (
                   <div className="mt-6 rounded-2xl border border-gold bg-bg p-6 text-center space-y-3">
@@ -491,7 +528,7 @@ export default function ContactPage() {
                 <iframe
                   title="Dynamite Signature Catering — Nairobi, Kenya Map"
                   src={brand.googleMapsEmbedUrl}
-                  className="h-[140px] sm:h-56 lg:h-60 w-full flex-1"
+                  className="h-[140px] sm:h-56 lg:h-[300px] w-full flex-1"
                   style={{ border: 0 }}
                   allowFullScreen=""
                   loading="lazy"

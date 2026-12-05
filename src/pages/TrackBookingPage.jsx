@@ -13,7 +13,7 @@ import { SITE_CONFIG, formatKES, getWhatsAppUrl } from '../config/config';
 import { lookupPublicBooking, lookupPublicFoodOrder } from '../services/paymentHandlers';
 import ReceiptView from '../components/ReceiptView';
 import FoodOrderTrackerCard from '../components/FoodOrderTrackerCard';
-import SectionHeading from '../components/SectionHeading';
+import PageHeroBanner from '../components/PageHeroBanner';
 
 export default function TrackBookingPage() {
   const [mode, setMode] = useState('booking'); // 'booking' | 'order'
@@ -40,7 +40,7 @@ export default function TrackBookingPage() {
         setFoundOrder(null);
         setError(
           res.error ||
-            'We could not find a food order matching that reference and phone number. Please verify both fields or message us on WhatsApp.'
+          'We could not find a food order matching that reference and phone number. Please verify both fields or message us on WhatsApp.'
         );
         return;
       }
@@ -58,7 +58,7 @@ export default function TrackBookingPage() {
       setFoundBooking(null);
       setError(
         res.error ||
-          'We could not find a booking matching that reference and email address. Please verify both fields or message us on WhatsApp.'
+        'We could not find a booking matching that reference and email address. Please verify both fields or message us on WhatsApp.'
       );
       return;
     }
@@ -85,8 +85,37 @@ export default function TrackBookingPage() {
   };
 
   return (
-    <div className="min-h-screen bg-bg py-10 sm:py-14 pb-20 text-ink">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-bg pb-20 text-ink">
+      {!foundBooking && !foundOrder && (
+        <PageHeroBanner
+          compact
+          breadcrumbLabel="Track Order & Booking"
+          eyebrow="Client Self-Service Portal"
+          title="Track Your"
+          highlight="Booking or Food Order"
+          subtitle="Check live kitchen progress for restaurant orders (DSO) or view event catering confirmations and PDF receipts (DSC)."
+          badges={['Live DSO Kitchen Status', 'Official DSC Receipts', 'Instant Balance Link']}
+          aside={
+            <div className="rounded-2xl border border-gold/35 bg-card p-5 space-y-2.5 shadow-[0_14px_34px_-18px_rgba(42,33,24,0.16)]">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-goldtext border-b border-line pb-2">
+                Quick Reference Guide
+              </p>
+              <div className="grid grid-cols-2 gap-2.5 text-xs pt-0.5">
+                <div className="rounded-xl border border-line bg-bg p-3">
+                  <span className="font-mono font-bold text-goldtext">DSO-2026</span>
+                  <p className="mt-1 text-[11px] text-muted">Restaurant food orders (verified by phone)</p>
+                </div>
+                <div className="rounded-xl border border-line bg-bg p-3">
+                  <span className="font-mono font-bold text-goldtext">DSC-2026</span>
+                  <p className="mt-1 text-[11px] text-muted">Catering bookings (verified by email)</p>
+                </div>
+              </div>
+            </div>
+          }
+        />
+      )}
+
+      <div className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 sm:pt-10 lg:px-8">
         {foundBooking ? (
           <div className="space-y-4">
             <div className="no-print flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-card px-4 py-3 text-xs">
@@ -121,7 +150,7 @@ export default function TrackBookingPage() {
             <ReceiptView booking={foundBooking} />
           </div>
         ) : foundOrder ? (
-          <div className="mx-auto max-w-2xl space-y-4">
+          <div className="mx-auto max-w-3xl space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-card px-4 py-3 text-xs">
               <span className="inline-flex items-center gap-2 text-goldtext font-semibold">
                 <ShieldCheck className="h-4 w-4" />
@@ -144,16 +173,9 @@ export default function TrackBookingPage() {
             />
           </div>
         ) : (
-          <div className="py-4 sm:py-6">
-            <SectionHeading
-              as="h1"
-              eyebrow="Client Self-Service Portal"
-              title="Track Your"
-              highlight="Booking or Food Order"
-              subtitle="Check live kitchen progress for restaurant orders (DSO) or view event catering confirmations and PDF receipts (DSC)."
-            />
-
-            <div className="mx-auto mt-8 max-w-xl rounded-2xl border border-line bg-card p-6 sm:p-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+            {/* Left Lookup Terminal */}
+            <div className="lg:col-span-7 rounded-2xl border border-line bg-card p-6 sm:p-8 shadow-[0_14px_34px_-18px_rgba(42,33,24,0.14)]">
               {/* Dual Mode Switcher */}
               <div className="mb-6 grid grid-cols-2 gap-1.5 rounded-xl border border-line bg-bg p-1">
                 <button
@@ -162,11 +184,10 @@ export default function TrackBookingPage() {
                     setMode('order');
                     setError('');
                   }}
-                  className={`min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold transition ${
-                    mode === 'order'
-                      ? 'bg-gold text-ink'
-                      : 'text-muted hover:text-ink'
-                  }`}
+                  className={`min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold transition ${mode === 'order'
+                    ? 'bg-gold text-ink'
+                    : 'text-muted hover:text-ink'
+                    }`}
                 >
                   <UtensilsCrossed className="h-3.5 w-3.5" />
                   <span>Food Order (DSO)</span>
@@ -177,11 +198,10 @@ export default function TrackBookingPage() {
                     setMode('booking');
                     setError('');
                   }}
-                  className={`min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold transition ${
-                    mode === 'booking'
-                      ? 'bg-gold text-ink'
-                      : 'text-muted hover:text-ink'
-                  }`}
+                  className={`min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold transition ${mode === 'booking'
+                    ? 'bg-gold text-ink'
+                    : 'text-muted hover:text-ink'
+                    }`}
                 >
                   <CalendarCheck2 className="h-3.5 w-3.5" />
                   <span>Event Booking (DSC)</span>
@@ -305,6 +325,43 @@ export default function TrackBookingPage() {
                 </div>
               </div>
             </div>
+
+            {/* Right Architectural Concierge Assurance Panel */}
+            <aside className="lg:col-span-5 flex flex-col justify-between rounded-2xl border border-line bg-card p-6 sm:p-7 space-y-5 shadow-[0_14px_34px_-18px_rgba(42,33,24,0.12)]">
+              <div className="space-y-4">
+                <div className="flex items-center justify-between border-b border-line pb-3">
+                  <h2 className="text-lg font-semibold text-ink">What This Portal Shows</h2>
+                  <ShieldCheck className="h-4 w-4 text-goldtext" />
+                </div>
+
+                <div className="rounded-xl border border-line bg-bg p-4 space-y-1.5">
+                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-goldtext">
+                    01 &bull; Food Orders (DSO)
+                  </p>
+                  <p className="text-xs leading-relaxed text-muted">
+                    Real-time kitchen prep updates, courier rider dispatch status, itemized dishes,
+                    and instant one-tap WhatsApp coordination with Chef Daniel’s kitchen.
+                  </p>
+                </div>
+
+                <div className="rounded-xl border border-line bg-bg p-4 space-y-1.5">
+                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-goldtext">
+                    02 &bull; Catering Bookings (DSC)
+                  </p>
+                  <p className="text-xs leading-relaxed text-muted">
+                    Official printable &amp; PDF receipt, verified deposit &amp; balance breakdown,
+                    assigned event date lock, and direct WhatsApp balance settlement link.
+                  </p>
+                </div>
+              </div>
+
+              <div className="border-t border-line pt-4 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span className="text-muted">Lost your reference code?</span>
+                <Link to="/contact" className="font-semibold text-goldtext hover:underline">
+                  Contact Concierge Desk &rarr;
+                </Link>
+              </div>
+            </aside>
           </div>
         )}
       </div>

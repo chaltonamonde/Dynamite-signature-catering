@@ -105,8 +105,8 @@ const HOME_HERO_CSS = `
   100% { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 @keyframes homeHeroArchReveal {
-  0% { opacity: 0.15; clip-path: inset(100% 0 0 0 round 126px 126px 18px 18px); transform: translate3d(0, 18px, 0); }
-  100% { opacity: 1; clip-path: inset(0 0 0 0 round 126px 126px 18px 18px); transform: translate3d(0, 0, 0); }
+  0% { opacity: 0.15; clip-path: inset(100% 0 0 0 round 999px 999px 22px 22px); transform: translate3d(0, 18px, 0); }
+  100% { opacity: 1; clip-path: inset(0 0 0 0 round 999px 999px 22px 22px); transform: translate3d(0, 0, 0); }
 }
 @keyframes homeHeroArchZoom {
   0% { transform: scale(1); }
@@ -135,7 +135,7 @@ const HOME_HERO_CSS = `
 .home-hero-curtain-line { transform-origin: center; animation: homeHeroCurtainLine 1.3s cubic-bezier(0.2, 0.7, 0.2, 1) forwards; }
 .home-hero-reveal { opacity: 0; animation: homeHeroFadeReveal 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) var(--reveal-delay, 0s) forwards; }
 .home-hero-rise { opacity: 0; animation: homeHeroMaskRise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) var(--reveal-delay, 0s) forwards; }
-.home-hero-arch-reveal { opacity: 0.15; clip-path: inset(100% 0 0 0 round 126px 126px 18px 18px); animation: homeHeroArchReveal 0.95s cubic-bezier(0.2, 0.7, 0.2, 1) var(--reveal-delay, 0.45s) forwards; }
+.home-hero-arch-reveal { opacity: 0.15; clip-path: inset(100% 0 0 0 round 999px 999px 22px 22px); animation: homeHeroArchReveal 0.95s cubic-bezier(0.2, 0.7, 0.2, 1) var(--reveal-delay, 0.45s) forwards; }
 .home-hero-arch-zoom { animation: homeHeroArchZoom 6.5s ease-out forwards; will-change: transform; }
 .home-hero-seal-spin { animation: homeHeroSealSpin 20s linear infinite; transform-origin: center; }
 .home-hero-shimmer::after {
@@ -317,9 +317,9 @@ export default function HomePage() {
       )}
 
       {/* =====================================================================
-          1. EDITORIAL CREAM & GOLD HERO (NEW UI INTERFACE ON TOP OF PAGE)
+          1. EDITORIAL CREAM & GOLD HERO (BALANCED MAX-W-7XL ARCHITECTURE)
          ===================================================================== */}
-      <section className="relative isolate flex flex-col justify-between overflow-hidden bg-[#FAF5EC] text-[#2A2118] pt-4 sm:pt-7">
+      <section className="relative isolate flex flex-col justify-between overflow-hidden bg-[#FAF5EC] text-[#2A2118] pt-4 sm:pt-7 lg:min-h-[calc(100dvh-76px)]">
         {/* Background Photo + Cream Wash + Bokeh + Gradient Fallback */}
         <div
           aria-hidden="true"
@@ -340,7 +340,7 @@ export default function HomePage() {
             className="absolute inset-0"
             style={{
               background:
-                'linear-gradient(180deg, rgba(250, 245, 236, 0.30) 0%, rgba(250, 245, 236, 0.62) 48%, rgba(250, 245, 236, 0.82) 100%)',
+                'linear-gradient(180deg, rgba(250, 245, 236, 0.34) 0%, rgba(250, 245, 236, 0.68) 52%, rgba(250, 245, 236, 0.92) 100%)',
             }}
           />
           {BOKEH_DOTS.map((dot) => (
@@ -362,10 +362,10 @@ export default function HomePage() {
           ))}
         </div>
 
-        {/* Thin 0.5px Rounded Gold Frame + Floating Gold Dust Particles */}
+        {/* Thin 0.5px Rounded Gold Frame (Clipped Strictly Above Marquee) + Gold Dust */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-2 sm:inset-3 z-[2] rounded-[20px] border-[0.5px] border-[#D4A63A]/60 overflow-hidden"
+          className="pointer-events-none absolute inset-x-2 top-2 bottom-[48px] sm:inset-x-3 sm:top-3 sm:bottom-[52px] z-[2] rounded-[20px] border-[0.5px] border-[#D4A63A]/55 overflow-hidden"
         >
           {DUST_PARTICLES.map((p) => (
             <span
@@ -383,13 +383,14 @@ export default function HomePage() {
           ))}
         </div>
 
-        {/* Hero Main Content: Mobile 1-Col / Desktop 1024px+ 2-Col */}
-        <div className="relative z-10 mx-auto w-full max-w-[1200px] px-4 pt-2 pb-5 sm:px-6 lg:px-8 lg:py-8 lg:grid lg:grid-cols-12 lg:items-center lg:gap-12">
-          {/* Left Column: Headline, Reserve Your Date Card, Order Food Link */}
-          <div className="lg:col-span-6">
-            <div className="relative pl-6 sm:pl-7">
+        {/* Hero Main Content: Mobile 1-Col / Desktop max-w-7xl Straight Architectural Split */}
+        <div className="relative z-10 mx-auto w-full max-w-7xl flex-1 px-4 pt-2 pb-6 sm:px-6 lg:px-8 lg:py-10 lg:grid lg:grid-cols-12 lg:items-center lg:gap-10 xl:gap-14">
+          {/* Left Column: Aligned Headline, Subtitle, Reserve Your Date Card, Order Link */}
+          <div className="lg:col-span-7">
+            <div className="relative pl-6 sm:pl-7 lg:pl-0">
+              {/* Mobile vertical rotated spine */}
               <span
-                className="home-hero-reveal pointer-events-none select-none absolute left-0 top-1 text-[9px] font-semibold uppercase tracking-[0.22em] text-[#8A6A1F]"
+                className="home-hero-reveal lg:hidden pointer-events-none select-none absolute left-0 top-1 text-[9px] font-semibold uppercase tracking-[0.22em] text-[#8A6A1F]"
                 style={{
                   '--reveal-delay': '0.35s',
                   writingMode: 'vertical-rl',
@@ -399,7 +400,18 @@ export default function HomePage() {
                 NAIROBI&apos;S LUXURY HOUSE
               </span>
 
-              <h1 className="font-display text-[clamp(28px,8.2vw,36px)] sm:text-[40px] lg:text-[52px] font-semibold leading-[1.08] tracking-[-0.02em] text-[#2A2118]">
+              {/* Desktop flush horizontal eyebrow rail */}
+              <div
+                className="home-hero-reveal hidden lg:inline-flex items-center gap-2.5 mb-3"
+                style={{ '--reveal-delay': '0.25s' }}
+              >
+                <span className="h-px w-6 bg-[#D4A63A]" aria-hidden="true" />
+                <span className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[#8A6A1F]">
+                  NAIROBI&apos;S LUXURY HOUSE
+                </span>
+              </div>
+
+              <h1 className="font-display text-[clamp(28px,8.2vw,36px)] sm:text-[40px] lg:text-[52px] xl:text-[58px] font-semibold leading-[1.06] tracking-[-0.02em] text-[#2A2118]">
                 <span className="block overflow-hidden pb-0.5">
                   <span className="home-hero-rise block" style={{ '--reveal-delay': '0.35s' }}>
                     Exceptional Food.
@@ -419,6 +431,14 @@ export default function HomePage() {
                   </span>
                 </span>
               </h1>
+
+              <p
+                className="home-hero-reveal hidden lg:block mt-3.5 max-w-lg text-sm xl:text-[15px] leading-relaxed text-[#4A3D2C]"
+                style={{ '--reveal-delay': '0.82s' }}
+              >
+                Bespoke corporate dining, luxury weddings, live-fire BBQ &amp; private chefs curated
+                across Nairobi and East Africa.
+              </p>
             </div>
 
             {/* Mobile Arch Window & Seal */}
@@ -426,11 +446,11 @@ export default function HomePage() {
               <HeroArchShowcase archIdx={archIdx} onWatchLive={handleWatchLive} />
             </div>
 
-            {/* Reserve Your Date Conversion Card */}
+            {/* Reserve Your Date Conversion Card (Aligned Flush on Desktop) */}
             <form
               onSubmit={handleHeroBookNow}
               noValidate
-              className="home-hero-reveal mt-1 lg:mt-6 rounded-2xl border border-[#D4A63A]/80 bg-[rgba(255,255,255,0.85)] p-3.5 sm:p-5 backdrop-blur-md shadow-[0_14px_34px_-14px_rgba(42,33,24,0.16)]"
+              className="home-hero-reveal mt-1 lg:mt-6 lg:max-w-[540px] rounded-2xl border border-[#D4A63A]/80 bg-[rgba(255,255,255,0.88)] p-3.5 sm:p-5 backdrop-blur-md shadow-[0_14px_34px_-14px_rgba(42,33,24,0.16)]"
               style={{ '--reveal-delay': '0.9s' }}
             >
               <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#8A6A1F]">
@@ -539,15 +559,15 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* Right Column on Desktop: Larger Arch + Seal */}
-          <div className="hidden lg:flex lg:col-span-6 lg:justify-center lg:items-center">
+          {/* Right Column on Desktop: Balanced Arch Dome + Seal Aligned to Right Rail */}
+          <div className="hidden lg:flex lg:col-span-5 lg:justify-end lg:items-center">
             <HeroArchShowcase archIdx={archIdx} onWatchLive={handleWatchLive} desktop />
           </div>
         </div>
 
         {/* Hero Bottom Scrolling Marquee Ribbon */}
         <div
-          className="home-hero-reveal relative z-10 border-t border-b border-[#D4A63A]/55 bg-[rgba(255,255,255,0.72)] backdrop-blur-sm overflow-hidden py-2"
+          className="home-hero-reveal relative z-10 border-t border-b border-[#E6D9BC] bg-[#FAF5EC]/95 backdrop-blur-sm overflow-hidden py-2.5"
           style={{ '--reveal-delay': '1.15s' }}
         >
           <div className="home-hero-marquee items-center">
@@ -575,13 +595,13 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Floating WhatsApp Concierge Circle */}
+      {/* Floating WhatsApp Concierge Circle (Lifted Clear Above Marquee) */}
       <a
         href={whatsappHref}
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Chat with Dynamite Signature Catering on WhatsApp"
-        className="fixed bottom-5 right-4 sm:bottom-6 sm:right-6 z-40 flex h-[46px] w-[46px] items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg transition hover:scale-105"
+        className="fixed bottom-14 right-4 sm:bottom-16 sm:right-6 z-40 flex h-[46px] w-[46px] items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg transition hover:scale-105"
       >
         <span
           aria-hidden="true"
@@ -591,9 +611,9 @@ export default function HomePage() {
       </a>
 
       {/* =====================================================================
-          2. OUR CULINARY HOUSE
+          2. OUR CULINARY HOUSE (SOFT CREAM-TO-WHITE TRANSITION SEAM)
          ===================================================================== */}
-      <section className="relative bg-card border-b border-line py-6 sm:py-14 md:py-20">
+      <section className="relative bg-gradient-to-b from-[#FAF5EC]/55 via-card to-card border-b border-line py-8 sm:py-16 md:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-8 lg:gap-12 items-center">
             <div className="lg:col-span-5 relative">
@@ -1187,15 +1207,20 @@ function HeroArchShowcase({ archIdx, onWatchLive, desktop = false }) {
 
   return (
     <div
-      className={`relative ml-auto ${
-        desktop ? 'mr-auto w-[360px] h-[420px]' : 'w-[252px] h-[240px] mr-1'
+      className={`relative ${
+        desktop
+          ? 'w-[360px] xl:w-[400px] aspect-[4/4.5] mx-auto lg:ml-auto lg:mr-3'
+          : 'ml-auto w-[252px] h-[240px] mr-1'
       }`}
     >
+      {/* Symmetric Hairline Halo on Desktop (Zero Diagonal Skew) */}
       <div
         aria-hidden="true"
-        className="home-hero-reveal pointer-events-none absolute inset-0 border border-[#D4A63A] -translate-x-[10px] -translate-y-[10px]"
+        className={`home-hero-reveal pointer-events-none absolute border border-[#D4A63A]/85 ${
+          desktop ? '-inset-2.5' : 'inset-0 -translate-x-[8px] -translate-y-[8px]'
+        }`}
         style={{
-          borderRadius: '126px 126px 18px 18px',
+          borderRadius: '999px 999px 22px 22px',
           '--reveal-delay': '0.45s',
         }}
       />
@@ -1203,7 +1228,7 @@ function HeroArchShowcase({ archIdx, onWatchLive, desktop = false }) {
       <div
         className="home-hero-arch-reveal relative h-full w-full overflow-hidden border border-[#D4A63A] bg-[#FAF5EC]"
         style={{
-          borderRadius: '126px 126px 18px 18px',
+          borderRadius: '999px 999px 22px 22px',
           boxShadow: '0 20px 44px -14px rgba(212, 166, 58, 0.36)',
           '--reveal-delay': '0.45s',
         }}

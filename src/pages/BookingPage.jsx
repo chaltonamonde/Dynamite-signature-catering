@@ -29,8 +29,8 @@ import { calculateBookingTotals, useBooking } from '../context/bookingHelpers';
 import { useCatalog } from '../context/catalogHelpers';
 import { createServerBooking } from '../services/paymentHandlers';
 import DatePickerCalendar from '../components/DatePickerCalendar';
+import PageHeroBanner from '../components/PageHeroBanner';
 import ReceiptView from '../components/ReceiptView';
-import SectionHeading from '../components/SectionHeading';
 import SafeImage from '../components/SafeImage';
 
 const STEPS = [
@@ -209,20 +209,47 @@ export default function BookingPage() {
   const progressPercent = ((step - 1) / (STEPS.length - 1)) * 100;
 
   return (
-    <div className="min-h-screen bg-bg pt-4 sm:pt-12 pb-24 sm:pb-16 text-ink">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="py-3 sm:py-6">
-          <SectionHeading
-            as="h1"
-            eyebrow="Instant Reservation & Estimate"
-            title="Book Your"
-            highlight="Culinary Experience"
-            subtitle="Pick your services, choose your date and guest count, and view live KES pricing instantly."
-          />
-        </div>
+    <div className="min-h-screen bg-bg pb-24 sm:pb-16 text-ink">
+      {/* Option-A Architectural Page Hero — aligned 8+4 with Wizard & Summary below */}
+      <PageHeroBanner
+        compact
+        breadcrumbLabel="Book an Event"
+        eyebrow="Instant Reservation & Estimate"
+        title="Book Your"
+        highlight="Culinary Experience"
+        subtitle="Pick your services, choose your date and guest count, customize menu stations, and preview transparent live KES pricing instantly."
+        badges={['Live KES Calculator', '50% Deposit Option', 'Instant PDF & Trackable Code']}
+        leftColClass="lg:col-span-8"
+        rightColClass="lg:col-span-4"
+        aside={
+          <div className="rounded-2xl border border-gold/35 bg-card p-5 space-y-3 shadow-[0_14px_34px_-18px_rgba(42,33,24,0.16)]">
+            <div className="flex items-center justify-between border-b border-line pb-2.5">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-goldtext">
+                Booking Wizard Progress
+              </span>
+              <span className="rounded-full border border-gold bg-bg px-2.5 py-0.5 font-mono text-[11px] font-bold text-goldtext">
+                Step {step} / {STEPS.length}
+              </span>
+            </div>
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="text-xs text-muted">Current Estimate</span>
+              <span className="text-xl font-bold text-ink tabular-nums">
+                {formatKES(totals.totalAmount)}
+              </span>
+            </div>
+            <div className="flex items-center justify-between text-[11px] text-muted border-t border-line pt-2.5">
+              <span>50% Deposit Lock</span>
+              <span className="font-semibold text-goldtext tabular-nums">
+                {formatKES(totals.depositAmount)}
+              </span>
+            </div>
+          </div>
+        }
+      />
 
-        {/* Multi-Step Progress Bar */}
-        <div className="mx-auto max-w-4xl mb-6 sm:mb-7">
+      <div className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 sm:pt-8 lg:px-8">
+        {/* Multi-Step Architectural Progress Bar (aligned full-width to max-w-7xl grid) */}
+        <div className="mb-6 sm:mb-7 rounded-2xl border border-line bg-card px-4 py-4 sm:px-6 sm:py-5 shadow-[0_10px_28px_-18px_rgba(42,33,24,0.12)]">
           <div className="relative">
             <div className="h-1.5 w-full rounded-full bg-line overflow-hidden">
               <div
@@ -231,7 +258,7 @@ export default function BookingPage() {
               />
             </div>
 
-            <div className="mt-3 sm:mt-4 grid grid-cols-4 gap-1.5 sm:gap-2">
+            <div className="mt-3.5 sm:mt-4 grid grid-cols-4 gap-2 sm:gap-4">
               {STEPS.map((item) => {
                 const isDone = step > item.id;
                 const isActive = step === item.id;
@@ -250,7 +277,7 @@ export default function BookingPage() {
                         isDone
                           ? 'border-gold bg-gold text-ink'
                           : isActive
-                            ? 'border-gold bg-card text-goldtext'
+                            ? 'border-gold bg-bg text-goldtext ring-2 ring-gold/25'
                             : 'border-line bg-card text-muted'
                       }`}
                     >
@@ -337,7 +364,7 @@ export default function BookingPage() {
         {/* Main Content Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Left Wizard Form */}
-          <div className="lg:col-span-8 rounded-2xl border border-line bg-card p-4 sm:p-6">
+          <div className="lg:col-span-8 rounded-2xl border border-line bg-card p-4 sm:p-7 shadow-[0_14px_34px_-18px_rgba(42,33,24,0.14)]">
             {error && (
               <div
                 role="alert"
@@ -379,12 +406,12 @@ export default function BookingPage() {
                             : 'border-line bg-card hover:border-gold/70'
                         }`}
                       >
-                        <div className="relative h-[76px] sm:h-24 w-full overflow-hidden bg-bg">
+                        <div className="relative h-[76px] sm:h-28 w-full overflow-hidden bg-bg">
                           <SafeImage
                             src={service.image}
                             alt={service.name}
                             loading="lazy"
-                            className="h-full w-full object-cover"
+                            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
                           />
                           <span
                             className={`flex absolute right-2 top-2 sm:right-2.5 sm:top-2.5 h-6 w-6 items-center justify-center rounded-full border transition ${
@@ -1004,7 +1031,7 @@ export default function BookingPage() {
           </div>
 
           {/* Right Sticky Live Estimate Sidebar */}
-          <aside className="hidden lg:block lg:col-span-4 lg:sticky lg:top-24 rounded-2xl border border-line bg-card p-5 space-y-4">
+          <aside className="hidden lg:block lg:col-span-4 lg:sticky lg:top-24 rounded-2xl border border-line bg-card p-5 space-y-4 shadow-[0_14px_34px_-18px_rgba(42,33,24,0.14)]">
             <div className="flex items-center justify-between border-b border-line pb-3">
               <div className="flex items-center gap-2">
                 <UtensilsCrossed className="h-4 w-4 text-goldtext" />

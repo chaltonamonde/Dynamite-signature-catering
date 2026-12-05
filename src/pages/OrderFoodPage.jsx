@@ -24,6 +24,7 @@ import {
 import { formatKES } from '../config/config';
 import { useCart } from '../context/cartHelpers';
 import { useCatalog } from '../context/catalogHelpers';
+import PageHeroBanner from '../components/PageHeroBanner';
 import SafeImage from '../components/SafeImage';
 
 const DIETARY_FILTERS = ['All', 'Halal', 'Vegetarian', 'Gluten-Free'];
@@ -320,98 +321,107 @@ export default function OrderFoodPage() {
   }, [dynamicCategories, filteredDishes]);
 
   return (
-    <div className="min-h-screen bg-bg pt-6 sm:pt-8 pb-28 sm:pb-24 text-ink">
+    <div className="min-h-screen bg-bg pb-28 sm:pb-24 text-ink">
       {/* =====================================================================
-          1. CORPORATE CATERING MENU HEADER & FULFILLMENT BAR
+          1. OPTION-A EDITORIAL ARCHITECTURAL MENU HEADER & FULFILLMENT CONSOLE
          ===================================================================== */}
-      <section className="border-b border-line pb-5 pt-1 sm:pb-10 sm:pt-2">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 sm:gap-6">
-            <div className="max-w-2xl">
-              <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-line bg-card px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-goldtext">
-                <span className="h-2 w-2 rounded-full bg-gold" />
-                <span>Kitchen Open Now</span>
-                <span className="text-line">&bull;</span>
-                <span className="text-muted">{RESTAURANT_CONFIG.kitchenHours}</span>
-              </div>
+      <PageHeroBanner
+        compact
+        breadcrumbLabel="Order Food"
+        eyebrow={`Kitchen Open Now • ${RESTAURANT_CONFIG.kitchenHours}`}
+        title="Order Fresh From"
+        highlight="Chef Daniel’s Kitchen"
+        subtitle={`Five-star plates, open-flame steaks, executive brunch, and gourmet platters cooked to order across Nairobi — with FREE delivery on orders over ${formatKES(RESTAURANT_CONFIG.freeDeliveryThreshold)}.`}
+        badges={[
+          'Cooked Fresh to Order',
+          `Free Delivery Over ${formatKES(RESTAURANT_CONFIG.freeDeliveryThreshold)}`,
+          'M-Pesa STK & Till',
+        ]}
+        aside={
+          <div className="w-full rounded-2xl border border-gold/35 bg-card p-4 sm:p-5 space-y-3 shadow-[0_16px_38px_-18px_rgba(42,33,24,0.16)]">
+            <div className="flex items-center justify-between gap-2 border-b border-line pb-2.5">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-goldtext">
+                Delivery &amp; Pickup Desk
+              </span>
+              <span className="text-[11px] font-medium text-muted">
+                {fulfillmentType === 'delivery' ? 'Doorstep Courier' : 'Central Kitchen'}
+              </span>
+            </div>
 
-              <h1 className="mt-3 sm:mt-4 text-[28px] sm:text-4xl lg:text-5xl font-semibold tracking-tight text-ink leading-[1.1]">
-                Order Fresh From{' '}
-                <span className="text-goldtext italic">Chef Daniel&rsquo;s Kitchen</span>
-              </h1>
-              <p className="mt-2 sm:mt-3 text-sm sm:text-sm lg:text-base text-muted leading-relaxed line-clamp-2 sm:line-clamp-none">
-                Five-star plates, open-flame steaks, executive brunch, and gourmet platters cooked
-                to order and delivered piping hot across Nairobi — with{' '}
-                <span className="text-goldtext font-semibold">
-                  FREE delivery on orders over {formatKES(RESTAURANT_CONFIG.freeDeliveryThreshold)}
-                </span>
-                .
+            <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-bg p-1 border border-line">
+              <button
+                type="button"
+                onClick={() => setFulfillmentType('delivery')}
+                className={`min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold transition ${
+                  fulfillmentType === 'delivery'
+                    ? 'bg-gold text-ink'
+                    : 'text-muted hover:text-ink'
+                }`}
+              >
+                <Truck className="h-3.5 w-3.5" />
+                <span>Delivery</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setFulfillmentType('pickup')}
+                className={`min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold transition ${
+                  fulfillmentType === 'pickup'
+                    ? 'bg-gold text-ink'
+                    : 'text-muted hover:text-ink'
+                }`}
+              >
+                <Store className="h-3.5 w-3.5" />
+                <span>Self Pickup</span>
+              </button>
+            </div>
+
+            {fulfillmentType === 'delivery' ? (
+              <select
+                aria-label="Select Nairobi delivery zone"
+                value={deliveryZoneId}
+                onChange={(e) => setDeliveryZoneId(e.target.value)}
+                className="min-h-[44px] w-full rounded-xl border border-line bg-bg px-3.5 py-2 text-xs text-ink focus:border-gold focus:outline-none"
+              >
+                {DELIVERY_ZONES.map((zone) => (
+                  <option key={zone.id} value={zone.id}>
+                    {zone.shortLabel} &bull; {formatKES(zone.fee)} ({zone.eta})
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <p className="flex min-h-[44px] items-center justify-between rounded-xl border border-line bg-bg px-3.5 py-2 text-xs text-ink">
+                <span>Nairobi Central Kitchen</span>
+                <span className="font-semibold text-goldtext">FREE &bull; 25–35 min</span>
               </p>
-            </div>
+            )}
 
-            {/* Express Delivery / Pickup Control Card */}
-            <div className="w-full lg:w-[370px] shrink-0 rounded-2xl border border-line bg-card p-3 sm:p-4 space-y-2.5 sm:space-y-3">
-              <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-bg p-1 border border-line">
-                <button
-                  type="button"
-                  onClick={() => setFulfillmentType('delivery')}
-                  className={`min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold transition ${
-                    fulfillmentType === 'delivery'
-                      ? 'bg-gold text-ink'
-                      : 'text-muted hover:text-ink'
-                  }`}
-                >
-                  <Truck className="h-3.5 w-3.5" />
-                  <span>Delivery</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setFulfillmentType('pickup')}
-                  className={`min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold transition ${
-                    fulfillmentType === 'pickup'
-                      ? 'bg-gold text-ink'
-                      : 'text-muted hover:text-ink'
-                  }`}
-                >
-                  <Store className="h-3.5 w-3.5" />
-                  <span>Self Pickup</span>
-                </button>
-              </div>
-
-              {fulfillmentType === 'delivery' ? (
-                <select
-                  aria-label="Select Nairobi delivery zone"
-                  value={deliveryZoneId}
-                  onChange={(e) => setDeliveryZoneId(e.target.value)}
-                  className="min-h-[44px] w-full rounded-xl border border-line bg-bg px-3 py-2 text-xs text-ink focus:border-gold focus:outline-none"
-                >
-                  {DELIVERY_ZONES.map((zone) => (
-                    <option key={zone.id} value={zone.id}>
-                      {zone.shortLabel} &bull; {formatKES(zone.fee)} ({zone.eta})
-                    </option>
-                  ))}
-                </select>
-              ) : (
-                <p className="flex min-h-[44px] items-center justify-between rounded-xl border border-line bg-bg px-3 py-2 text-xs text-ink">
-                  <span>Nairobi Central Kitchen</span>
-                  <span className="font-semibold text-goldtext">FREE &bull; 25–35 min</span>
-                </p>
-              )}
-            </div>
+            {totals.totalItemCount > 0 && (
+              <button
+                type="button"
+                onClick={openDrawer}
+                className="flex w-full min-h-[42px] items-center justify-between rounded-xl border border-gold/40 bg-[#FAF5EC] px-3.5 py-2 text-xs font-semibold text-ink hover:border-gold transition"
+              >
+                <span className="inline-flex items-center gap-2">
+                  <ShoppingBag className="h-3.5 w-3.5 text-goldtext" />
+                  <span>{totals.totalItemCount} items in order bag</span>
+                </span>
+                <span className="text-goldtext tabular-nums">{formatKES(totals.totalAmount)} &rarr;</span>
+              </button>
+            )}
           </div>
-        </div>
-      </section>
+        }
+      />
 
       {/* =====================================================================
           2. STICKY CATEGORY TABS, DIETARY FILTERS & LIVE SEARCH
          ===================================================================== */}
-      <div className="sticky top-[68px] z-30 border-b border-line bg-card/95 backdrop-blur-md">
+      <div className="sticky top-[69px] z-30 border-b border-line bg-card/95 backdrop-blur-md">
         <div className="mx-auto max-w-7xl px-4 py-3 sm:px-6 lg:px-8 space-y-2.5">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 lg:gap-4">
             <div
               role="tablist"
               aria-label="Restaurant menu categories"
-              className="flex overflow-x-auto no-scrollbar -mx-4 px-4 gap-2 md:mx-0 md:px-0"
+              className="flex overflow-x-auto no-scrollbar -mx-4 px-4 gap-2 lg:mx-0 lg:px-0 lg:flex-wrap"
             >
               {dynamicCategories.map((category) => {
                 const active = selectedCategory === category;
@@ -422,7 +432,7 @@ export default function OrderFoodPage() {
                     role="tab"
                     aria-selected={active}
                     onClick={() => setSelectedCategory(category)}
-                    className={`shrink-0 min-h-[44px] inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium transition ${
+                    className={`shrink-0 min-h-[42px] inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium transition ${
                       active
                         ? 'bg-gold text-ink font-semibold'
                         : 'border border-line bg-bg text-muted hover:border-gold hover:text-ink'
@@ -430,7 +440,7 @@ export default function OrderFoodPage() {
                   >
                     <span>{category}</span>
                     <span
-                      className={`rounded-full px-1.5 py-0.5 text-[10px] ${
+                      className={`rounded-full px-1.5 py-0.5 text-[10px] tabular-nums ${
                         active ? 'bg-ink/10 text-ink' : 'bg-card text-muted'
                       }`}
                     >
@@ -441,45 +451,52 @@ export default function OrderFoodPage() {
               })}
             </div>
 
-            <div className="flex items-center gap-2">
-              <div className="relative flex-1 md:w-56">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
-                <input
-                  id="menu-dish-search"
-                  type="search"
-                  aria-label="Search menu dishes"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search dishes..."
-                  className="min-h-[44px] w-full rounded-full border border-line bg-bg py-2 pl-9 pr-3 text-xs text-ink placeholder:text-muted/60 focus:border-gold focus:outline-none"
-                />
-              </div>
-
-              <div className="hidden sm:flex items-center gap-1">
-                {DIETARY_FILTERS.map((tag) => (
-                  <button
-                    key={tag}
-                    type="button"
-                    onClick={() => setSelectedDietary(tag)}
-                    className={`min-h-[40px] rounded-full px-3 py-1.5 text-[11px] font-medium transition ${
-                      selectedDietary === tag
-                        ? 'border border-gold bg-bg text-goldtext font-semibold'
-                        : 'border border-line bg-card text-muted hover:text-ink'
-                    }`}
-                  >
-                    {tag}
-                  </button>
-                ))}
-              </div>
+            <div className="relative w-full lg:w-64 shrink-0">
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+              <input
+                id="menu-dish-search"
+                type="search"
+                aria-label="Search menu dishes"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search steaks, bowls, platters..."
+                className="min-h-[42px] w-full rounded-full border border-line bg-bg py-2 pl-10 pr-3.5 text-xs text-ink placeholder:text-muted/60 focus:border-gold focus:outline-none"
+              />
             </div>
+          </div>
+
+          <div className="hidden sm:flex items-center justify-between gap-4 border-t border-line/70 pt-2.5">
+            <div className="flex items-center gap-2">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted mr-1">
+                Dietary:
+              </span>
+              {DIETARY_FILTERS.map((tag) => (
+                <button
+                  key={tag}
+                  type="button"
+                  onClick={() => setSelectedDietary(tag)}
+                  className={`min-h-[34px] rounded-full px-3.5 py-1 text-[11px] font-medium transition ${
+                    selectedDietary === tag
+                      ? 'border border-gold bg-bg text-goldtext font-semibold'
+                      : 'border border-line bg-card text-muted hover:border-gold/60 hover:text-ink'
+                  }`}
+                >
+                  {tag}
+                </button>
+              ))}
+            </div>
+
+            <p className="text-xs text-muted">
+              Showing <span className="font-semibold text-ink tabular-nums">{filteredDishes.length}</span> crafted dishes
+            </p>
           </div>
         </div>
       </div>
 
       {/* =====================================================================
-          3. CORPORATE CATERING MENU — GROUPED BY CATEGORY WITH CLEAN ROWS
+          3. CORPORATE CATERING MENU — GROUPED BY CATEGORY WITH CLEAN CARDS
          ===================================================================== */}
-      <section className="mx-auto max-w-7xl px-4 pt-5 sm:px-6 sm:pt-10 lg:px-8">
+      <section className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 sm:pt-10 lg:px-8">
         {groupedDishes.length === 0 ? (
           <div className="rounded-2xl border border-line bg-card p-10 text-center">
             <UtensilsCrossed className="mx-auto h-8 w-8 text-goldtext" />
@@ -500,7 +517,7 @@ export default function OrderFoodPage() {
             </button>
           </div>
         ) : (
-          <div className="space-y-6 sm:space-y-12">
+          <div className="space-y-8 sm:space-y-12">
             {(() => {
               let runningIndex = 0;
               return groupedDishes.map(([categoryName, items]) => {
@@ -512,24 +529,29 @@ export default function OrderFoodPage() {
                 return (
                   <div key={categoryName} className={hideGroupOnMobile ? 'hidden sm:block' : 'block'}>
                     {/* Category Heading + Short Divider + Request a Quote */}
-                    <div className="flex items-end justify-between gap-3 pb-2.5 sm:pb-4 border-b border-line">
+                    <div className="flex items-end justify-between gap-3 pb-3 sm:pb-4 border-b border-line">
                       <div>
-                        <h2 className="text-[22px] sm:text-3xl font-semibold text-ink">
-                          {categoryName}
-                        </h2>
+                        <div className="flex items-center gap-2">
+                          <h2 className="text-[22px] sm:text-3xl font-semibold text-ink">
+                            {categoryName}
+                          </h2>
+                          <span className="hidden sm:inline-flex rounded-full border border-line bg-card px-2.5 py-0.5 text-[11px] font-semibold text-goldtext tabular-nums">
+                            {items.length}
+                          </span>
+                        </div>
                         <div className="mt-1.5 sm:mt-2 h-0.5 w-12 bg-gold" />
                       </div>
                       <Link
                         to="/booking"
-                        className="btn-outline-gold shrink-0 inline-flex min-h-[40px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium"
+                        className="btn-outline-gold shrink-0 inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-medium"
                       >
-                        <span>Request a Quote</span>
+                        <span>Request Group Quote</span>
                         <ArrowRight className="h-3.5 w-3.5" />
                       </Link>
                     </div>
 
-                    {/* Clean Corporate Rows / Compact Cards */}
-                    <div className="mt-3 sm:mt-5 grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-4">
+                    {/* Clean Corporate Rows / Architectural Cards */}
+                    <div className="mt-3.5 sm:mt-5 grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-5">
                       {items.map((dish, itemIdx) => {
                         const globalIdx = groupStartIdx + itemIdx;
                         const hideDishOnMobile =
@@ -538,22 +560,22 @@ export default function OrderFoodPage() {
                         return (
                           <article
                             key={dish.id}
-                            className={`flex flex-col justify-between rounded-xl border border-line bg-card p-3 sm:p-4 transition hover:border-gold ${
+                            className={`group flex flex-col justify-between rounded-2xl border border-line bg-card p-3 sm:p-4 lg:p-5 transition duration-200 hover:border-gold hover:shadow-[0_14px_34px_-18px_rgba(42,33,24,0.16)] ${
                               hideDishOnMobile ? 'hidden sm:flex' : 'flex'
                             }`}
                           >
-                            <div className="flex items-center sm:items-start gap-3">
+                            <div className="flex items-center sm:items-start gap-3 sm:gap-4">
                               <button
                                 type="button"
                                 onClick={() => setCustomizingDish(dish)}
                                 aria-label={`Customize ${dish.name}`}
-                                className="h-14 w-14 sm:h-20 sm:w-20 shrink-0 overflow-hidden rounded-lg border border-line bg-bg focus:outline-none"
+                                className="h-14 w-14 sm:h-28 sm:w-28 shrink-0 overflow-hidden rounded-xl border border-line bg-bg focus:outline-none"
                               >
                                 <SafeImage
                                   src={dish.image}
                                   alt={dish.name}
                                   loading="lazy"
-                                  className="h-full w-full object-cover"
+                                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.06]"
                                 />
                               </button>
 
@@ -564,28 +586,28 @@ export default function OrderFoodPage() {
                                     onClick={() => setCustomizingDish(dish)}
                                     className="text-left min-w-0"
                                   >
-                                    <h3 className="text-sm sm:text-base font-semibold text-ink hover:text-goldtext transition leading-snug line-clamp-2">
+                                    <h3 className="text-sm sm:text-[17px] font-semibold text-ink group-hover:text-goldtext transition leading-snug line-clamp-2">
                                       {dish.name}
                                     </h3>
                                   </button>
-                                  <p className="shrink-0 text-sm sm:text-base font-bold text-goldtext tabular-nums">
+                                  <p className="shrink-0 rounded-full border border-line bg-bg px-2.5 py-0.5 text-xs sm:text-sm font-bold text-goldtext tabular-nums">
                                     {formatKES(dish.price)}
                                   </p>
                                 </div>
 
-                                <p className="mt-0.5 sm:mt-1 text-xs leading-relaxed text-muted line-clamp-2">
+                                <p className="mt-1 sm:mt-1.5 text-xs sm:text-[13px] leading-relaxed text-muted line-clamp-2">
                                   {dish.description}
                                 </p>
 
-                                <div className="hidden sm:flex mt-2 flex-wrap items-center gap-1.5">
-                                  <span className="inline-flex items-center gap-1 text-[11px] text-muted">
+                                <div className="hidden sm:flex mt-2.5 flex-wrap items-center gap-1.5">
+                                  <span className="inline-flex items-center gap-1 text-[11px] font-medium text-muted">
                                     <Clock className="h-3 w-3 text-goldtext" />
                                     {dish.prepTime}
                                   </span>
                                   {(dish.dietary || []).map((tag) => (
                                     <span
                                       key={tag}
-                                      className="rounded-full border border-line bg-bg px-2 py-0.5 text-[10px] text-muted"
+                                      className="rounded-full border border-line bg-bg px-2.5 py-0.5 text-[10px] font-medium text-muted"
                                     >
                                       {tag}
                                     </span>
@@ -631,49 +653,54 @@ export default function OrderFoodPage() {
                             </div>
 
                             {/* Desktop Customize + Add row */}
-                            <div className="hidden sm:flex mt-3.5 items-center justify-end gap-2 border-t border-line pt-3">
-                              <button
-                                type="button"
-                                onClick={() => setCustomizingDish(dish)}
-                                aria-label={`Customize ${dish.name}`}
-                                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-line bg-bg px-3 py-1.5 text-xs font-medium text-muted hover:border-gold hover:text-ink transition"
-                              >
-                                <SlidersHorizontal className="h-3.5 w-3.5" />
-                                <span>Customize</span>
-                              </button>
+                            <div className="hidden sm:flex mt-4 items-center justify-between gap-2 border-t border-line pt-3">
+                              <span className="text-[11px] font-medium text-muted">
+                                Tap photo or customize for spice &amp; pairings
+                              </span>
+                              <div className="flex items-center gap-2 shrink-0">
+                                <button
+                                  type="button"
+                                  onClick={() => setCustomizingDish(dish)}
+                                  aria-label={`Customize ${dish.name}`}
+                                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-line bg-bg px-3.5 py-1.5 text-xs font-medium text-muted hover:border-gold hover:text-ink transition"
+                                >
+                                  <SlidersHorizontal className="h-3.5 w-3.5" />
+                                  <span>Customize</span>
+                                </button>
 
-                              {countInBag > 0 ? (
-                                <div className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-gold bg-bg px-2 py-1 text-ink">
-                                  <button
-                                    type="button"
-                                    onClick={() => quickDecrementDish(dish.id)}
-                                    aria-label={`Remove one ${dish.name}`}
-                                    className="flex h-7 w-7 items-center justify-center rounded-md bg-card hover:bg-gold transition"
-                                  >
-                                    <Minus className="h-3 w-3" />
-                                  </button>
-                                  <span className="min-w-[18px] text-center text-xs font-bold tabular-nums">
-                                    {countInBag}
-                                  </span>
+                                {countInBag > 0 ? (
+                                  <div className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-gold bg-bg px-2 py-1 text-ink">
+                                    <button
+                                      type="button"
+                                      onClick={() => quickDecrementDish(dish.id)}
+                                      aria-label={`Remove one ${dish.name}`}
+                                      className="flex h-7 w-7 items-center justify-center rounded-full bg-card hover:bg-gold transition"
+                                    >
+                                      <Minus className="h-3 w-3" />
+                                    </button>
+                                    <span className="min-w-[18px] text-center text-xs font-bold tabular-nums">
+                                      {countInBag}
+                                    </span>
+                                    <button
+                                      type="button"
+                                      onClick={() => addItem({ itemId: dish.id, quantity: 1 })}
+                                      aria-label={`Add one more ${dish.name}`}
+                                      className="flex h-7 w-7 items-center justify-center rounded-full bg-card hover:bg-gold transition"
+                                    >
+                                      <Plus className="h-3 w-3" />
+                                    </button>
+                                  </div>
+                                ) : (
                                   <button
                                     type="button"
                                     onClick={() => addItem({ itemId: dish.id, quantity: 1 })}
-                                    aria-label={`Add one more ${dish.name}`}
-                                    className="flex h-7 w-7 items-center justify-center rounded-md bg-card hover:bg-gold transition"
+                                    className="btn-gold inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold"
                                   >
-                                    <Plus className="h-3 w-3" />
+                                    <Plus className="h-3.5 w-3.5" />
+                                    <span>Add</span>
                                   </button>
-                                </div>
-                              ) : (
-                                <button
-                                  type="button"
-                                  onClick={() => addItem({ itemId: dish.id, quantity: 1 })}
-                                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-line bg-card px-3.5 py-1.5 text-xs font-semibold text-ink transition hover:border-gold hover:text-goldtext"
-                                >
-                                  <Plus className="h-3.5 w-3.5" />
-                                  <span>Add</span>
-                                </button>
-                              )}
+                                )}
+                              </div>
                             </div>
                           </article>
                         );
@@ -735,7 +762,7 @@ export default function OrderFoodPage() {
           <button
             type="button"
             onClick={openDrawer}
-            className="w-full min-h-[56px] flex items-center justify-between gap-3 rounded-full border border-gold bg-ink px-4 py-2.5 text-bg transition hover:opacity-95 active:scale-[0.99]"
+            className="w-full min-h-[56px] flex items-center justify-between gap-3 rounded-full border border-gold bg-ink px-4 py-2.5 text-bg shadow-[0_18px_42px_-12px_rgba(28,24,20,0.42)] transition hover:opacity-95 active:scale-[0.99]"
           >
             <span className="flex items-center gap-2.5">
               <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gold text-xs font-bold text-ink tabular-nums">

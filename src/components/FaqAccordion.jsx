@@ -13,7 +13,7 @@ export default function FaqAccordion({ compact = false }) {
     <section
       className={`${compact ? 'py-6 sm:py-14' : 'py-6 sm:py-16 lg:py-20'} bg-bg relative`}
     >
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <Reveal>
           <SectionHeading
             eyebrow="Good To Know"
@@ -23,7 +23,7 @@ export default function FaqAccordion({ compact = false }) {
           />
         </Reveal>
 
-        <div className="mt-5 sm:mt-10 grid grid-cols-1 lg:grid-cols-2 gap-2.5 sm:gap-4 items-start">
+        <div className="mt-5 sm:mt-10 grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4 items-start">
           {items.map((item, idx) => {
             const isOpen = openIdx === idx;
             const hideOnMobile = !showAllMobile && idx >= 3;

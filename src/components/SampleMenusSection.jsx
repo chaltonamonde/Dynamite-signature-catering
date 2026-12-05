@@ -61,8 +61,8 @@ export default function SampleMenusSection() {
           ))}
         </div>
 
-        <div className="mt-4 sm:mt-6 rounded-2xl border border-line bg-card p-3.5 sm:p-8">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4 border-b border-line pb-4 sm:pb-5">
+        <div className="mt-5 sm:mt-7 rounded-2xl border border-line bg-card p-3.5 sm:p-8 shadow-[0_14px_38px_-22px_rgba(42,33,24,0.16)]">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-line pb-5">
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <span className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-goldtext">
@@ -78,15 +78,15 @@ export default function SampleMenusSection() {
                   </span>
                 ))}
               </div>
-              <h3 className="mt-2 text-xl sm:text-2xl font-semibold text-ink">
+              <h3 className="mt-2 text-xl sm:text-2xl lg:text-[26px] font-semibold text-ink">
                 {activeMenu.title}
               </h3>
             </div>
 
-            <div className="flex items-center justify-between md:justify-end gap-4 shrink-0">
-              <div className="md:text-right">
-                <p className="text-[10px] uppercase tracking-wider text-muted">Starting From</p>
-                <p className="text-lg sm:text-xl font-bold text-goldtext">
+            <div className="flex items-center justify-between lg:justify-end gap-5 shrink-0">
+              <div className="lg:text-right">
+                <p className="text-[10px] uppercase tracking-[0.16em] text-muted">Starting From</p>
+                <p className="text-lg sm:text-2xl font-bold text-goldtext tabular-nums">
                   {formatKES(activeMenu.startingPerGuest)}{' '}
                   <span className="text-xs font-normal text-muted">/ guest</span>
                 </p>
@@ -94,7 +94,7 @@ export default function SampleMenusSection() {
               <button
                 type="button"
                 onClick={handleBookMenu}
-                className="btn-gold inline-flex min-h-[48px] items-center gap-1.5 rounded-full px-5 py-2.5 text-xs sm:text-sm"
+                className="btn-gold inline-flex min-h-[48px] items-center gap-1.5 rounded-full px-6 py-2.5 text-xs sm:text-sm"
               >
                 <UtensilsCrossed className="h-3.5 w-3.5" />
                 <span>Build With This Menu</span>
@@ -124,18 +124,23 @@ export default function SampleMenusSection() {
             })}
           </div>
 
-          <div className="mt-3 md:mt-6 grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 lg:gap-5">
-            {COURSE_LABELS.map((course) => (
+          <div className="mt-3 md:mt-6 grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-5">
+            {COURSE_LABELS.map((course, courseIdx) => (
               <div
                 key={course.key}
-                className={`rounded-xl border border-line bg-bg p-3.5 sm:p-5 ${
+                className={`rounded-xl border border-line bg-bg/75 p-4 sm:p-5 transition hover:border-gold/70 ${
                   activeCourseKey === course.key ? 'block' : 'hidden md:block'
                 }`}
               >
-                <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-goldtext">
-                  <Sparkles className="h-3.5 w-3.5 text-goldtext" />
-                  <span>{course.title}</span>
-                </p>
+                <div className="flex items-center justify-between gap-2 border-b border-line/80 pb-2.5">
+                  <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-goldtext">
+                    <Sparkles className="h-3.5 w-3.5 text-goldtext" />
+                    <span>{course.title}</span>
+                  </p>
+                  <span className="hidden sm:inline font-mono text-[10px] font-semibold tracking-widest text-muted">
+                    0{courseIdx + 1}
+                  </span>
+                </div>
                 <ul className="mt-3 space-y-2">
                   {(activeMenu.courses[course.key] || []).map((dish) => (
                     <li

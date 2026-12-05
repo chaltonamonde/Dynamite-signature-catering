@@ -27,9 +27,9 @@ import {
   submitBankTransferProof,
   submitMpesaTillCode,
 } from '../services/paymentHandlers';
+import PageHeroBanner from '../components/PageHeroBanner';
 import PremiumPaymentConsole from '../components/PremiumPaymentConsole';
 import ReceiptView from '../components/ReceiptView';
-import SectionHeading from '../components/SectionHeading';
 
 export default function CheckoutPage() {
   const location = useLocation();
@@ -349,15 +349,23 @@ export default function CheckoutPage() {
 
   if (!hasValidBookingDraft && !processing) {
     return (
-      <div className="min-h-screen bg-bg py-16 pb-20 text-ink">
-        <div className="mx-auto max-w-2xl px-4 sm:px-6">
-          <div className="rounded-2xl border border-line bg-card p-6 sm:p-10 text-center space-y-4">
+      <div className="min-h-screen bg-bg pb-20 text-ink">
+        <PageHeroBanner
+          compact
+          breadcrumbLabel="Payment & Checkout"
+          eyebrow="Direct Settlement & Receipt"
+          title="Express"
+          highlight="Payment Console"
+          subtitle="Lock your catering event date with verified M-Pesa STK Push, Buy Goods Till, PayPal, or Bank Transfer."
+        />
+        <div className="mx-auto max-w-3xl px-4 pt-8 sm:px-6 lg:px-8">
+          <div className="rounded-2xl border border-line bg-card p-6 sm:p-10 text-center space-y-4 shadow-[0_14px_34px_-18px_rgba(42,33,24,0.14)]">
             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-line bg-bg text-goldtext">
               <CalendarCheck2 className="h-6 w-6" aria-hidden="true" />
             </div>
-            <h1 className="text-2xl sm:text-3xl font-semibold text-ink">
+            <h2 className="text-2xl sm:text-3xl font-semibold text-ink">
               Complete Your Event Details First
-            </h1>
+            </h2>
             <p className="text-xs sm:text-sm text-muted leading-relaxed max-w-lg mx-auto">
               Please choose your services, date, venue, and contact info first so we can lock your
               KES total and send your M-Pesa STK prompt or official receipt.
@@ -391,16 +399,42 @@ export default function CheckoutPage() {
   );
 
   return (
-    <div className="min-h-screen bg-bg pt-8 sm:pt-12 pb-24 sm:pb-16 text-ink">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="py-4 sm:py-6">
-          <SectionHeading
-            eyebrow="Direct Settlement & Receipt"
-            title="Express"
-            highlight="Payment Console"
-            subtitle="Choose 50% deposit or 100% full settlement, trigger M-Pesa STK directly or settle via Till / Bank Transfer, and dispatch your receipt straight to WhatsApp."
-          />
-        </div>
+    <div className="min-h-screen bg-bg pb-24 sm:pb-16 text-ink">
+      {/* Option-A Architectural Page Hero — aligned 8+4 with Payment Terminal & Summary */}
+      <PageHeroBanner
+        compact
+        breadcrumbLabel="Checkout & Payment"
+        eyebrow="Direct Settlement & Receipt"
+        title="Express"
+        highlight="Payment Console"
+        subtitle="Choose 50% deposit or 100% full settlement, trigger M-Pesa STK directly or settle via Till / Bank Transfer, and dispatch your receipt straight to WhatsApp."
+        leftColClass="lg:col-span-8"
+        rightColClass="lg:col-span-4"
+        aside={
+          <div className="rounded-2xl border border-gold/35 bg-card p-5 space-y-2.5 shadow-[0_14px_34px_-18px_rgba(42,33,24,0.16)]">
+            <div className="flex items-center justify-between border-b border-line pb-2.5">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-goldtext">
+                <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                Server-Verified Rails
+              </span>
+              <span className="rounded-full border border-line bg-bg px-2.5 py-0.5 text-[10px] font-semibold text-ink">
+                KES / USD
+              </span>
+            </div>
+            <div className="flex items-baseline justify-between pt-1">
+              <span className="text-xs text-muted">Amount Due Now</span>
+              <span className="text-xl font-bold text-goldtext tabular-nums">
+                {formatKES(amountDueNow)}
+              </span>
+            </div>
+            <p className="text-[11px] text-muted">
+              Instant M-Pesa STK Push &bull; Buy Goods Till &bull; PayPal &bull; Bank EFT
+            </p>
+          </div>
+        }
+      />
+
+      <div className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 sm:pt-8 lg:px-8">
 
         {/* Mobile Collapsible Order Summary */}
         <div className="lg:hidden mb-5 rounded-2xl border border-line bg-card overflow-hidden">
@@ -598,7 +632,7 @@ export default function CheckoutPage() {
           </div>
 
           {/* Right Order Summary Sidebar */}
-          <aside className="hidden lg:block lg:col-span-4 lg:sticky lg:top-24 rounded-2xl border border-line bg-card p-5 space-y-4">
+          <aside className="hidden lg:block lg:col-span-4 lg:sticky lg:top-24 rounded-2xl border border-line bg-card p-5 space-y-4 shadow-[0_14px_34px_-18px_rgba(42,33,24,0.14)]">
             <div className="flex items-center justify-between border-b border-line pb-3">
               <h3 className="text-base font-semibold text-ink">Order Summary</h3>
               <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-goldtext">
