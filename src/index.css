@@ -288,6 +288,132 @@
   animation: payPhoneFloat 3.2s ease-in-out infinite;
 }
 
+/* ==========================================================================
+   LUXURY PACKAGE TIER METALLIC COATS, ROYAL AURA & LIVE STAR CONSTELLATION
+   ========================================================================== */
+
+@keyframes pkgStarTwinkle {
+  0%, 100% {
+    opacity: 0.25;
+    transform: scale(0.72) rotate(0deg) translateY(0px);
+  }
+  45% {
+    opacity: 0.96;
+    transform: scale(1.18) rotate(14deg) translateY(-3px);
+  }
+  70% {
+    opacity: 0.55;
+    transform: scale(0.92) rotate(-6deg) translateY(-1px);
+  }
+}
+
+@keyframes pkgStarFloatSlow {
+  0%, 100% {
+    opacity: 0.42;
+    transform: translate3d(0, 0, 0) scale(0.86) rotate(-8deg);
+  }
+  50% {
+    opacity: 1;
+    transform: translate3d(2px, -5px, 0) scale(1.16) rotate(16deg);
+  }
+}
+
+@keyframes pkgFoilSweep {
+  0%, 58% {
+    transform: translateX(-160%) skewX(-22deg);
+    opacity: 0;
+  }
+  68% {
+    opacity: 0.72;
+  }
+  100% {
+    transform: translateX(270%) skewX(-22deg);
+    opacity: 0;
+  }
+}
+
+@keyframes pkgCoatFlow {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes pkgRoyalGlow {
+  0%, 100% {
+    box-shadow: 0 22px 54px -18px rgba(59, 20, 100, 0.56), 0 0 0 1px rgba(212, 169, 60, 0.45);
+  }
+  50% {
+    box-shadow: 0 28px 66px -14px rgba(107, 33, 168, 0.68), 0 0 26px -4px rgba(212, 169, 60, 0.42);
+  }
+}
+
+@keyframes pkgEmblemFloat {
+  0%, 100% {
+    transform: translateY(0px) scale(1);
+  }
+  50% {
+    transform: translateY(-2.5px) scale(1.06);
+  }
+}
+
+.pkg-star-twinkle {
+  animation: pkgStarTwinkle 3.4s ease-in-out infinite;
+  transform-origin: center;
+}
+
+.pkg-star-float {
+  animation: pkgStarFloatSlow 4.6s ease-in-out infinite;
+  transform-origin: center;
+}
+
+.pkg-coat-flow {
+  background-size: 220% 220%;
+  animation: pkgCoatFlow 6s ease infinite;
+}
+
+.pkg-foil-sweep {
+  position: relative;
+  overflow: hidden;
+}
+
+.pkg-foil-sweep::before {
+  content: "";
+  position: absolute;
+  inset: -10% auto -10% 0;
+  width: 48%;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.pkg-foil-silver::before {
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.72), transparent);
+  animation: pkgFoilSweep 6.8s ease-in-out infinite;
+}
+
+.pkg-foil-gold::before {
+  background: linear-gradient(90deg, transparent, rgba(255, 251, 224, 0.68), rgba(212, 169, 60, 0.25), transparent);
+  animation: pkgFoilSweep 5.8s ease-in-out 1.4s infinite;
+}
+
+.pkg-foil-royal::before {
+  background: linear-gradient(90deg, transparent, rgba(246, 215, 120, 0.26), rgba(233, 213, 255, 0.16), transparent);
+  animation: pkgFoilSweep 5.2s ease-in-out 0.6s infinite;
+}
+
+.pkg-royal-glow {
+  animation: pkgRoyalGlow 4.5s ease-in-out infinite;
+}
+
+.pkg-emblem-float {
+  animation: pkgEmblemFloat 3.4s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-scene-caption,
   .animate-cinema-fade,
@@ -299,7 +425,13 @@
   .pay-seal-stamp,
   .pay-step-rise,
   .pay-wa-ring,
-  .pay-phone-float {
+  .pay-phone-float,
+  .pkg-star-twinkle,
+  .pkg-star-float,
+  .pkg-coat-flow,
+  .pkg-foil-sweep::before,
+  .pkg-royal-glow,
+  .pkg-emblem-float {
     animation: none !important;
   }
 }
