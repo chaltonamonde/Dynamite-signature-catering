@@ -9,12 +9,12 @@ const CURRENT_YEAR = new Date().getFullYear();
 
 const FOOTER_NAV = [
   { to: '/', label: 'Home' },
-  { to: '/order', label: 'Order Restaurant Food' },
+  { to: '/menus', label: 'Culinary Tasting Menus' },
   { to: '/about', label: 'About Chef Daniel Evans' },
   { to: '/services', label: 'Culinary Services' },
   { to: '/gallery', label: 'Signature Gallery' },
   { to: '/booking', label: 'Book an Event' },
-  { to: '/track', label: 'Track Booking & Order' },
+  { to: '/track', label: 'Track Event Booking' },
   { to: '/checkout', label: 'Payment & Checkout' },
   { to: '/contact', label: 'Contact & Inquiries' },
 ];

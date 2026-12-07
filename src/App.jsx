@@ -4,7 +4,6 @@ import ErrorBoundary from './components/ErrorBoundary';
 import RouteSeo from './components/RouteSeo';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
-import CartDrawer from './components/CartDrawer';
 import CookieNotice from './components/CookieNotice';
 import HomePage from './pages/HomePage';
 
@@ -58,6 +57,7 @@ export default function App() {
               <Route path="/" element={<HomePage />} />
               <Route path="/about" element={<AboutPage />} />
               <Route path="/services" element={<ServicesPage />} />
+              <Route path="/menus" element={<OrderFoodPage />} />
               <Route path="/order" element={<OrderFoodPage />} />
               <Route path="/gallery" element={<GalleryPage />} />
               <Route path="/booking" element={<BookingPage />} />
@@ -72,7 +72,6 @@ export default function App() {
         </main>
 
         <Footer />
-        <CartDrawer />
         <CookieNotice />
       </div>
     </ErrorBoundary>

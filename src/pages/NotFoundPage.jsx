@@ -50,8 +50,8 @@ export default function NotFoundPage() {
           </div>
 
           <div className="mt-7 border-t border-line pt-5 flex flex-wrap items-center justify-center gap-4 text-xs text-muted">
-            <Link to="/order" className="hover:text-goldtext transition">
-              Order Food
+            <Link to="/menus" className="hover:text-goldtext transition">
+              Culinary Menus
             </Link>
             <span>&bull;</span>
             <Link to="/services" className="hover:text-goldtext transition">

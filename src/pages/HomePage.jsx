@@ -12,13 +12,11 @@ import {
   Play,
   Plus,
   ShieldCheck,
-  ShoppingBag,
   Sparkles,
   UtensilsCrossed,
 } from 'lucide-react';
 import { SITE_CONFIG, formatKES, getWhatsAppUrl } from '../config/config';
 import { useBooking } from '../context/bookingHelpers';
-import { useCart } from '../context/cartHelpers';
 import { useCatalog } from '../context/catalogHelpers';
 import SectionHeading from '../components/SectionHeading';
 import Reveal from '../components/Reveal';
@@ -205,8 +203,7 @@ const WHY_CHOOSE_US = [
 
 export default function HomePage() {
   const navigate = useNavigate();
-  const { preselectService, updateDraft } = useBooking();
-  const { addItem, quickDecrementDish, getDishCount, openDrawer, totals: cartTotals } = useCart();
+  const { preselectService, applyPresetBooking, updateDraft } = useBooking();
   const { services: liveServices, menuItems: liveMenuItems } = useCatalog();
   const [lightboxIdx, setLightboxIdx] = useState(null);
   const [storyExpanded, setStoryExpanded] = useState(false);
@@ -544,17 +541,17 @@ export default function HomePage() {
               </button>
             </form>
 
-            {/* Centered Order Food Online Link */}
+            {/* Centered Catering Menu Showcase Link */}
             <div
               className="home-hero-reveal mt-3 text-center lg:text-left"
               style={{ '--reveal-delay': '1.05s' }}
             >
               <Link
-                to="/order"
+                to="/menus"
                 className="inline-flex items-center gap-1.5 text-xs font-medium text-[#2A2118] underline decoration-[#8A6A1F] underline-offset-4 transition hover:text-[#8A6A1F]"
               >
                 <Flame className="h-3.5 w-3.5 text-[#8A6A1F]" aria-hidden="true" />
-                <span>Order food online</span>
+                <span>Explore signature catering menus</span>
               </Link>
             </div>
           </div>
@@ -713,20 +710,22 @@ export default function HomePage() {
       {/* =====================================================================
           2C. CORPORATE CATERING MENU PREVIEW — COMPACT LIST ROWS ON MOBILE
          ===================================================================== */}
+      {/* =====================================================================
+          2B. SIGNATURE CATERING TASTING PLATTERS & DISHES SHOWCASE
+         ===================================================================== */}
       <section className="relative py-6 sm:py-16 lg:py-20 bg-card border-b border-line">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Reveal>
             <SectionHeading
-              eyebrow="Order Online • Nairobi Delivery & Pickup"
-              title="Fresh From"
-              highlight="Our Kitchen Now"
-              subtitle="Order signature plates, artisan bites, and gourmet brunch cooked to order and delivered piping hot across Nairobi."
+              eyebrow="Bespoke Event Gastronomy"
+              title="Signature Catering"
+              highlight="Dishes & Tasting Platters"
+              subtitle="Preview creations prepared exclusively by our catering brigade for luxury weddings, executive galas, live-fire BBQs, and private chef dinners — served on site across East Africa."
             />
           </Reveal>
 
-          <div className="mt-5 sm:mt-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4">
+          <div className="mt-5 sm:mt-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-5">
             {featuredDishes.map((dish, idx) => {
-              const count = getDishCount(dish.id);
               const hideOnMobile = !showAllDishesMobile && idx >= 4;
               const isExpanded = Boolean(expandedDishIds[dish.id]);
               return (
@@ -735,23 +734,23 @@ export default function HomePage() {
                   delay={Math.min(idx * 40, 200)}
                   className={hideOnMobile ? 'hidden sm:block' : 'block'}
                 >
-                  <article className="flex h-full flex-col justify-between rounded-xl border border-line bg-bg p-3 sm:p-4 transition hover:border-gold">
-                    <div className="flex items-center sm:items-start gap-3">
+                  <article className="group flex h-full flex-col justify-between rounded-2xl border border-line bg-bg p-3.5 sm:p-5 transition hover:border-gold hover:shadow-[0_12px_30px_-16px_rgba(42,33,24,0.14)]">
+                    <div className="flex items-center sm:items-start gap-3 sm:gap-3.5">
                       <Link
-                        to="/order"
-                        className="h-14 w-14 sm:h-16 sm:w-16 shrink-0 overflow-hidden rounded-lg border border-line bg-card"
+                        to="/menus"
+                        className="h-14 w-14 sm:h-20 sm:w-20 shrink-0 overflow-hidden rounded-xl border border-line bg-card"
                       >
                         <SafeImage
                           src={dish.image}
                           alt={dish.name}
                           loading="lazy"
-                          className="h-full w-full object-cover"
+                          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.05]"
                         />
                       </Link>
 
                       <div className="min-w-0 flex-1">
                         <div className="flex items-start justify-between gap-2">
-                          <Link to="/order" className="min-w-0">
+                          <Link to="/menus" className="min-w-0">
                             <p className="hidden sm:block text-[10px] font-semibold uppercase tracking-[0.14em] text-goldtext">
                               {dish.category}
                             </p>
@@ -759,8 +758,8 @@ export default function HomePage() {
                               {dish.name}
                             </h3>
                           </Link>
-                          <p className="shrink-0 text-sm font-bold text-goldtext tabular-nums">
-                            {formatKES(dish.price)}
+                          <p className="shrink-0 rounded-full border border-line bg-card px-2 py-0.5 text-[11px] font-bold text-goldtext tabular-nums">
+                            ~{formatKES(dish.price)}/g
                           </p>
                         </div>
                         <button
@@ -771,7 +770,7 @@ export default function HomePage() {
                           className="mt-1 text-left"
                         >
                           <p
-                            className={`text-xs sm:text-xs leading-relaxed text-muted ${
+                            className={`text-xs leading-relaxed text-muted ${
                               isExpanded ? '' : 'line-clamp-2'
                             }`}
                           >
@@ -779,79 +778,29 @@ export default function HomePage() {
                           </p>
                         </button>
                       </div>
-
-                      {/* Compact inline action on mobile */}
-                      <div className="sm:hidden shrink-0">
-                        {count > 0 ? (
-                          <div className="inline-flex items-center gap-1 rounded-lg border border-gold bg-card px-1.5 py-1 text-ink">
-                            <button
-                              type="button"
-                              onClick={() => quickDecrementDish(dish.id)}
-                              aria-label={`Remove one ${dish.name}`}
-                              className="flex h-8 w-8 items-center justify-center rounded-md bg-bg text-ink"
-                            >
-                              <Minus className="h-3.5 w-3.5" />
-                            </button>
-                            <span className="min-w-[16px] text-center text-xs font-bold tabular-nums">
-                              {count}
-                            </span>
-                            <button
-                              type="button"
-                              onClick={() => addItem({ itemId: dish.id, quantity: 1 })}
-                              aria-label={`Add one more ${dish.name}`}
-                              className="flex h-8 w-8 items-center justify-center rounded-md bg-bg text-ink"
-                            >
-                              <Plus className="h-3.5 w-3.5" />
-                            </button>
-                          </div>
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={() => addItem({ itemId: dish.id, quantity: 1 })}
-                            className="inline-flex min-h-[44px] items-center gap-1 rounded-lg border border-line bg-card px-3 py-1.5 text-xs font-semibold text-ink hover:border-gold"
-                          >
-                            <Plus className="h-3.5 w-3.5" />
-                            <span>Add</span>
-                          </button>
-                        )}
-                      </div>
                     </div>
 
-                    <div className="hidden sm:flex mt-4 items-center justify-between gap-2 border-t border-line pt-3">
-                      <span className="text-[11px] text-muted">{dish.prepTime}</span>
+                    <div className="mt-3 sm:mt-4 flex items-center justify-between gap-2 border-t border-line pt-3">
+                      <span className="inline-flex items-center gap-1 text-[11px] text-muted">
+                        <Sparkles className="h-3 w-3 text-goldtext" aria-hidden="true" />
+                        {(dish.dietary || [])[0] || 'Event Banquet'}
+                      </span>
 
-                      {count > 0 ? (
-                        <div className="inline-flex items-center gap-1.5 rounded-lg border border-gold bg-card px-2 py-1 text-ink">
-                          <button
-                            type="button"
-                            onClick={() => quickDecrementDish(dish.id)}
-                            aria-label={`Remove one ${dish.name}`}
-                            className="flex h-7 w-7 items-center justify-center rounded-md bg-bg text-ink hover:bg-gold transition"
-                          >
-                            <Minus className="h-3.5 w-3.5" />
-                          </button>
-                          <span className="min-w-[18px] text-center text-xs font-bold tabular-nums">
-                            {count}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => addItem({ itemId: dish.id, quantity: 1 })}
-                            aria-label={`Add one more ${dish.name}`}
-                            className="flex h-7 w-7 items-center justify-center rounded-md bg-bg text-ink hover:bg-gold transition"
-                          >
-                            <Plus className="h-3.5 w-3.5" />
-                          </button>
-                        </div>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => addItem({ itemId: dish.id, quantity: 1 })}
-                          className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-line bg-card px-3 py-1.5 text-xs font-medium text-ink transition hover:border-gold hover:text-goldtext"
-                        >
-                          <Plus className="h-3.5 w-3.5" />
-                          <span>Add</span>
-                        </button>
-                      )}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          applyPresetBooking({
+                            serviceId: 'wedding-catering',
+                            eventOccasion: 'Private Event & Celebration',
+                            specialRequests: `Interested in featuring "${dish.name}" in our event menu.`,
+                          });
+                          navigate('/booking');
+                        }}
+                        className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-line bg-card px-3.5 py-1.5 text-xs font-semibold text-ink transition hover:border-gold hover:text-goldtext"
+                      >
+                        <span>Include in Event Quote</span>
+                        <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
                     </div>
                   </article>
                 </Reveal>
@@ -875,26 +824,21 @@ export default function HomePage() {
 
           <div className="mt-5 sm:mt-10 flex flex-col sm:flex-row items-center justify-center gap-2.5 sm:gap-3">
             <Link
-              to="/order"
+              to="/menus"
               className="btn-gold w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center gap-2 rounded-full px-7 py-3 text-sm sm:text-base"
             >
               <UtensilsCrossed className="h-4 w-4" />
-              <span>View Full Menu ({liveMenuItems.length} Dishes)</span>
+              <span>Explore Full Catering Menus ({liveMenuItems.length} Creations)</span>
               <ArrowRight className="h-4 w-4" />
             </Link>
 
-            {cartTotals.totalItemCount > 0 && (
-              <button
-                type="button"
-                onClick={openDrawer}
-                className="btn-outline-gold w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-xs sm:text-sm font-semibold"
-              >
-                <ShoppingBag className="h-4 w-4 text-goldtext" />
-                <span>
-                  Open Bag ({cartTotals.totalItemCount}) &bull; {formatKES(cartTotals.totalAmount)}
-                </span>
-              </button>
-            )}
+            <Link
+              to="/booking"
+              className="btn-outline-gold w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-xs sm:text-sm font-semibold"
+            >
+              <CalendarCheck2 className="h-4 w-4 text-goldtext" />
+              <span>Customize Event Booking</span>
+            </Link>
           </div>
         </div>
       </section>

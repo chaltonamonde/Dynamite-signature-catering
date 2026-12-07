@@ -8,16 +8,14 @@ import {
   Menu,
   MessageCircle,
   Phone,
-  ShoppingBag,
   UtensilsCrossed,
   X,
 } from 'lucide-react';
 import { SITE_CONFIG, getWhatsAppUrl } from '../config/config';
-import { useCart } from '../context/cartHelpers';
 
 const HEADER_INLINE_LINKS = [
   { to: '/', label: 'Home' },
-  { to: '/order', label: 'Order Food', badge: 'Live' },
+  { to: '/menus', label: 'Culinary Menus', badge: 'Tasting' },
   { to: '/services', label: 'Services' },
   { to: '/gallery', label: 'Gallery' },
   { to: '/about', label: 'About' },
@@ -27,12 +25,12 @@ const HEADER_INLINE_LINKS = [
 
 const SALON_MENU_LINKS = [
   { to: '/', num: '01', label: 'Home', hint: 'Editorial House' },
-  { to: '/order', num: '02', label: 'Order Food', badge: 'Kitchen Open' },
+  { to: '/menus', num: '02', label: 'Culinary Menu Atelier', badge: 'Event Tasting' },
   { to: '/services', num: '03', label: 'Culinary Services', hint: 'Events & Advisory' },
   { to: '/gallery', num: '04', label: 'Signature Gallery', hint: 'Plates & Reels' },
   { to: '/about', num: '05', label: 'About Chef Daniel', hint: 'Our Heritage' },
   { to: '/booking', num: '06', label: 'Book an Event', hint: 'Live KES Estimate' },
-  { to: '/track', num: '07', label: 'Track Order / Booking', hint: 'DSO & DSC Codes' },
+  { to: '/track', num: '07', label: 'Track Event Booking', hint: 'Receipts & Status' },
   { to: '/contact', num: '08', label: 'Contact Concierge', hint: 'Nairobi Desk' },
 ];
 
@@ -267,7 +265,6 @@ export default function Navbar() {
   const [menuOpenPath, setMenuOpenPath] = useState(null);
   const [isScrolled, setIsScrolled] = useState(false);
   const location = useLocation();
-  const { totals, openDrawer } = useCart();
   const { brand } = SITE_CONFIG;
 
   const menuOpen = menuOpenPath === location.pathname;
@@ -379,27 +376,16 @@ export default function Navbar() {
 
           {/* Right Circular Gold Icon Actions (44px tap targets, 38px visual circles) */}
           <div className="flex shrink-0 items-center gap-0.5 sm:gap-1.5">
-            <button
-              type="button"
-              onClick={() => {
-                closeMenu();
-                openDrawer();
-              }}
-              aria-label={`Open food order bag (${totals.totalItemCount} items)`}
+            <Link
+              to="/booking"
+              onClick={closeMenu}
+              aria-label="Reserve a catering event date"
               className="ds-hdr-icon-btn relative"
             >
               <span className="ds-hdr-icon-circle relative">
-                <ShoppingBag className="h-[17px] w-[17px]" aria-hidden="true" />
-                {totals.totalItemCount > 0 && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute -right-1.5 -top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full border border-[#14110d] bg-[#e0b94a] px-1 text-[10px] font-bold leading-none text-[#14110d] tabular-nums"
-                  >
-                    {totals.totalItemCount}
-                  </span>
-                )}
+                <CalendarCheck2 className="h-[17px] w-[17px]" aria-hidden="true" />
               </span>
-            </button>
+            </Link>
 
             <button
               type="button"
@@ -464,28 +450,6 @@ export default function Navbar() {
               </Link>
 
               <div className="flex items-center gap-1.5">
-                {totals.totalItemCount > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      closeMenu();
-                      openDrawer();
-                    }}
-                    aria-label={`Open food order bag (${totals.totalItemCount} items)`}
-                    className="ds-hdr-icon-btn relative"
-                  >
-                    <span className="ds-hdr-icon-circle relative">
-                      <ShoppingBag className="h-[17px] w-[17px]" aria-hidden="true" />
-                      <span
-                        aria-hidden="true"
-                        className="absolute -right-1.5 -top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full border border-[#14110d] bg-[#e0b94a] px-1 text-[10px] font-bold leading-none text-[#14110d] tabular-nums"
-                      >
-                        {totals.totalItemCount}
-                      </span>
-                    </span>
-                  </button>
-                )}
-
                 <button
                   type="button"
                   onClick={closeMenu}
@@ -589,7 +553,7 @@ export default function Navbar() {
                       Five-Star Dining &amp; Bespoke Events
                     </h2>
                     <p className="mt-1.5 text-xs sm:text-[13px] leading-relaxed text-[#f6efdf]/85">
-                      Crafted by {brand.founderName} in Nairobi. Lock an event date with a 50% deposit or order fresh kitchen plates straight to your door.
+                      Crafted by {brand.founderName} in Nairobi. Lock your upcoming event date with a 50% deposit or curate your event menu from our bespoke tasting archive.
                     </p>
                   </div>
 
@@ -606,12 +570,12 @@ export default function Navbar() {
                     </Link>
 
                     <Link
-                      to="/order"
+                      to="/menus"
                       onClick={closeMenu}
                       className="ds-salon-cta-outline min-h-[48px] inline-flex w-full items-center justify-center gap-2 rounded-full px-5 py-3 text-xs sm:text-sm"
                     >
                       <UtensilsCrossed className="h-4 w-4 shrink-0" aria-hidden="true" />
-                      <span>Order Fresh Kitchen Food</span>
+                      <span>Explore Catering Menus</span>
                     </Link>
                   </div>
 
@@ -633,9 +597,9 @@ export default function Navbar() {
                     <div className="flex items-center justify-between gap-2">
                       <span className="inline-flex items-center gap-2 text-[#f6efdf]/80">
                         <Clock className="h-3.5 w-3.5 text-[#e0b94a] shrink-0" aria-hidden="true" />
-                        <span>Kitchen Hours</span>
+                        <span>Events Desk</span>
                       </span>
-                      <span className="font-medium text-[#f6efdf]">8:00 AM – 9:30 PM EAT</span>
+                      <span className="font-medium text-[#f6efdf]">Mon–Sun &bull; By Reservation</span>
                     </div>
 
                     <div className="flex items-center justify-between gap-2">

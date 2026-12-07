@@ -176,22 +176,8 @@ export default function TrackBookingPage() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
             {/* Left Lookup Terminal */}
             <div className="lg:col-span-7 rounded-2xl border border-line bg-card p-6 sm:p-8 shadow-[0_14px_34px_-18px_rgba(42,33,24,0.14)]">
-              {/* Dual Mode Switcher */}
+              {/* Switcher: Event Booking Primary, Historical Order Lookup Secondary */}
               <div className="mb-6 grid grid-cols-2 gap-1.5 rounded-xl border border-line bg-bg p-1">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMode('order');
-                    setError('');
-                  }}
-                  className={`min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold transition ${mode === 'order'
-                    ? 'bg-gold text-ink'
-                    : 'text-muted hover:text-ink'
-                    }`}
-                >
-                  <UtensilsCrossed className="h-3.5 w-3.5" />
-                  <span>Food Order (DSO)</span>
-                </button>
                 <button
                   type="button"
                   onClick={() => {
@@ -205,6 +191,20 @@ export default function TrackBookingPage() {
                 >
                   <CalendarCheck2 className="h-3.5 w-3.5" />
                   <span>Event Booking (DSC)</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMode('order');
+                    setError('');
+                  }}
+                  className={`min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold transition ${mode === 'order'
+                    ? 'bg-gold text-ink'
+                    : 'text-muted hover:text-ink'
+                    }`}
+                >
+                  <UtensilsCrossed className="h-3.5 w-3.5" />
+                  <span>Reference Code (DSO)</span>
                 </button>
               </div>
 
@@ -316,11 +316,11 @@ export default function TrackBookingPage() {
                   </a>
                   <span>&bull;</span>
                   <Link
-                    to="/order"
+                    to="/menus"
                     className="inline-flex items-center gap-1 text-goldtext font-semibold hover:underline"
                   >
                     <UtensilsCrossed className="h-3.5 w-3.5" />
-                    <span>Order Food</span>
+                    <span>Culinary Menus</span>
                   </Link>
                 </div>
               </div>
