@@ -17,6 +17,7 @@ import SectionHeading from '../components/SectionHeading';
 import Reveal from '../components/Reveal';
 import SafeImage from '../components/SafeImage';
 import SampleMenusSection from '../components/SampleMenusSection';
+import BuffetBrochureShowcase from '../components/BuffetBrochureShowcase';
 
 const FILTER_GROUPS = [
   {
@@ -61,13 +62,19 @@ export default function ServicesPage() {
     }
   }, [highlightedServiceId]);
 
+  const coreServices = liveServices.filter((svc) => svc.category !== 'Buffet Collection');
+
   const filteredServices =
     activeGroup === 'all'
-      ? liveServices
-      : liveServices.filter((svc) => {
-          const group = FILTER_GROUPS.find((g) => g.id === activeGroup);
-          return group?.categories?.includes(svc.category);
-        });
+      ? coreServices
+      : coreServices.filter((svc) => {
+        const group = FILTER_GROUPS.find((g) => g.id === activeGroup);
+        return group?.categories?.includes(svc.category);
+      });
+
+  const jumpToBuffets = () => {
+    document.getElementById('signature-buffet-collection')?.scrollIntoView({ behavior: 'smooth' });
+  };
 
   const handleBookThisService = (serviceId) => {
     preselectService(serviceId);
@@ -88,8 +95,8 @@ export default function ServicesPage() {
         highlight="Catering, Hosting & Advisory"
         subtitle="Book weddings, corporate events, live BBQ, private chefs, consultancy—or host any custom celebration tailored completely to your own needs."
         badges={[
-          `${liveServices.length} Tailored Services`,
-          '50% Deposit Option',
+          `${coreServices.length} Culinary Services`,
+          '4 Signature Buffet Packages',
           'Nairobi & East Africa',
         ]}
         aside={
@@ -109,24 +116,24 @@ export default function ServicesPage() {
                   key={group.id}
                   type="button"
                   onClick={() => setActiveGroup(group.id)}
-                  className={`min-h-[42px] rounded-xl px-3 py-2 text-left text-xs font-medium transition border ${
-                    activeGroup === group.id
-                      ? 'border-gold bg-bg text-ink font-semibold'
-                      : 'border-line bg-card text-muted hover:border-gold/60 hover:text-ink'
-                  }`}
+                  className={`min-h-[42px] rounded-xl px-3 py-2 text-left text-xs font-medium transition border ${activeGroup === group.id
+                    ? 'border-gold bg-bg text-ink font-semibold'
+                    : 'border-line bg-card text-muted hover:border-gold/60 hover:text-ink'
+                    }`}
                 >
                   {group.shortLabel}
                 </button>
               ))}
             </div>
 
-            <div className="mt-4 flex items-center justify-between gap-3 border-t border-line pt-3.5 text-xs">
-              <a
-                href="#services-sample-menus"
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2.5 border-t border-line pt-3.5 text-xs">
+              <button
+                type="button"
+                onClick={jumpToBuffets}
                 className="font-semibold text-goldtext hover:underline"
               >
-                Preview 4-Course Menus &darr;
-              </a>
+                Buffet Brochure (KSh 1,000–3,500) &darr;
+              </button>
               <Link to="/booking" className="font-semibold text-ink hover:text-goldtext transition">
                 Open Wizard &rarr;
               </Link>
@@ -145,21 +152,28 @@ export default function ServicesPage() {
                   key={group.id}
                   type="button"
                   onClick={() => setActiveGroup(group.id)}
-                  className={`shrink-0 min-h-[42px] rounded-full px-4 py-2 sm:px-5 text-xs sm:text-[13px] font-medium transition ${
-                    activeGroup === group.id
-                      ? 'bg-gold text-ink font-semibold'
-                      : 'border border-line bg-bg text-muted hover:border-gold hover:text-ink'
-                  }`}
+                  className={`shrink-0 min-h-[42px] rounded-full px-4 py-2 sm:px-5 text-xs sm:text-[13px] font-medium transition ${activeGroup === group.id
+                    ? 'bg-gold text-ink font-semibold'
+                    : 'border border-line bg-bg text-muted hover:border-gold hover:text-ink'
+                    }`}
                 >
                   <span className="sm:hidden">{group.shortLabel}</span>
                   <span className="hidden sm:inline">{group.label}</span>
                 </button>
               ))}
+              <button
+                type="button"
+                onClick={jumpToBuffets}
+                className="shrink-0 min-h-[42px] inline-flex items-center gap-1.5 rounded-full border border-gold/50 bg-[#FAF5EC] px-4 py-2 text-xs sm:text-[13px] font-semibold text-goldtext hover:border-gold transition"
+              >
+                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Buffet Brochure (01–04) &darr;</span>
+              </button>
             </div>
 
             <p className="hidden lg:block shrink-0 pr-2 text-xs text-muted">
               Showing <span className="font-semibold text-ink tabular-nums">{filteredServices.length}</span> of{' '}
-              <span className="font-semibold text-ink tabular-nums">{liveServices.length}</span> culinary services
+              <span className="font-semibold text-ink tabular-nums">{coreServices.length}</span> culinary services
             </p>
           </div>
         </div>
@@ -186,11 +200,10 @@ export default function ServicesPage() {
                 >
                   <article
                     id={`service-${service.id}`}
-                    className={`group flex h-full w-full flex-col overflow-hidden rounded-2xl border bg-card transition duration-200 hover:border-gold hover:shadow-[0_16px_38px_-18px_rgba(42,33,24,0.18)] ${
-                      highlightedServiceId === service.id
-                        ? 'border-gold ring-2 ring-gold/40'
-                        : 'border-line'
-                    }`}
+                    className={`group flex h-full w-full flex-col overflow-hidden rounded-2xl border bg-card transition duration-200 hover:border-gold hover:shadow-[0_16px_38px_-18px_rgba(42,33,24,0.18)] ${highlightedServiceId === service.id
+                      ? 'border-gold ring-2 ring-gold/40'
+                      : 'border-line'
+                      }`}
                   >
                     {/* Image (120px on mobile, 208px on md+) */}
                     <div className="relative h-[120px] md:h-52 overflow-hidden bg-bg border-b border-line">
@@ -230,9 +243,8 @@ export default function ServicesPage() {
 
                       {/* Description */}
                       <p
-                        className={`mt-3 text-xs sm:text-[13px] leading-relaxed text-muted ${
-                          isExpanded ? '' : 'line-clamp-2'
-                        }`}
+                        className={`mt-3 text-xs sm:text-[13px] leading-relaxed text-muted ${isExpanded ? '' : 'line-clamp-2'
+                          }`}
                       >
                         {service.description}
                       </p>
@@ -251,18 +263,16 @@ export default function ServicesPage() {
                               : `What’s included (${(service.highlights || []).length})`}
                           </span>
                           <ChevronDown
-                            className={`h-3.5 w-3.5 transition-transform ${
-                              isExpanded ? 'rotate-180' : ''
-                            }`}
+                            className={`h-3.5 w-3.5 transition-transform ${isExpanded ? 'rotate-180' : ''
+                              }`}
                           />
                         </button>
                       )}
 
                       {/* Highlights List */}
                       <ul
-                        className={`mt-3.5 space-y-2 flex-1 ${
-                          isExpanded ? 'block' : 'hidden md:block'
-                        }`}
+                        className={`mt-3.5 space-y-2 flex-1 ${isExpanded ? 'block' : 'hidden md:block'
+                          }`}
                       >
                         {(service.highlights || []).map((item, hIdx) => (
                           <li
@@ -301,6 +311,9 @@ export default function ServicesPage() {
         </div>
       </section>
 
+      {/* Signature Buffet Collection Brochure (4 Interactive Animated Cards + Folio Modal) */}
+      <BuffetBrochureShowcase />
+
       {/* Interactive 4-Tab Sample Menus Showcase */}
       <div id="services-sample-menus">
         <SampleMenusSection />
@@ -329,9 +342,8 @@ export default function ServicesPage() {
             {SITE_CONFIG.extras.map((extra, extraIdx) => (
               <div
                 key={extra.id}
-                className={`w-[74vw] max-w-[280px] shrink-0 snap-center md:w-auto md:max-w-none rounded-2xl border border-line bg-bg p-4 sm:p-5 hover:border-gold transition flex flex-col ${
-                  extraIdx < 3 ? 'lg:col-span-2 xl:col-span-1' : 'lg:col-span-3 xl:col-span-1'
-                }`}
+                className={`w-[74vw] max-w-[280px] shrink-0 snap-center md:w-auto md:max-w-none rounded-2xl border border-line bg-bg p-4 sm:p-5 hover:border-gold transition flex flex-col ${extraIdx < 3 ? 'lg:col-span-2 xl:col-span-1' : 'lg:col-span-3 xl:col-span-1'
+                  }`}
               >
                 <div className="flex items-start justify-between gap-2">
                   <Sparkles className="h-4 w-4 text-goldtext shrink-0 mt-0.5" />

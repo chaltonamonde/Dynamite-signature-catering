@@ -498,6 +498,213 @@ export const SITE_CONFIG = {
   ],
 
   /**
+   * SIGNATURE BUFFET COLLECTION BROCHURE (4 Tiered Experiences + Service Terms)
+   */
+  buffetCollection: [
+    {
+      id: 'buffet-kenyan-heritage',
+      number: '01',
+      title: 'Kenyan & African Heritage Buffet',
+      shortTitle: 'Kenyan Heritage',
+      badge: 'Heritage Classic',
+      pricePerPerson: 1000,
+      minGuests: 30,
+      tagline: 'Authentic Kenyan flavours with a touch of African hospitality.',
+      image: '/images/dish-buffet-spiced-platter.jpg',
+      courses: [
+        {
+          category: 'Main Dishes',
+          items: ['Kenyan beef stew', 'Chicken stew'],
+        },
+        {
+          category: 'Traditional Favourites',
+          items: ['Mukimo', 'Pilau'],
+        },
+        {
+          category: 'Accompaniments',
+          items: ['Ugali', 'Chapati', 'Steamed rice'],
+        },
+        {
+          category: 'Vegetables & Salad',
+          items: ['Sukuma wiki', 'Cabbage', 'Mixed vegetables', 'Kachumbari'],
+        },
+        {
+          category: 'Dessert & Beverage',
+          items: ['Seasonal fresh fruit', 'Fresh juice and drinking water'],
+        },
+      ],
+    },
+    {
+      id: 'buffet-afro-arabian',
+      number: '02',
+      title: 'Afro-Arabian Fusion Buffet',
+      shortTitle: 'Afro-Arabian Fusion',
+      badge: 'Spiced Fusion',
+      pricePerPerson: 1800,
+      minGuests: 30,
+      tagline: 'A vibrant blend of African culinary traditions and Middle Eastern flavours.',
+      image: '/images/dish-roast-lamb-plantains.jpg',
+      courses: [
+        {
+          category: 'Starters',
+          items: ['Hummus', 'Arabic bread', 'Vegetable samosas'],
+        },
+        {
+          category: 'Main Dishes',
+          items: ['Arabic grilled chicken', 'Beef kebabs'],
+        },
+        {
+          category: 'Rice & Accompaniments',
+          items: ['Chicken biryani', 'Arabic spiced rice', 'Chapati', 'Pita bread'],
+        },
+        {
+          category: 'Vegetables, Salad & Sauces',
+          items: [
+            'Mediterranean roasted vegetables',
+            'Fattoush',
+            'Arabic cucumber salad',
+            'Garlic sauce',
+            'Tahini sauce',
+          ],
+        },
+        {
+          category: 'Dessert & Beverage',
+          items: ['Baklava', 'Fresh fruit', 'Mint lemonade and water'],
+        },
+      ],
+    },
+    {
+      id: 'buffet-international',
+      number: '03',
+      title: 'International Continental Buffet',
+      shortTitle: 'International Continental',
+      badge: 'Executive Choice',
+      pricePerPerson: 2500,
+      minGuests: 30,
+      tagline:
+        'An international dining experience inspired by contemporary hotel and restaurant cuisine.',
+      image: '/images/banquet-seared-fish-chafing.jpg',
+      courses: [
+        {
+          category: 'Starter',
+          items: ['Cream of mushroom soup', 'Dinner rolls'],
+        },
+        {
+          category: 'Main Dishes',
+          items: [
+            'Herb-roasted chicken',
+            'Beef bourguignon',
+            'Pan-seared fish fillet with lemon butter sauce',
+          ],
+        },
+        {
+          category: 'Rice, Pasta & Potatoes',
+          items: [
+            'Vegetable pilau',
+            'Penne pasta with tomato-basil sauce',
+            'Rosemary roasted potatoes',
+          ],
+        },
+        {
+          category: 'Vegetables & Salads',
+          items: ['Buttered seasonal vegetables', 'Greek salad', 'Garden salad'],
+        },
+        {
+          category: 'Dessert & Beverage',
+          items: [
+            'Chocolate mousse',
+            'Fresh fruit platter',
+            'Two varieties of fresh juice and water',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'buffet-world-class',
+      number: '04',
+      title: 'Premium World-Class Signature Buffet',
+      shortTitle: 'Premium Signature',
+      badge: 'Flagship Experience',
+      pricePerPerson: 3500,
+      minGuests: 30,
+      tagline:
+        'An elevated culinary experience for luxury events, executive functions and exclusive celebrations.',
+      image: '/images/plated-croquettes-greens.jpg',
+      courses: [
+        {
+          category: 'Welcome & Soup',
+          items: ['Assorted canapés and appetisers', 'Cream of seafood soup'],
+        },
+        {
+          category: 'Signature Main Dishes',
+          items: [
+            'Slow-roasted beef with red wine jus',
+            'Chicken supreme with mushroom cream sauce',
+            'Grilled fish fillet with lemon-caper butter',
+          ],
+        },
+        {
+          category: 'Rice, Pasta & Potatoes',
+          items: [
+            'Saffron rice with toasted almonds',
+            'Seafood linguine',
+            'Dauphinoise potatoes',
+          ],
+        },
+        {
+          category: 'Vegetables & Salads',
+          items: [
+            'Grilled Mediterranean vegetables',
+            'Smoked chicken Caesar salad',
+            'Mediterranean salad',
+          ],
+        },
+        {
+          category: 'Dessert & Beverage',
+          items: [
+            'Assorted mini pastries',
+            'Cheesecake',
+            'Chocolate fountain with fruit',
+            'Three fresh juice varieties, infused water and soft drinks',
+          ],
+        },
+      ],
+    },
+  ],
+
+  buffetBookingInfo: [
+    {
+      label: 'Pricing',
+      detail:
+        'Prices shown are proposed starting selling prices per person and are subject to final recipe costing, supplier quotations and confirmation of event requirements.',
+    },
+    {
+      label: 'Minimum Booking',
+      detail: 'Suggested minimum booking: 30 guests. Smaller events may be quoted separately.',
+    },
+    {
+      label: 'Service & Presentation',
+      detail:
+        'Buffet setup, service staff, crockery, cutlery, linen and equipment are to be specified in the event quotation.',
+    },
+    {
+      label: 'Transport & Venue',
+      detail:
+        'Transport, venue hire, special equipment and out-of-town logistics are charged separately where applicable.',
+    },
+    {
+      label: 'Dietary Requirements',
+      detail:
+        'Vegetarian, vegan, halal and other dietary requirements can be discussed and confirmed before the event.',
+    },
+    {
+      label: 'Final Confirmation',
+      detail:
+        'Final menu, guest count, service details and quotation must be agreed before the event date.',
+    },
+  ],
+
+  /**
    * NAIROBI & REGIONAL DELIVERY ZONES
    */
   deliveryAreas: [
